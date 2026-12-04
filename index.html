@@ -76,10 +76,12 @@
     <!-- Google Fonts Oficiais da Ordem Oculta -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"></noscript>
     
     <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
     
     <!-- Google Identity Services (Login com 1 Clique) -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -96,7 +98,7 @@
     <div id="authGateOverlay" class="auth-gate-overlay">
         <div class="auth-gate-card">
             <div class="auth-crest-wrap">
-                <img src="assets/hero-emblem.jpg" alt="Sinete Ordem Oculta" class="auth-crest-img">
+                <img src="assets/hero-emblem.jpg?v=2" alt="Sinete Ordem Oculta" class="auth-crest-img" width="76" height="76" fetchpriority="high" decoding="async">
             </div>
             <div class="auth-kicker" id="authGateKicker">
                 <i class="fa-solid fa-bolt"></i> ACESSO GRATUITO LIBERADO
@@ -131,8 +133,8 @@
                     </div>
 
                     <div class="auth-field">
-                        <label for="authDemoPhone"><i class="fa-brands fa-whatsapp"></i> Seu WhatsApp (com DDD)</label>
-                        <input type="tel" id="authDemoPhone" class="auth-input" placeholder="Ex: (11) 99999-9999" autocomplete="tel" inputmode="tel">
+                        <label for="authDemoPhone"><i class="fa-brands fa-whatsapp"></i> Seu WhatsApp <span style="opacity:.72;font-weight:500;">(opcional)</span></label>
+                        <input type="tel" id="authDemoPhone" class="auth-input" placeholder="Ex: (11) 99999-9999 (opcional — só para suporte)" autocomplete="tel" inputmode="tel">
                     </div>
 
                     <div id="authDemoError" class="auth-error-box hidden"></div>
@@ -152,7 +154,7 @@
                 </div>
 
                 <div class="auth-demo-footnote">
-                    <span><i class="fa-solid fa-shield-halved"></i> Sem senha · Sem cartão · Acesso imediato</span>
+                    <span><i class="fa-solid fa-shield-halved"></i> 100% sigiloso · Diretrizes oficiais do Google · Seus prints nunca ficam salvos · Sem cartão</span>
                 </div>
             </div>
 

@@ -1045,9 +1045,11 @@ if ($action === 'auth-register-demo') {
 
         if ($phone !== '' && empty($members[$email]['phone'])) {
             $members[$email]['phone'] = $phone;
-            $members[$email]['updated_at'] = gmdate('c');
-            saveMembersDb($members);
         }
+        $nowIso = gmdate('c');
+        $members[$email]['last_login_at'] = $nowIso;
+        $members[$email]['updated_at'] = $nowIso;
+        saveMembersDb($members);
         $token = generateMemberToken($email);
         echo json_encode([
             'success' => true,
@@ -1153,9 +1155,11 @@ if ($action === 'auth-google') {
             }
             if ($phone !== '' && empty($members[$email]['phone'])) {
             $members[$email]['phone'] = $phone;
-            $members[$email]['updated_at'] = gmdate('c');
-            saveMembersDb($members);
         }
+        $nowIso = gmdate('c');
+        $members[$email]['last_login_at'] = $nowIso;
+        $members[$email]['updated_at'] = $nowIso;
+        saveMembersDb($members);
         $token = generateMemberToken($email);
             echo json_encode([
                 'success' => true,
@@ -1191,9 +1195,11 @@ if ($action === 'auth-google') {
 
         if ($phone !== '' && empty($members[$email]['phone'])) {
             $members[$email]['phone'] = $phone;
-            $members[$email]['updated_at'] = gmdate('c');
-            saveMembersDb($members);
         }
+        $nowIso = gmdate('c');
+        $members[$email]['last_login_at'] = $nowIso;
+        $members[$email]['updated_at'] = $nowIso;
+        saveMembersDb($members);
         $token = generateMemberToken($email);
         echo json_encode([
             'success' => true,
