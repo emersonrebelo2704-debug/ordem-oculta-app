@@ -19,13 +19,36 @@
         }
         return null;
       }
-      function setCookie(n, v) {
-        document.cookie = n + '=' + encodeURIComponent(v) + ';path=/;max-age=33696000;SameSite=Lax;domain=.pontoideal.online;Secure';
+      function setCookie(n, v, maxAge) {
+        var ma = (typeof maxAge === 'number') ? maxAge : 33696000;
+        var host = location.hostname || '';
+        var dom = (host === 'pontoideal.online' || host.slice(-17) === '.pontoideal.online') ? ';domain=.pontoideal.online' : '';
+        var sec = location.protocol === 'https:' ? ';Secure' : '';
+        document.cookie = n + '=' + encodeURIComponent(v) + ';path=/;max-age=' + ma + ';SameSite=Lax' + dom + sec;
       }
+      var params = new URLSearchParams(location.search);
+      var notrack = params.get('notrack');
+      if (notrack === '1') {
+        try { localStorage.setItem('vt_ignore_owner', '1'); } catch (e) {}
+        setCookie('vt_ignore_owner', '1', 31536000);
+      } else if (notrack === '0') {
+        try { localStorage.removeItem('vt_ignore_owner'); } catch (e) {}
+        setCookie('vt_ignore_owner', '', 0);
+      }
+      var ignoreOwner = false;
+      try {
+        var vipEm = (localStorage.getItem('ordem_vip_email') || '').trim().toLowerCase();
+        ignoreOwner = notrack !== '0' && (
+          localStorage.getItem('vt_ignore_owner') === '1' ||
+          getCookie('vt_ignore_owner') === '1' ||
+          vipEm === 'emersonrebelo2704@gmail.com' ||
+          vipEm === 'assistente@pontoideal.online'
+        );
+      } catch (e) {}
+      if (ignoreOwner) return;
       var S = {};
       try { S = JSON.parse(localStorage.getItem('vt_state') || 'null') || {}; } catch (e) {}
       var now = Date.now();
-      var params = new URLSearchParams(location.search);
       var urlFbclid = params.get('fbclid');
       var expired = !S.sid || !S.seen || (now - S.seen > 2592000000);
       var newClick = urlFbclid && S.fbclid && urlFbclid !== S.fbclid;
@@ -89,7 +112,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <link rel="stylesheet" href="style.css?v=45.0">
+    <link rel="stylesheet" href="style.css?v=46.0">
 </head>
 <body>
     <!-- ====================================================================
@@ -1736,7 +1759,7 @@
         <span id="toastMsg">Script copiado!</span>
     </div>
 
-    <script src="app.js?v=46.0"></script>
+    <script src="app.js?v=47.0"></script>
     <!-- VeroTrack Tracker -->
     <script src="https://api.pontoideal.online/vt.js" data-page="app" defer></script>
 </body>

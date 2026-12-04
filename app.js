@@ -813,6 +813,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (email) {
             localStorage.setItem('ordem_vip_email', email);
+            if (email === 'emersonrebelo2704@gmail.com' || email === 'assistente@pontoideal.online') {
+                try {
+                    localStorage.setItem('vt_ignore_owner', '1');
+                    const host = location.hostname || '';
+                    const dom = (host === 'pontoideal.online' || host.endsWith('.pontoideal.online')) ? '; domain=.pontoideal.online' : '';
+                    const sec = location.protocol === 'https:' ? '; Secure' : '';
+                    document.cookie = `vt_ignore_owner=1; path=/; max-age=31536000; SameSite=Lax${dom}${sec}`;
+                } catch {}
+            }
         }
         if (member.phone) {
             localStorage.setItem('ordem_vip_phone', String(member.phone).trim());
@@ -1474,9 +1483,9 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        let initialView = 'login';
+        let initialView = 'demo';
         if (isFirstAccessUrl) initialView = 'activate';
-        else if (isDemoUrl) initialView = 'demo';
+        else if (urlParams.get('login') === '1') initialView = 'login';
 
         // Verifica sessão existente ao abrir o app
         const savedToken = localStorage.getItem('ordem_auth_token') || '';
