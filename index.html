@@ -22,7 +22,7 @@
       function setCookie(n, v, maxAge) {
         var ma = (typeof maxAge === 'number') ? maxAge : 33696000;
         var host = location.hostname || '';
-        var dom = (host === 'pontoideal.online' || host.slice(-17) === '.pontoideal.online') ? ';domain=.pontoideal.online' : '';
+        var dom = (host === 'ordemocultaclub.com' || host.endsWith('.ordemocultaclub.com')) ? ';domain=.ordemocultaclub.com' : '';
         var sec = location.protocol === 'https:' ? ';Secure' : '';
         document.cookie = n + '=' + encodeURIComponent(v) + ';path=/;max-age=' + ma + ';SameSite=Lax' + dom + sec;
       }
@@ -273,15 +273,15 @@
 
             <!-- BOTÃO DE SUPORTE E RODAPÉ COM LINK PARA PÁGINA DE VENDAS -->
             <div class="auth-footer">
-                <a href="mailto:assistente@pontoideal.online?subject=Suporte%20de%20Acesso%20-%20Ordem%20Oculta&body=Ol%C3%A1%2C%20preciso%20de%20ajuda%20com%20meu%20acesso%20ao%20aplicativo%20Ordem%20Oculta.%20Meu%20e-mail%20de%20compra%20%C3%A9%3A%20" class="auth-support-btn">
+                <a href="mailto:suporte@ordemocultaclub.com?subject=Suporte%20de%20Acesso%20-%20Ordem%20Oculta&body=Ol%C3%A1%2C%20preciso%20de%20ajuda%20com%20meu%20acesso%20ao%20aplicativo%20Ordem%20Oculta.%20Meu%20e-mail%20de%20compra%20%C3%A9%3A%20" class="auth-support-btn">
                     <i class="fa-solid fa-headset"></i>
                     <div>
                         <strong>Precisa de ajuda? Chamar Suporte</strong>
-                        <span>assistente@pontoideal.online</span>
+                        <span>suporte@ordemocultaclub.com</span>
                     </div>
                 </a>
 
-                <a href="https://pontoideal.online/Ordemoculta/" class="auth-sales-link">
+                <a href="https://ordemocultaclub.com/Ordemoculta/" class="auth-sales-link">
                     Não tem acesso? <strong>Adquira aqui <i class="fa-solid fa-arrow-up-right-from-square"></i></strong>
                 </a>
             </div>
@@ -1714,7 +1714,7 @@
                             <span id="profileDrawerUpgradeLabel">SUBIR DE PATENTE · DESBLOQUEAR ACESSO</span>
                         </button>
 
-                        <a href="mailto:assistente@pontoideal.online?subject=Suporte%20Oficial%20-%20Ordem%20Oculta" class="btn-profile-support" id="profileDrawerBtnSupport">
+                        <a href="mailto:suporte@ordemocultaclub.com?subject=Suporte%20Oficial%20-%20Ordem%20Oculta" class="btn-profile-support" id="profileDrawerBtnSupport">
                             <i class="fa-solid fa-headset"></i>
                             <span>Suporte Oficial da Ordem</span>
                         </a>
@@ -1761,6 +1761,6 @@
 
     <script src="app.js?v=47.0"></script>
     <!-- VeroTrack Tracker -->
-    <script src="https://api.pontoideal.online/vt.js" data-page="app" defer></script>
+    <script src="https://api.ordemocultaclub.com/vt.js" data-page="app" defer></script>
 </body>
 </html>

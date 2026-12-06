@@ -406,7 +406,7 @@ function extractRequestToken(array $body): string {
 
 function sendPurchaseWelcomeEmail(string $toEmail, string $name, string $plan, array $modules = []): bool {
     $cleanName = !empty($name) ? htmlspecialchars($name, ENT_QUOTES, 'UTF-8') : 'Membro';
-    $accessLink = "https://pontoideal.online/app/?acesso=1&email=" . urlencode($toEmail);
+    $accessLink = "https://ordemocultaclub.com/app/?acesso=1&email=" . urlencode($toEmail);
     
     $modulesHtml = '';
     if (in_array('perfil-magnetico', $modules, true)) {
@@ -480,7 +480,7 @@ HTML;
 
             <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:20px; font-size:11.5px; color:#6b7280; line-height:1.5;">
               Precisa de ajuda com seu acesso? Fale com nosso suporte oficial:<br>
-              <a href="mailto:assistente@pontoideal.online" style="color:#d4af37; text-decoration:none; font-weight:700;">assistente@pontoideal.online</a>
+              <a href="mailto:suporte@ordemocultaclub.com" style="color:#d4af37; text-decoration:none; font-weight:700;">suporte@ordemocultaclub.com</a>
             </div>
           </td>
         </tr>
@@ -495,8 +495,8 @@ HTML;
     $headers = [
         'MIME-Version: 1.0',
         'Content-Type: text/html; charset=UTF-8',
-        'From: Ordem Oculta <assistente@pontoideal.online>',
-        'Reply-To: assistente@pontoideal.online',
+        'From: Ordem Oculta <suporte@ordemocultaclub.com>',
+        'Reply-To: suporte@ordemocultaclub.com',
         'X-Mailer: PHP/' . phpversion()
     ];
 
@@ -592,7 +592,7 @@ function callOpenRouter(string $systemPrompt, string $userText = '', ?string $im
             CURLOPT_HTTPHEADER => [
                 'Authorization: Bearer ' . $apiKey,
                 'Content-Type: application/json',
-                'HTTP-Referer: https://pontoideal.online/app/',
+                'HTTP-Referer: https://ordemocultaclub.com/app/',
                 'X-Title: Ordem Oculta - O Segredo das Respostas Imediatas'
             ],
             CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
@@ -1841,7 +1841,7 @@ if ($action === 'kiwify-webhook') {
     // Repassa automaticamente o evento de venda para o VeroTrack (que dispara o Facebook CAPI oficial)
     if (!empty($rawInput)) {
         $qs = $_SERVER['QUERY_STRING'] ?? '';
-        $vtUrl = 'https://api.pontoideal.online/webhook/kiwify' . ($qs !== '' ? ('?' . $qs) : '');
+        $vtUrl = 'https://api.ordemocultaclub.com/webhook/kiwify' . ($qs !== '' ? ('?' . $qs) : '');
         $vtHeaders = ['Content-Type: application/json'];
         if (!empty($_SERVER['HTTP_X_KIWIFY_SIGNATURE'])) {
             $vtHeaders[] = 'X-Kiwify-Signature: ' . $_SERVER['HTTP_X_KIWIFY_SIGNATURE'];

@@ -19,36 +19,13 @@
         }
         return null;
       }
-      function setCookie(n, v, maxAge) {
-        var ma = (typeof maxAge === 'number') ? maxAge : 33696000;
-        var host = location.hostname || '';
-        var dom = (host === 'pontoideal.online' || host.slice(-17) === '.pontoideal.online') ? ';domain=.pontoideal.online' : '';
-        var sec = location.protocol === 'https:' ? ';Secure' : '';
-        document.cookie = n + '=' + encodeURIComponent(v) + ';path=/;max-age=' + ma + ';SameSite=Lax' + dom + sec;
+      function setCookie(n, v) {
+        document.cookie = n + '=' + encodeURIComponent(v) + ';path=/;max-age=33696000;SameSite=Lax;domain=.ordemocultaclub.com;Secure';
       }
-      var params = new URLSearchParams(location.search);
-      var notrack = params.get('notrack');
-      if (notrack === '1') {
-        try { localStorage.setItem('vt_ignore_owner', '1'); } catch (e) {}
-        setCookie('vt_ignore_owner', '1', 31536000);
-      } else if (notrack === '0') {
-        try { localStorage.removeItem('vt_ignore_owner'); } catch (e) {}
-        setCookie('vt_ignore_owner', '', 0);
-      }
-      var ignoreOwner = false;
-      try {
-        var vipEm = (localStorage.getItem('ordem_vip_email') || '').trim().toLowerCase();
-        ignoreOwner = notrack !== '0' && (
-          localStorage.getItem('vt_ignore_owner') === '1' ||
-          getCookie('vt_ignore_owner') === '1' ||
-          vipEm === 'emersonrebelo2704@gmail.com' ||
-          vipEm === 'assistente@pontoideal.online'
-        );
-      } catch (e) {}
-      if (ignoreOwner) return;
       var S = {};
       try { S = JSON.parse(localStorage.getItem('vt_state') || 'null') || {}; } catch (e) {}
       var now = Date.now();
+      var params = new URLSearchParams(location.search);
       var urlFbclid = params.get('fbclid');
       var expired = !S.sid || !S.seen || (now - S.seen > 2592000000);
       var newClick = urlFbclid && S.fbclid && urlFbclid !== S.fbclid;
@@ -92,10 +69,8 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <style>
         :root {
@@ -1709,7 +1684,7 @@
              ========================================================= -->
         <header class="hero">
             <div class="wax-seal-wrapper">
-                <img src="/app/assets/hero-emblem.jpg?v=2" alt="Lacre de Cera Ordem Oculta" width="104" height="104" fetchpriority="high" decoding="async">
+                <img src="/app/assets/hero-emblem.jpg" alt="Lacre de Cera Ordem Oculta">
             </div>
 
             <div class="eyebrow-badge">
@@ -1724,7 +1699,7 @@
                 <strong>Travou na conversa ou ficou no vácuo?</strong> Você não está ultrapassado: o <strong>Oráculo</strong> te dá <strong>3 respostas inteligentes</strong> pra reativar o papo ou começar um novo. <strong>Ative no botão dourado.</strong>
             </p>
 
-            <a href="https://pontoideal.online/app/?demo=1" id="heroDemoCtaBtn" class="btn-cta-gold btn-cta-pulse demo-app-link" data-placement="hero">
+            <a href="https://ordemocultaclub.com/app/?demo=1" id="heroDemoCtaBtn" class="btn-cta-gold btn-cta-pulse demo-app-link" data-placement="hero">
                 <i class="fa-solid fa-bolt"></i>
                 <span>TESTE O APLICATIVO GRÁTIS AGORA</span>
                 <i class="fa-solid fa-arrow-right"></i>
@@ -1938,7 +1913,7 @@
 
                             <!-- Estado B: Imagem da Mulher + Laser Vermelho do App -->
                             <div class="app-preview-scanning">
-                                <img src="/Ordemoculta/assets/demo-story-mulher.jpg?v=3" alt="Story Sendo Escaneado no Oráculo" loading="lazy" decoding="async">
+                                <img src="/Ordemoculta/assets/demo-story-mulher.jpg?v=2" alt="Story Sendo Escaneado no Oráculo">
                                 <div class="app-scanning-grid"></div>
                                 <div class="app-scanning-laser"></div>
                                 <div class="app-scan-pill">
@@ -2035,7 +2010,7 @@
             </div>
 
             <div style="margin-top: 22px;">
-                <a href="https://pontoideal.online/app/?demo=1" class="btn-cta-gold demo-app-link" data-placement="after_scanner">
+                <a href="https://ordemocultaclub.com/app/?demo=1" class="btn-cta-gold demo-app-link" data-placement="after_scanner">
                     <i class="fa-solid fa-crosshairs"></i>
                     <span>TESTAR AGORA COM O MEU PRINT (GRÁTIS)</span>
                     <i class="fa-solid fa-arrow-right"></i>
@@ -2166,7 +2141,7 @@
             </article>
         </div>
 
-        <a href="https://pontoideal.online/app/?demo=1" class="btn-cta-gold demo-app-link" data-placement="after_tools" style="margin: 26px 0 4px;">
+        <a href="https://ordemocultaclub.com/app/?demo=1" class="btn-cta-gold demo-app-link" data-placement="after_tools" style="margin: 26px 0 4px;">
             <i class="fa-solid fa-bolt"></i>
             <span>TESTAR AS 4 ARMAS GRÁTIS NO APP AGORA</span>
             <i class="fa-solid fa-arrow-right"></i>
@@ -2420,7 +2395,7 @@
 
             <div style="margin-top: 18px; padding-top: 16px; border-top: 1px dashed rgba(255,255,255,0.12);">
                 <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 4px;">Prefere testar no seu próprio print antes de assinar?</p>
-                <a href="https://pontoideal.online/app/?demo=1" class="btn-demo-secondary demo-app-link" data-placement="offer_fallback">
+                <a href="https://ordemocultaclub.com/app/?demo=1" class="btn-demo-secondary demo-app-link" data-placement="offer_fallback">
                     <i class="fa-solid fa-bolt"></i>
                     <span>Abrir Teste Grátis no App (Sem Cartão)</span>
                 </a>
@@ -2454,7 +2429,7 @@
                 Teste Grátis · Sem Cartão
                 <strong>2 Scans + 4 Armas no App</strong>
             </div>
-            <a href="https://pontoideal.online/app/?demo=1" id="stickyOfferCtaBtn" class="sticky-btn demo-app-link" data-placement="sticky_bar" style="box-shadow: 0 4px 18px rgba(245, 158, 11, 0.45);">
+            <a href="https://ordemocultaclub.com/app/?demo=1" id="stickyOfferCtaBtn" class="sticky-btn demo-app-link" data-placement="sticky_bar" style="box-shadow: 0 4px 18px rgba(245, 158, 11, 0.45);">
                 ABRIR APP GRÁTIS <i class="fa-solid fa-bolt"></i>
             </a>
         </div>
@@ -2593,6 +2568,6 @@
     </script>
 
     <!-- VeroTrack Tracker -->
-    <script src="https://api.pontoideal.online/vt.js" data-page="front" defer></script>
+    <script src="https://api.ordemocultaclub.com/vt.js" data-page="front" defer></script>
 </body>
 </html>

@@ -244,7 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const host = window.location.hostname || '';
         const isGithub = host.includes('github.io');
         return isGithub
-            ? `https://pontoideal.online/app/api.php?action=${action}`
+            ? `https://ordemocultaclub.com/app/api.php?action=${action}`
             : `api.php?action=${action}`;
     }
 
@@ -358,7 +358,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     id: icEventId,
                     name: 'InitiateCheckout',
                     ts: Date.now(),
-                    url: 'https://pontoideal.online/Ordemoculta/',
+                    url: 'https://ordemocultaclub.com/Ordemoculta/',
                     props: {
                         page: 'front',
                         target: url,
@@ -375,14 +375,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (navigator.sendBeacon) {
             try {
                 beaconSent = navigator.sendBeacon(
-                    'https://api.pontoideal.online/track',
+                    'https://api.ordemocultaclub.com/track',
                     new Blob([trackPayload], { type: 'text/plain;charset=UTF-8' })
                 );
             } catch (eB) {}
         }
         if (!beaconSent) {
             try {
-                fetch('https://api.pontoideal.online/track', {
+                fetch('https://api.ordemocultaclub.com/track', {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
                     body: trackPayload,
@@ -406,7 +406,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // =========================================================================
     // CRM VEROTRACK — captura de leads da prova grátis (Opção A: VT.captureLead)
     // =========================================================================
-    const VT_CRM_IGNORED = ['emersonrebelo2704@gmail.com', 'assistente@pontoideal.online'];
+    const VT_CRM_IGNORED = ['emersonrebelo2704@gmail.com', 'assistente@pontoideal.online', 'suporte@ordemocultaclub.com'];
 
     function demoQuotasUsedAny(dq) {
         if (!dq || typeof dq !== 'object') return false;
@@ -441,7 +441,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let vtS = {};
             try { vtS = JSON.parse(localStorage.getItem('vt_state') || '{}') || {}; } catch (e) {}
             const body = JSON.stringify({ email, name, phone, step: stage, sid: vtS.sid || undefined, utm: vtS.utm || undefined, metadata });
-            const url = 'https://api.pontoideal.online/api/leads/capture';
+            const url = 'https://api.ordemocultaclub.com/api/leads/capture';
             if (opts.beacon && navigator.sendBeacon) {
                 if (navigator.sendBeacon(url, new Blob([body], { type: 'text/plain;charset=UTF-8' }))) return;
             }
@@ -813,11 +813,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (email) {
             localStorage.setItem('ordem_vip_email', email);
-            if (email === 'emersonrebelo2704@gmail.com' || email === 'assistente@pontoideal.online') {
+            if (email === 'emersonrebelo2704@gmail.com' || email === 'assistente@pontoideal.online' || email === 'suporte@ordemocultaclub.com') {
                 try {
                     localStorage.setItem('vt_ignore_owner', '1');
                     const host = location.hostname || '';
-                    const dom = (host === 'pontoideal.online' || host.endsWith('.pontoideal.online')) ? '; domain=.pontoideal.online' : '';
+                    const dom = (host === 'ordemocultaclub.com' || host.endsWith('.ordemocultaclub.com')) ? '; domain=.ordemocultaclub.com' : '';
                     const sec = location.protocol === 'https:' ? '; Secure' : '';
                     document.cookie = `vt_ignore_owner=1; path=/; max-age=31536000; SameSite=Lax${dom}${sec}`;
                 } catch {}
@@ -1717,7 +1717,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const serverEndpoints = isLocalNode
             ? [`api.php?action=${apiType}`, `http://localhost:3000/api/${apiType}`]
             : isGithub
-                ? [`https://pontoideal.online/app/api.php?action=${apiType}`]
+                ? [`https://ordemocultaclub.com/app/api.php?action=${apiType}`]
                 : [`api.php?action=${apiType}`];
 
         const payloadWithAuth = Object.assign({}, payload, { auth_token: authToken });
