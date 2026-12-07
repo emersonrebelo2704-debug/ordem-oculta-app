@@ -1546,6 +1546,7 @@ html, body {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
     cursor: pointer;
     transition: all 0.2s ease;
     position: relative;
@@ -1566,11 +1567,14 @@ html, body {
     display: flex;
     align-items: center;
     gap: 12px;
+    flex: 1;
+    min-width: 0;
 }
 
 .plan-radio {
     width: 20px;
     height: 20px;
+    flex-shrink: 0;
     border-radius: 50%;
     border: 2px solid var(--text-dim);
     display: flex;
@@ -1646,6 +1650,8 @@ html, body {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .plan-price-val {
@@ -1653,6 +1659,7 @@ html, body {
     font-size: 16px;
     font-weight: 800;
     color: #ffffff;
+    white-space: nowrap;
 }
 
 .plan-card.active .plan-price-val {
@@ -3179,6 +3186,8 @@ html, body {
     font-size: 15px;
     font-weight: 800;
     color: #ffffff;
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .credit-package-option.active .pack-price {
