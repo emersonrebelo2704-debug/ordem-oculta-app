@@ -6105,3 +6105,521 @@ body {
 .btn-clear-warn-proceed:hover {
     color: #cbd5e1;
 }
+
+/* ============================================================
+   AVALIADOR DE PERFIL (INSTAGRAM & TINDER)
+   ============================================================ */
+.pe-neon {
+    color: #fbbf24;
+    border-color: rgba(245, 158, 11, 0.35);
+    background: rgba(245, 158, 11, 0.1);
+}
+
+.pe-demo-lock-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(220, 38, 38, 0.1));
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    margin-bottom: 14px;
+}
+
+.pe-demo-lock-banner i {
+    color: #fbbf24;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.pe-demo-lock-banner strong {
+    display: block;
+    font-size: 13px;
+    color: #fff;
+}
+
+.pe-demo-lock-banner span {
+    display: block;
+    font-size: 11.5px;
+    color: #cbd5e1;
+    line-height: 1.4;
+}
+
+.pe-platform-switcher {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.pe-plat-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(20, 20, 28, 0.9);
+    color: #94a3b8;
+    font-family: var(--font-heading);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.pe-plat-btn.active {
+    color: #ffffff;
+    border-color: rgba(245, 158, 11, 0.75);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(220, 38, 38, 0.14));
+    box-shadow: 0 0 20px -6px rgba(245, 158, 11, 0.55);
+}
+
+.pe-form-card {
+    background: rgba(17, 17, 23, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 16px;
+}
+
+.pe-two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.pe-upload-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.pe-block-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.pe-block-label span {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.pe-block-label small {
+    display: block;
+    font-size: 10.5px;
+    color: #94a3b8;
+    line-height: 1.3;
+    margin-top: 2px;
+}
+
+.pe-drop-slot {
+    position: relative;
+    height: 124px;
+    border-radius: 12px;
+    border: 1.5px dashed rgba(245, 158, 11, 0.35);
+    background: rgba(9, 9, 14, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.pe-drop-slot.has-file {
+    border-style: solid;
+    border-color: rgba(16, 185, 129, 0.65);
+}
+
+.pe-slot-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+    padding: 8px;
+    color: #94a3b8;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.pe-slot-placeholder i {
+    font-size: 18px;
+    color: #fbbf24;
+}
+
+.pe-slot-preview {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.pe-slot-clear {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0, 0, 0, 0.78);
+    color: #fff;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.pe-grid-count-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.pe-grid-count-badge.missing {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.38);
+}
+
+.pe-grid-count-badge.complete {
+    background: rgba(16, 185, 129, 0.18);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+.pe-grid-rule-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    padding: 9px 11px;
+    border-radius: 10px;
+    margin: 2px 0 4px;
+}
+
+.pe-grid-rule-warning i {
+    color: #fbbf24;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.pe-grid-slots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.pe-grid-slot {
+    height: 112px;
+}
+
+.pe-action-row {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.pe-submit-btn {
+    width: 100%;
+    justify-content: center;
+}
+
+.pe-loading-card {
+    margin-top: 16px;
+    padding: 20px;
+    border-radius: 14px;
+    background: rgba(17, 17, 23, 0.94);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #fde68a;
+    font-size: 13.5px;
+    font-weight: 700;
+}
+
+.pe-results-container {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.pe-score-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(17, 17, 23, 0.96));
+    border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.pe-score-circle {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 3px solid #f59e0b;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.pe-score-circle.low { border-color: #ef4444; }
+.pe-score-circle.mid { border-color: #f59e0b; }
+.pe-score-circle.high { border-color: #10b981; }
+
+.pe-score-num {
+    font-family: var(--font-heading);
+    font-size: 24px;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1;
+}
+
+.pe-score-circle small {
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 2px;
+}
+
+.pe-score-meta {
+    min-width: 0;
+}
+
+.pe-plat-pill {
+    display: inline-block;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.18);
+    color: #fbbf24;
+    margin-bottom: 4px;
+}
+
+.pe-verdict-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+    margin: 0 0 4px;
+    line-height: 1.25;
+}
+
+.pe-summary-text {
+    font-size: 12.5px;
+    color: #cbd5e1;
+    line-height: 1.45;
+    margin: 0;
+}
+
+.pe-missing-grid-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fecaca;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.pe-missing-grid-alert i {
+    color: #f87171;
+    margin-top: 2px;
+}
+
+.pe-section-box {
+    background: rgba(17, 17, 23, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 14px 15px;
+}
+
+.pe-errors-box {
+    border-color: rgba(239, 68, 68, 0.28);
+}
+
+.pe-actions-box {
+    border-color: rgba(16, 185, 129, 0.28);
+}
+
+.pe-box-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #f8fafc;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.pe-pillars-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.pe-pillar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.pe-pillar-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: #e2e8f0;
+}
+
+.pe-pillar-bar-bg {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+
+.pe-pillar-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.pe-pillar-note {
+    font-size: 11.5px;
+    color: #94a3b8;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.pe-bullet-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 12.5px;
+    color: #e2e8f0;
+    line-height: 1.45;
+}
+
+.pe-bios-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pe-bio-opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.pe-bio-opt p {
+    margin: 0;
+    font-size: 12.5px;
+    color: #f8fafc;
+    line-height: 1.4;
+}
+
+.pe-book-offer-card {
+    display: flex;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(17, 17, 23, 0.98));
+    border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.pe-book-cover-mini {
+    width: 68px;
+    height: 96px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.pe-book-offer-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.pe-book-kicker {
+    display: inline-block;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: #fbbf24;
+    margin-bottom: 3px;
+}
+
+.pe-book-offer-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    margin: 0 0 5px;
+}
+
+.pe-book-offer-pitch {
+    font-size: 12px;
+    color: #cbd5e1;
+    line-height: 1.45;
+    margin: 0 0 10px;
+}
+
+.pe-book-buy-btn,
+.pe-book-read-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+}
+
+.pe-book-buy-btn {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #09090b;
+}
+
+.pe-book-read-btn {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #ffffff;
+}

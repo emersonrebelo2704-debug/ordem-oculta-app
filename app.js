@@ -216,6 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setupCoachEmergency();
         setupDesfibrilador();
         setupFriendzoneEscape();
+        setupProfileEvaluator();
         setupPhaseRows();
         setupSubmodeSelector();
         setupDropzone();
@@ -577,6 +578,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const hubTagCoach = document.getElementById('hubTagCoach');
         const hubTagDesf = document.getElementById('hubTagDesf');
         const hubTagFz = document.getElementById('hubTagFz');
+        const hubTagProfileEval = document.getElementById('hubTagProfileEval');
+        const peDemoBanner = document.getElementById('peDemoBanner');
         const oraculoStrip = document.getElementById('oraculoDemoStatusStrip');
         const oraculoStripIcon = document.getElementById('oraculoDemoStripIcon');
         const oraculoStripTitle = document.getElementById('oraculoDemoStripTitle');
@@ -603,6 +606,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (hubTagCoach) hubTagCoach.innerHTML = '<i class="fa-solid fa-crown"></i> MENTOR DE BOLSO';
             if (hubTagDesf) hubTagDesf.innerHTML = '<i class="fa-solid fa-bolt"></i> ANTI-GHOSTING';
             if (hubTagFz) hubTagFz.innerHTML = '<i class="fa-solid fa-door-open"></i> ANTI-FRIENDZONE';
+            if (hubTagProfileEval) hubTagProfileEval.innerHTML = '<i class="fa-solid fa-star"></i> 2 CRÉDITOS · INSTA & TINDER';
+            if (peDemoBanner) peDemoBanner.classList.add('hidden');
             if (oraculoStrip) oraculoStrip.classList.add('hidden');
             if (postScanUpgradeCard) postScanUpgradeCard.classList.add('hidden');
             if (rechargeCard) rechargeCard.classList.remove('hidden');
@@ -647,6 +652,12 @@ document.addEventListener('DOMContentLoaded', () => {
             hubTagFz.innerHTML = dq.friendzone_remaining > 0
                 ? '<i class="fa-solid fa-bolt"></i> 1 TESTE GRÁTIS'
                 : '<i class="fa-solid fa-lock"></i> TESTE CONCLUÍDO';
+        }
+        if (hubTagProfileEval) {
+            hubTagProfileEval.innerHTML = '<i class="fa-solid fa-lock"></i> EXCLUSIVO MEMBROS';
+        }
+        if (peDemoBanner) {
+            peDemoBanner.classList.remove('hidden');
         }
 
         // 2. Faixa ao vivo dentro do Oráculo
@@ -1540,7 +1551,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const viewCoach = document.getElementById('view-coach');
         const viewDesfibrilador = document.getElementById('view-desfibrilador');
         const viewFriendzone = document.getElementById('view-friendzone');
-        const toolViews = [viewHub, viewOraculo, viewCoach, viewDesfibrilador, viewFriendzone];
+        const viewProfileEval = document.getElementById('view-profile-eval');
+        const toolViews = [viewHub, viewOraculo, viewCoach, viewDesfibrilador, viewFriendzone, viewProfileEval];
 
         function switchToolView(activePane) {
             triggerHaptic(20);
@@ -1677,6 +1689,13 @@ document.addEventListener('DOMContentLoaded', () => {
             el.addEventListener('click', (e) => {
                 e.stopPropagation();
                 switchToolView(viewFriendzone);
+            });
+        });
+
+        document.querySelectorAll('[data-action="open-profile-eval"]').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                switchToolView(viewProfileEval);
             });
         });
 
@@ -1843,7 +1862,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const topEl = document.getElementById('userCreditsCount');
             if (topEl) topEl.textContent = newCount;
         } else {
-            document.querySelectorAll('#userCreditsCount, #coachCreditsLeft, #fzCreditsLeft, .fz-credits-count, .coach-credits-count, .credits-count-live').forEach(el => {
+            document.querySelectorAll('#userCreditsCount, #coachCreditsLeft, #fzCreditsLeft, .fz-credits-count, .coach-credits-count, .pe-credits-count, .credits-count-live').forEach(el => {
                 el.textContent = newCount;
             });
         }
@@ -2602,7 +2621,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         document.getElementById('view-oraculo'),
                         document.getElementById('view-coach'),
                         document.getElementById('view-desfibrilador'),
-                        document.getElementById('view-friendzone')
+                        document.getElementById('view-friendzone'),
+                        document.getElementById('view-profile-eval')
                     ];
                     toolViews.forEach(v => { if (v) v.classList.add('hidden'); });
                     if (viewHub) viewHub.classList.remove('hidden');
@@ -4834,6 +4854,359 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.innerHTML = originalHTML;
             btn.style.borderColor = '';
         }, 2000);
+    }
+
+    function setupProfileEvaluator() {
+        const viewPane = document.getElementById('view-profile-eval');
+        if (!viewPane) return;
+
+        let selectedPlatform = 'instagram';
+        let bioDataUrl = null;
+        let avatarDataUrl = null;
+        const gridDataUrls = [null, null, null, null];
+
+        const platBtns = viewPane.querySelectorAll('.pe-plat-btn');
+        const bioHint = document.getElementById('peBioHint');
+        const avatarHint = document.getElementById('peAvatarHint');
+
+        const bioInput = document.getElementById('peBioInput');
+        const bioSlot = document.getElementById('peBioSlot');
+        const bioPreview = document.getElementById('peBioPreview');
+        const bioPlaceholder = document.getElementById('peBioPlaceholder');
+        const bioClear = document.getElementById('peBioClear');
+
+        const avatarInput = document.getElementById('peAvatarInput');
+        const avatarSlot = document.getElementById('peAvatarSlot');
+        const avatarPreview = document.getElementById('peAvatarPreview');
+        const avatarPlaceholder = document.getElementById('peAvatarPlaceholder');
+        const avatarClear = document.getElementById('peAvatarClear');
+
+        const gridCountBadge = document.getElementById('peGridCountBadge');
+        const btnRun = document.getElementById('btnRunProfileEval');
+        const formCard = document.getElementById('peFormCard');
+        const loadingCard = document.getElementById('peLoadingCard');
+        const loadingText = document.getElementById('peLoadingText');
+        const resultsBox = document.getElementById('peResultsContainer');
+        const btnReset = document.getElementById('btnResetProfileEval');
+        const btnDemoUpgrade = document.getElementById('btnPeDemoUpgrade');
+
+        if (btnDemoUpgrade) {
+            btnDemoUpgrade.addEventListener('click', () => {
+                openGlobalPaywallModal({
+                    isDemo: true,
+                    customTitle: 'Avaliador de Perfil Exclusivo para Membros',
+                    customDesc: 'Descubra sua nota real de 0 a 10 no Instagram e no Tinder com diagnóstico da Bio, Foto de Perfil e das 4 primeiras fotos da grade:'
+                });
+            });
+        }
+
+        function updatePlatformHints() {
+            if (bioHint) {
+                bioHint.textContent = selectedPlatform === 'tinder'
+                    ? 'Print da sua Bio no Tinder'
+                    : 'Topo do Insta (Bio + Destaques)';
+            }
+            if (avatarHint) {
+                avatarHint.textContent = selectedPlatform === 'tinder'
+                    ? 'Sua 1ª foto do Tinder (impacto 2s)'
+                    : 'Sua foto principal em tamanho bom';
+            }
+        }
+
+        platBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                triggerHaptic(12);
+                platBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedPlatform = btn.dataset.pePlatform === 'tinder' ? 'tinder' : 'instagram';
+                updatePlatformHints();
+            });
+        });
+
+        function updateGridCounter() {
+            const count = gridDataUrls.filter(Boolean).length;
+            if (!gridCountBadge) return;
+            gridCountBadge.textContent = `${count}/4 fotos`;
+            gridCountBadge.classList.remove('missing', 'complete');
+            gridCountBadge.classList.add(count === 4 ? 'complete' : 'missing');
+        }
+
+        function readAndCompressSlot(file, cb) {
+            if (!file || !file.type.startsWith('image/')) {
+                showToast('Selecione uma imagem válida.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                const raw = ev.target && ev.target.result;
+                if (!raw) return;
+                const compressed = await compressPrintDataUrl(raw, 1024, 0.80);
+                cb(compressed);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function setSlotState(slotEl, placeholderEl, previewEl, clearEl, dataUrl) {
+            if (!slotEl || !placeholderEl || !previewEl || !clearEl) return;
+            if (dataUrl) {
+                previewEl.src = dataUrl;
+                previewEl.classList.remove('hidden');
+                placeholderEl.classList.add('hidden');
+                clearEl.classList.remove('hidden');
+                slotEl.classList.add('has-file');
+            } else {
+                previewEl.src = '';
+                previewEl.classList.add('hidden');
+                placeholderEl.classList.remove('hidden');
+                clearEl.classList.add('hidden');
+                slotEl.classList.remove('has-file');
+            }
+        }
+
+        if (bioInput) {
+            bioInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                readAndCompressSlot(file, (img) => {
+                    bioDataUrl = img;
+                    setSlotState(bioSlot, bioPlaceholder, bioPreview, bioClear, img);
+                });
+            });
+        }
+        if (bioClear) {
+            bioClear.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                bioDataUrl = null;
+                if (bioInput) bioInput.value = '';
+                setSlotState(bioSlot, bioPlaceholder, bioPreview, bioClear, null);
+            });
+        }
+
+        if (avatarInput) {
+            avatarInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                readAndCompressSlot(file, (img) => {
+                    avatarDataUrl = img;
+                    setSlotState(avatarSlot, avatarPlaceholder, avatarPreview, avatarClear, img);
+                });
+            });
+        }
+        if (avatarClear) {
+            avatarClear.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                avatarDataUrl = null;
+                if (avatarInput) avatarInput.value = '';
+                setSlotState(avatarSlot, avatarPlaceholder, avatarPreview, avatarClear, null);
+            });
+        }
+
+        viewPane.querySelectorAll('.pe-grid-slot').forEach((slotEl) => {
+            const idx = parseInt(slotEl.dataset.gridIdx || '0', 10);
+            const input = slotEl.querySelector('.pe-grid-input');
+            const placeholder = slotEl.querySelector('.pe-slot-placeholder');
+            const preview = slotEl.querySelector('.pe-slot-preview');
+            const clearBtn = slotEl.querySelector('.pe-slot-clear');
+
+            if (input) {
+                input.addEventListener('change', (e) => {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    readAndCompressSlot(file, (img) => {
+                        gridDataUrls[idx] = img;
+                        setSlotState(slotEl, placeholder, preview, clearBtn, img);
+                        updateGridCounter();
+                    });
+                });
+            }
+            if (clearBtn) {
+                clearBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    gridDataUrls[idx] = null;
+                    if (input) input.value = '';
+                    setSlotState(slotEl, placeholder, preview, clearBtn, null);
+                    updateGridCounter();
+                });
+            }
+        });
+
+        function renderProfileResult(res) {
+            const d = res.data || {};
+            const scoreVal = typeof d.overallScore === 'number' ? d.overallScore : parseFloat(d.overallScore || '5.0') || 5.0;
+            const scoreCircle = document.getElementById('peScoreCircle');
+            const scoreEl = document.getElementById('peScoreValue');
+            const pillEl = document.getElementById('peResultPlatformPill');
+            const verdictEl = document.getElementById('peVerdictTitle');
+            const summaryEl = document.getElementById('peSummaryText');
+            const missingAlert = document.getElementById('peMissingGridAlert');
+            const pillarsEl = document.getElementById('pePillarsList');
+            const errorsEl = document.getElementById('peCriticalErrorsList');
+            const actionsEl = document.getElementById('peActionPlanList');
+            const biosEl = document.getElementById('peBioSuggestionsList');
+            const bookPitchEl = document.getElementById('peBookPitchText');
+            const bookBuyBtn = document.getElementById('peBookBuyBtn');
+            const bookReadBtn = document.getElementById('peBookReadBtn');
+
+            if (scoreEl) scoreEl.textContent = scoreVal.toFixed(1).replace('.', ',');
+            if (scoreCircle) {
+                scoreCircle.classList.remove('low', 'mid', 'high');
+                scoreCircle.classList.add(scoreVal < 5.0 ? 'low' : (scoreVal < 7.8 ? 'mid' : 'high'));
+            }
+            if (pillEl) pillEl.textContent = (res.platform === 'tinder' ? 'TINDER' : 'INSTAGRAM');
+            if (verdictEl) verdictEl.textContent = d.verdictLabel || 'Diagnóstico Concluído';
+            if (summaryEl) summaryEl.textContent = d.summary || '';
+            if (missingAlert) {
+                if (res.missing_grid_warning) missingAlert.classList.remove('hidden');
+                else missingAlert.classList.add('hidden');
+            }
+
+            if (pillarsEl) {
+                const list = Array.isArray(d.pillars) ? d.pillars : [];
+                pillarsEl.innerHTML = list.map((p) => {
+                    const pScore = Math.max(0, Math.min(10, Number(p.score || 0)));
+                    const pct = Math.round(pScore * 10);
+                    return `
+                        <div class="pe-pillar-item">
+                            <div class="pe-pillar-top">
+                                <span>${escapeHtml(p.label || p.key || '')}</span>
+                                <strong>${pScore.toFixed(1).replace('.', ',')}/10</strong>
+                            </div>
+                            <div class="pe-pillar-bar-bg"><div class="pe-pillar-bar-fill" style="width:${pct}%"></div></div>
+                            <p class="pe-pillar-note">${escapeHtml(p.note || '')}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (errorsEl) {
+                const errs = Array.isArray(d.criticalErrors) ? d.criticalErrors : [];
+                errorsEl.innerHTML = errs.map(e => `<li>${escapeHtml(e)}</li>`).join('');
+            }
+
+            if (actionsEl) {
+                const acts = Array.isArray(d.actionPlan) ? d.actionPlan : [];
+                actionsEl.innerHTML = acts.map(a => `<li>${escapeHtml(a)}</li>`).join('');
+            }
+
+            if (biosEl) {
+                const bios = Array.isArray(d.bioSuggestions) ? d.bioSuggestions : [];
+                biosEl.innerHTML = bios.map((bText, i) => `
+                    <div class="pe-bio-opt">
+                        <p id="peBioOpt${i}">${escapeHtml(bText)}</p>
+                        <button type="button" class="btn-copy-small pe-copy-bio" data-bio-idx="${i}"><i class="fa-regular fa-copy"></i> Copiar</button>
+                    </div>
+                `).join('');
+                biosEl.querySelectorAll('.pe-copy-bio').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const i = btn.dataset.bioIdx;
+                        const txtEl = document.getElementById(`peBioOpt${i}`);
+                        if (txtEl) copyTextToClipboard(txtEl.textContent, btn);
+                    });
+                });
+            }
+
+            if (bookPitchEl && d.bookPitch) {
+                bookPitchEl.textContent = d.bookPitch;
+            }
+
+            let unlockedMods = [];
+            try {
+                unlockedMods = JSON.parse(localStorage.getItem('ordem_unlocked_modules') || '[]');
+            } catch {}
+            const hasBook = Array.isArray(unlockedMods) && unlockedMods.includes('perfil-magnetico');
+
+            if (bookBuyBtn && bookReadBtn) {
+                if (hasBook) {
+                    bookBuyBtn.classList.add('hidden');
+                    bookReadBtn.classList.remove('hidden');
+                    bookReadBtn.onclick = () => openModuleModal('perfil-magnetico');
+                } else {
+                    bookReadBtn.classList.add('hidden');
+                    bookBuyBtn.classList.remove('hidden');
+                    bookBuyBtn.href = decorateKiwifyUrlWithEmail('https://pay.kiwify.com.br/HUaTvIz');
+                }
+            }
+
+            if (resultsBox) {
+                resultsBox.classList.remove('hidden');
+                resultsBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        if (btnRun) {
+            btnRun.addEventListener('click', async () => {
+                triggerHaptic(20);
+                const isDemo = localStorage.getItem('ordem_is_demo') === '1';
+                if (isDemo) {
+                    openGlobalPaywallModal({
+                        isDemo: true,
+                        customTitle: 'Avaliador de Perfil Exclusivo para Membros',
+                        customDesc: 'Descubra sua nota real de 0 a 10 no Instagram e no Tinder com diagnóstico da Bio, Foto de Perfil e das 4 primeiras fotos da grade:'
+                    });
+                    return;
+                }
+
+                if (getGlobalCredits() < 2) {
+                    openGlobalPaywallModal({ isDemo: false });
+                    return;
+                }
+
+                const cleanGrid = gridDataUrls.filter(Boolean);
+                if (!bioDataUrl && !avatarDataUrl && cleanGrid.length === 0) {
+                    showToast('Envie pelo menos 1 print/foto (Bio, Foto de Perfil ou Grade).');
+                    return;
+                }
+
+                btnRun.disabled = true;
+                if (resultsBox) resultsBox.classList.add('hidden');
+                if (loadingText) {
+                    loadingText.textContent = selectedPlatform === 'tinder'
+                        ? 'Auditando seu Tinder (modelo 2s swipe)...'
+                        : 'Auditando seu Instagram (modelo Perfil Magnético)...';
+                }
+                if (loadingCard) loadingCard.classList.remove('hidden');
+
+                const res = await callAI('profile-evaluator', {
+                    platform: selectedPlatform,
+                    bioImage: bioDataUrl || '',
+                    avatarImage: avatarDataUrl || '',
+                    gridImages: cleanGrid
+                });
+
+                if (loadingCard) loadingCard.classList.add('hidden');
+                btnRun.disabled = false;
+
+                if (!res || !res.success || !res.data) {
+                    if (res && !res.no_credits) {
+                        showToast((res && res.error) || 'Não foi possível avaliar seu perfil agora.');
+                    }
+                    return;
+                }
+
+                renderProfileResult(res);
+                if (window.saveActivityHistory) {
+                    const labelPlat = res.platform === 'tinder' ? 'Tinder' : 'Instagram';
+                    window.saveActivityHistory(
+                        `AVALIADOR · ${labelPlat.toUpperCase()}`,
+                        `Nota ${res.data.overallScore ?? '-'}/10 (${res.grid_count || 0}/4 fotos)`,
+                        res.data.verdictLabel || res.data.summary || '',
+                        'view-profile-eval'
+                    );
+                }
+                showToast('Avaliação concluída!');
+            });
+        }
+
+        if (btnReset) {
+            btnReset.addEventListener('click', () => {
+                triggerHaptic(10);
+                if (resultsBox) resultsBox.classList.add('hidden');
+                if (formCard) formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        }
     }
 
     function showToast(message, durationMs = 2800) {

@@ -312,7 +312,32 @@ function getMemberTotalCredits(array $member): int {
  * - Primeiro desconta de creditos_plano
  * - Só desconta de creditos_avulsos quando creditos_plano === 0
  */
-function consumeMemberCredit(string $email): array {
+function ensureMemberHasCredits(array $member, int $cost = 1): void {
+    $cost = max(1, $cost);
+    $planCr = getMemberPlanCredits($member);
+    $extraCr = getMemberExtraCredits($member);
+    if (($planCr + $extraCr) < $cost) {
+        http_response_code(402);
+        echo json_encode([
+            'success' => false,
+            'no_credits' => true,
+            'is_demo' => false,
+            'required_credits' => $cost,
+            'credits' => [
+                'creditos_plano' => $planCr,
+                'creditos_avulsos' => $extraCr,
+                'total' => $planCr + $extraCr
+            ],
+            'error' => $cost > 1
+                ? "Esta análise exige {$cost} créditos e você possui apenas " . ($planCr + $extraCr) . ". Recarregue créditos avulsos ou faça upgrade para continuar."
+                : 'Seus créditos acabaram. Recarregue créditos avulsos ou faça upgrade para continuar.'
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+}
+
+function consumeMemberCredit(string $email, int $cost = 1): array {
+    $cost = max(1, $cost);
     $cleanEmail = strtolower(trim($email));
     $members = loadMembersDb();
     if (!isset($members[$cleanEmail]) || !isPaidMemberActive($members[$cleanEmail])) {
@@ -329,26 +354,33 @@ function consumeMemberCredit(string $email): array {
     $planCr = getMemberPlanCredits($member);
     $extraCr = getMemberExtraCredits($member);
 
-    if (($planCr + $extraCr) <= 0) {
+    if (($planCr + $extraCr) < $cost) {
         http_response_code(402);
         echo json_encode([
             'success' => false,
             'no_credits' => true,
             'is_demo' => false,
+            'required_credits' => $cost,
             'credits' => [
-                'creditos_plano' => 0,
-                'creditos_avulsos' => 0,
-                'total' => 0
+                'creditos_plano' => $planCr,
+                'creditos_avulsos' => $extraCr,
+                'total' => $planCr + $extraCr
             ],
-            'error' => 'Seus créditos acabaram. Recarregue créditos avulsos ou faça upgrade para continuar.'
+            'error' => $cost > 1
+                ? "Esta análise exige {$cost} créditos e você possui apenas " . ($planCr + $extraCr) . ". Recarregue créditos avulsos ou faça upgrade para continuar."
+                : 'Seus créditos acabaram. Recarregue créditos avulsos ou faça upgrade para continuar.'
         ], JSON_UNESCAPED_UNICODE);
         exit;
     }
 
+    $remaining = $cost;
     if ($planCr > 0) {
-        $planCr--;
-    } else {
-        $extraCr--;
+        $usePlan = min($planCr, $remaining);
+        $planCr -= $usePlan;
+        $remaining -= $usePlan;
+    }
+    if ($remaining > 0 && $extraCr > 0) {
+        $extraCr = max(0, $extraCr - $remaining);
     }
 
     $members[$cleanEmail]['creditos_plano'] = $planCr;
@@ -598,6 +630,66 @@ function callOpenRouter(string $systemPrompt, string $userText = '', ?string $im
             CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             CURLOPT_CONNECTTIMEOUT => 8,
             CURLOPT_TIMEOUT => 45,
+            CURLOPT_SSL_VERIFYPEER => false
+        ]);
+
+        $responseBody = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlErr = curl_error($ch);
+        curl_close($ch);
+
+        if ($responseBody === false || $httpCode < 200 || $httpCode >= 300) {
+            $lastError = $curlErr ?: "HTTP $httpCode: " . substr((string)$responseBody, 0, 200);
+            continue;
+        }
+
+        $resData = json_decode($responseBody, true);
+        $content = $resData['choices'][0]['message']['content'] ?? null;
+        if (!$content) {
+            $lastError = 'Sem conteúdo no retorno do modelo ' . $model;
+            continue;
+        }
+
+        $parsed = extractJsonObject($content);
+        if ($parsed !== null) {
+            return ['success' => true, 'data' => $parsed, 'model' => $model];
+        }
+        $lastError = 'JSON inválido retornado pelo modelo ' . $model;
+    }
+
+    return ['success' => false, 'error' => $lastError];
+}
+
+function callOpenRouterMultiImages(string $systemPrompt, array $contentBlocks, float $temperature = 0.35, int $maxTokens = 1800, ?array $preferredModels = null): array {
+    $apiKey = resolveOpenRouterKey();
+    $models = $preferredModels ?: ['openai/gpt-4o', 'google/gemini-2.5-flash', 'openai/gpt-4o-mini'];
+    $lastError = 'Falha desconhecida';
+
+    foreach ($models as $model) {
+        $payload = [
+            'model' => $model,
+            'messages' => [
+                ['role' => 'system', 'content' => $systemPrompt],
+                ['role' => 'user', 'content' => $contentBlocks]
+            ],
+            'temperature' => $temperature,
+            'max_tokens' => $maxTokens,
+            'response_format' => ['type' => 'json_object']
+        ];
+
+        $ch = curl_init('https://openrouter.ai/api/v1/chat/completions');
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_HTTPHEADER => [
+                'Authorization: Bearer ' . $apiKey,
+                'Content-Type: application/json',
+                'HTTP-Referer: https://ordemocultaclub.com/app/',
+                'X-Title: Ordem Oculta - Avaliador de Perfil'
+            ],
+            CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_TIMEOUT => 60,
             CURLOPT_SSL_VERIFYPEER => false
         ]);
 
@@ -1565,6 +1657,218 @@ PROMPT;
             }
         }
     }
+    echo json_encode($result, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+function buildInstagramProfilePrompt(int $gridCount, bool $hasBio, bool $hasAvatar): string {
+    $gridRule = $gridCount < 4
+        ? "ATENÇÃO CRÍTICA: O usuário enviou apenas {$gridCount} de 4 fotos obrigatórias da grade. Pelo método, é obrigatório ter pelo menos 4 fotos no feed para uma mulher conseguir visualizar quem ele é e sentir desejo. Penalize fortemente o pilar 'grade_fotos' (máximo 3.0/10 se 0 fotos, ou proporcional se 1-3 fotos) e reduza 'overallScore'. Explique isso de forma direta e NUNCA invente fotos que não existem."
+        : "O usuário enviou todas as 4 primeiras fotos da grade. Avalie cada uma objetivamente buscando os pilares: Rosto/Olhar Calmo, Lifestyle em cenário nobre, Domínio/Habilidade, Prova Social Humana e Corpo Inteiro com estilo.";
+    $bioStatus = $hasBio ? 'ENVIADO' : 'NÃO ENVIADO';
+    $avatarStatus = $hasAvatar ? 'ENVIADA' : 'NÃO ENVIADA';
+
+    return <<<PROMPT
+Você é o Avaliador Oficial de Perfil de INSTAGRAM da plataforma "Ordem Oculta", especialista em Semiótica Visual, Neurocópia de Bio e Arquitetura de Alto Status (baseado no livro "Como Criar um Perfil Magnético").
+
+DADOS RECEBIDOS NESTA CHAMADA:
+- Plataforma: Instagram
+- Print da Bio / Topo do Perfil: {$bioStatus}
+- Foto de Perfil Principal: {$avatarStatus}
+- Primeiras 4 Fotos da Grade: {$gridCount}/4 enviadas
+
+REGRA ANTI-ALUCINAÇÃO INVIOLÁVEL:
+- Analise EXCLUSIVAMENTE o que está literalmente visível nas imagens rotuladas enviadas pelo usuário.
+- Se alguma seção NÃO foi enviada ou estiver ilegível, diga explicitamente no campo correspondente que não foi enviada/não aparece claramente e NÃO invente conteúdo, cores, legendas, cenários ou pessoas.
+- Seja direto, sincero e masculino (sem papo de coach genérico ou bajulação). Aponte exatamente o que queima o valor dele aos olhos de uma mulher em 3 segundos.
+
+{$gridRule}
+
+CRITÉRIOS DA RÉGUA INSTAGRAM (4 pilares, notas de 0.0 a 10.0):
+1. "foto_perfil" (Foto de Perfil): avalie iluminação, enquadramento, nitidez, expressão ("Olhar Calmo" vs selfie no espelho/carro/óculos escuro escondendo o rosto/cara fechada forçada).
+2. "bio" (Bio): avalie curiosidade e Método P.A.C. vs Erro Fatal #2 (bio bíblica, frase clichê motivacional, profissão seca tipo LinkedIn ou vazia).
+3. "destaques" (Destaques): observando o print da bio, veja se há destaques estratégicos (Rotas/Viagens, Bastidores/Ofício, Noites/Gastronomia, Movimento) vs destaques caóticos ou inexistentes.
+4. "grade_fotos" (Grade das 4 Fotos): avalie estética, variedade, prova social, postura e estilo — sem repetir cenário ou parecer "tiozão" com selfie repetida no carro/espelho.
+
+Responda EXCLUSIVAMENTE em JSON puro válido neste formato exato:
+{
+  "overallScore": 6.4,
+  "verdictLabel": "Veredito curto (ex: Perfil Comum — Precisa de Reforma)",
+  "summary": "Análise direta em 2 frases sobre a primeira impressão que uma mulher tem ao abrir esse Instagram.",
+  "pillars": [
+    { "key": "foto_perfil", "label": "Foto de Perfil", "score": 6.0, "note": "Comentário objetivo de 1 frase baseado só no que está visível." },
+    { "key": "bio", "label": "Bio & Posicionamento", "score": 5.5, "note": "Comentário objetivo de 1 frase baseado só no que está visível." },
+    { "key": "destaques", "label": "Destaques", "score": 4.0, "note": "Comentário objetivo sobre os destaques visíveis no print da bio (ou ausência deles)." },
+    { "key": "grade_fotos", "label": "Grade (4 Primeiras Fotos)", "score": 5.0, "note": "Comentário objetivo sobre as fotos recebidas ou alerta de que faltam as 4 fotos obrigatórias." }
+  ],
+  "criticalErrors": ["Erro real visível #1", "Erro real visível #2", "Erro real visível #3"],
+  "actionPlan": ["Ação prática #1 para fazer hoje", "Ação prática #2", "Ação prática #3"],
+  "bioSuggestions": ["Opção de bio curta e magnética #1", "Opção de bio #2"],
+  "bookPitch": "Frase de 1-2 linhas conectando onde ele perdeu pontos aos capítulos exatos do livro 'Como Criar um Perfil Magnético' (Cap. 1 Erros Fatais, Cap. 2 As 5 Fotos da Grade, Cap. 3 Neurocópia de Bio e Cap. 4 Destaques)."
+}
+PROMPT;
+}
+
+function buildTinderProfilePrompt(int $gridCount, bool $hasBio, bool $hasAvatar): string {
+    $gridRule = $gridCount < 4
+        ? "ATENÇÃO CRÍTICA: O usuário enviou apenas {$gridCount} de 4 fotos obrigatórias da sequência do Tinder. Em app de relacionamento, sem pelo menos 4 fotos variadas a mulher desconfia de fake ou não consegue imaginar o cara pessoalmente e dá swipe para a esquerda na hora. Penalize fortemente 'sequencia_4_fotos' e 'overallScore', avisando claramente e NUNCA inventando fotos."
+        : "O usuário enviou todas as 4 fotos da sequência. Avalie ritmo, variedade de cenários, corpo inteiro, estilo, prova social sem confusão e se mantém a atração da foto 1 até a foto 4.";
+    $bioStatus = $hasBio ? 'ENVIADO' : 'NÃO ENVIADO';
+    $avatarStatus = $hasAvatar ? 'ENVIADA' : 'NÃO ENVIADA';
+
+    return <<<PROMPT
+Você é o Avaliador Oficial de Perfil de TINDER da plataforma "Ordem Oculta", especialista em psicologia de decisão rápida (2 segundos de swipe) e atração feminina em aplicativos de relacionamento.
+
+DADOS RECEBIDOS NESTA CHAMADA:
+- Plataforma: Tinder
+- Print da Bio / Descrição: {$bioStatus}
+- Foto Principal (Foto #1 do Tinder): {$avatarStatus}
+- Sequência das 4 Primeiras Fotos: {$gridCount}/4 enviadas
+
+REGRA ANTI-ALUCINAÇÃO INVIOLÁVEL:
+- Analise EXCLUSIVAMENTE o que está literalmente visível nas imagens rotuladas enviadas pelo usuário.
+- Se alguma seção NÃO foi enviada ou estiver ilegível, informe isso diretamente no campo correspondente e NUNCA invente conteúdo, rosto, fundo, texto de bio ou detalhes.
+- Seja direto, prático e sem rodeios. Julgue com o olhar real de uma mulher deslizando perfis no Tinder em 2 segundos.
+
+{$gridRule}
+
+CRITÉRIOS DA RÉGUA TINDER (4 pilares, notas de 0.0 a 10.0):
+1. "foto_principal" (1ª Foto / Impacto em 2s): precisa mostrar o rosto limpo, boa luz, sem óculos escuros escondendo os olhos, sem selfie no carro/banheiro e NUNCA foto de grupo onde não dá para saber quem ele é.
+2. "bio_gancho" (Bio & Gancho de Conversa): bio curta, leve, bem-humorada ou com quebra de padrão que facilita ela mandar o primeiro oi — nada de lista de exigências, vitimismo ou clichê carente.
+3. "sequencia_4_fotos" (Sequência das 4 Primeiras Fotos): precisa ter pelo menos 4 fotos fortes (rosto nítido, corpo inteiro bem vestido, lifestyle/ambiente interessante, espontaneidade).
+4. "vibe_desejo" (Vibe, Estilo & Confiabilidade): o conjunto passa segurança, higiene visual, bom gosto e desejo de sair pessoalmente ou passa ar de perfil travado/esquisito?
+
+Responda EXCLUSIVAMENTE em JSON puro válido neste formato exato:
+{
+  "overallScore": 6.2,
+  "verdictLabel": "Veredito curto (ex: Leva Swipe pra Esquerda na 1ª Foto)",
+  "summary": "Análise direta em 2 frases sobre como uma mulher decide em 2 segundos ao ver esse Tinder.",
+  "pillars": [
+    { "key": "foto_principal", "label": "1ª Foto (Impacto 2s)", "score": 6.0, "note": "Comentário objetivo de 1 frase baseado só no que está visível." },
+    { "key": "bio_gancho", "label": "Bio & Gancho", "score": 5.5, "note": "Comentário objetivo de 1 frase baseado só na bio visível." },
+    { "key": "sequencia_4_fotos", "label": "Sequência (4 Fotos)", "score": 5.0, "note": "Comentário objetivo sobre as 4 fotos ou alerta da ausência delas." },
+    { "key": "vibe_desejo", "label": "Vibe & Atração Real", "score": 6.0, "note": "Comentário objetivo sobre confiança, estilo e postura transmitidos." }
+  ],
+  "criticalErrors": ["Erro real visível #1", "Erro real visível #2", "Erro real visível #3"],
+  "actionPlan": ["Ação prática #1 para subir seus matches hoje", "Ação prática #2", "Ação prática #3"],
+  "bioSuggestions": ["Bio estilo Tinder pronta com gancho #1", "Bio estilo Tinder #2"],
+  "bookPitch": "Frase de 1-2 linhas explicando como o livro 'Como Criar um Perfil Magnético' resolve a escolha das fotos e a bio de alto valor para multiplicar matches."
+}
+PROMPT;
+}
+
+if ($action === 'profile-evaluator') {
+    $member = requireActiveMemberSession($body);
+    $isDemo = isDemoMember($member);
+    if ($isDemo) {
+        http_response_code(402);
+        echo json_encode([
+            'success' => false,
+            'no_credits' => true,
+            'is_demo' => true,
+            'tool_locked' => 'profile-evaluator',
+            'error' => 'O Avaliador de Perfil (Instagram & Tinder) é exclusivo para Membros Oficiais. Assine um plano para descobrir sua nota real de 0 a 10.'
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    ensureMemberHasCredits($member, 2);
+
+    $platformRaw = strtolower(trim((string)($body['platform'] ?? 'instagram')));
+    $platform = ($platformRaw === 'tinder') ? 'tinder' : 'instagram';
+
+    $bioImage = trim((string)($body['bioImage'] ?? ''));
+    $avatarImage = trim((string)($body['avatarImage'] ?? ''));
+    $rawGrid = is_array($body['gridImages'] ?? null) ? array_slice($body['gridImages'], 0, 4) : [];
+
+    $validDataImage = static function (string $img): bool {
+        return $img !== '' && strpos($img, 'data:image/') === 0 && !isSolidBlackBase64($img);
+    };
+
+    $hasBio = $validDataImage($bioImage);
+    $hasAvatar = $validDataImage($avatarImage);
+    $gridImages = [];
+    foreach ($rawGrid as $g) {
+        $gStr = is_string($g) ? trim($g) : '';
+        if ($validDataImage($gStr)) {
+            $gridImages[] = $gStr;
+            if (count($gridImages) >= 4) break;
+        }
+    }
+    $gridCount = count($gridImages);
+
+    if (!$hasBio && !$hasAvatar && $gridCount === 0) {
+        http_response_code(400);
+        echo json_encode([
+            'success' => false,
+            'error' => 'Envie pelo menos 1 imagem (Print da Bio, Foto de Perfil ou Fotos da Grade) para gerar a avaliação.'
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $contentBlocks = [];
+    $platformLabel = $platform === 'tinder' ? 'Tinder' : 'Instagram';
+    $introLines = [
+        "AUDITORIA DE PERFIL — PLATAFORMA: {$platformLabel}",
+        "Resumo dos anexos recebidos:",
+        "- Print da Bio / Topo: " . ($hasBio ? 'ANEXADO abaixo' : 'NÃO ANEXADO'),
+        "- Foto de Perfil Principal: " . ($hasAvatar ? 'ANEXADA abaixo' : 'NÃO ANEXADA'),
+        "- Primeiras 4 Fotos da Grade: {$gridCount}/4 anexadas" . ($gridCount < 4 ? ' (INCOMPLETO: faltam fotos obrigatórias na grade!)' : ' (COMPLETO)'),
+        "Avalie apenas o que está visível nos blocos abaixo e devolva o JSON no formato exato."
+    ];
+    $contentBlocks[] = ['type' => 'text', 'text' => implode("\n", $introLines)];
+
+    if ($hasBio) {
+        $contentBlocks[] = ['type' => 'text', 'text' => '[IMAGEM 1: PRINT DA BIO / TOPO DO PERFIL]'];
+        $contentBlocks[] = ['type' => 'image_url', 'image_url' => ['url' => $bioImage, 'detail' => 'high']];
+    }
+    if ($hasAvatar) {
+        $contentBlocks[] = ['type' => 'text', 'text' => '[IMAGEM 2: FOTO DE PERFIL PRINCIPAL]'];
+        $contentBlocks[] = ['type' => 'image_url', 'image_url' => ['url' => $avatarImage, 'detail' => 'high']];
+    }
+    foreach ($gridImages as $idx => $gImg) {
+        $num = $idx + 1;
+        $contentBlocks[] = ['type' => 'text', 'text' => "[FOTO DA GRADE #{$num} DE 4]"];
+        $contentBlocks[] = ['type' => 'image_url', 'image_url' => ['url' => $gImg, 'detail' => 'high']];
+    }
+
+    $systemPrompt = ($platform === 'tinder')
+        ? buildTinderProfilePrompt($gridCount, $hasBio, $hasAvatar)
+        : buildInstagramProfilePrompt($gridCount, $hasBio, $hasAvatar);
+
+    $result = callOpenRouterMultiImages($systemPrompt, $contentBlocks, 0.35, 1800, ['openai/gpt-4o', 'google/gemini-2.5-flash', 'openai/gpt-4o-mini']);
+    if (!$result['success']) {
+        http_response_code(500);
+        echo json_encode($result, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $data = &$result['data'];
+    $score = isset($data['overallScore']) ? floatval($data['overallScore']) : 5.0;
+    $caps = [0 => 4.8, 1 => 6.2, 2 => 7.4, 3 => 8.4, 4 => 10.0];
+    $maxCap = $caps[$gridCount] ?? 10.0;
+    $data['overallScore'] = round(max(0.0, min($score, $maxCap)), 1);
+
+    if ($gridCount < 4 && isset($data['pillars']) && is_array($data['pillars'])) {
+        $gridPillarMax = [0 => 1.5, 1 => 4.0, 2 => 5.8, 3 => 7.4];
+        $pMax = $gridPillarMax[$gridCount] ?? 10.0;
+        foreach ($data['pillars'] as &$p) {
+            if (isset($p['key']) && in_array($p['key'], ['grade_fotos', 'sequencia_4_fotos'], true)) {
+                $p['score'] = round(max(0.0, min(floatval($p['score'] ?? 0), $pMax)), 1);
+            }
+        }
+        unset($p);
+    }
+
+    $result['platform'] = $platform;
+    $result['grid_count'] = $gridCount;
+    $result['missing_grid_warning'] = ($gridCount < 4);
+
+    $creditRes = consumeMemberCredit($member['email'], 2);
+    if (!empty($creditRes['ok'])) {
+        $result['credits'] = $creditRes;
+    }
+
     echo json_encode($result, JSON_UNESCAPED_UNICODE);
     exit;
 }
