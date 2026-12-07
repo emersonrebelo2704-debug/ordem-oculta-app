@@ -310,6 +310,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function trackInitiateCheckout(url, planTitle = 'Ordem Oculta', explicitPrice = null) {
+        const ownerEmails = ['emersonrebelo2704@gmail.com', 'assistente@pontoideal.online', 'suporte@ordemocultaclub.com'];
+        const savedVipEmail = (localStorage.getItem('ordem_vip_email') || '').trim().toLowerCase();
+        const hasIgnoreCookie = document.cookie.split('; ').some((c) => c === 'vt_ignore_owner=1');
+        if (
+            (window.VT && window.VT.ignored) ||
+            localStorage.getItem('vt_ignore_owner') === '1' ||
+            hasIgnoreCookie ||
+            ownerEmails.includes(savedVipEmail)
+        ) {
+            return;
+        }
         const meta = resolveOfficialPlanMeta(url, planTitle, explicitPrice);
         // Apenas os 3 Planos Oficiais de assinatura contam como InitiateCheckout principal no VeroTrack + Meta CAPI
         if (!meta.isMainPlan) {
