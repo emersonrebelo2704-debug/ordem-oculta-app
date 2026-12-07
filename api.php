@@ -1770,7 +1770,7 @@ if ($action === 'kiwify-webhook') {
             );
 
             if ($isAnualPlan) {
-                $modules = ['perfil-magnetico', 'mente-feminina', 'formula-seducao'];
+                $modules[] = 'formula-seducao';
                 $planCredits = 40;
                 $planType = 'anual';
                 $expiresAt = gmdate('c', time() + 365 * 86400);
