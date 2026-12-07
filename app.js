@@ -4989,7 +4989,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 readAndCompressSlot(file, (img) => {
                     bioDataUrl = img;
                     setSlotState(bioSlot, bioPlaceholder, bioPreview, bioClear, img);
-                }, 900, 0.78);
+                }, 1600, 0.90);
             });
         }
         if (bioClear) {

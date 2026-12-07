@@ -1713,7 +1713,7 @@ REGRA ANTI-ALUCINAÇÃO INVIOLÁVEL:
 CRITÉRIOS DA RÉGUA INSTAGRAM (4 pilares, notas de 0.0 a 10.0):
 1. "foto_perfil" (Foto de Perfil): avalie iluminação, enquadramento, nitidez, expressão ("Olhar Calmo" vs selfie no espelho/carro/óculos escuro escondendo o rosto/cara fechada forçada).
 2. "bio" (Bio): avalie curiosidade e Método P.A.C. vs Erro Fatal #2 (bio bíblica, frase clichê motivacional, profissão seca tipo LinkedIn ou vazia).
-3. "destaques" (Destaques): observando o print da bio, veja se há destaques estratégicos (Rotas/Viagens, Bastidores/Ofício, Noites/Gastronomia, Movimento) vs destaques caóticos ou inexistentes.
+3. "destaques" (Destaques): olhe atentamente a fileira horizontal de ícones/bolinhas circulares logo abaixo dos botões ("Editar perfil" / "Seguir" / "Mensagem"). Conte quantas bolinhas de Destaques existem, leia os títulos e emojis abaixo de cada bolinha (bandeiras de países como Portugal/Itália, aviões ou locais contam como Destaque positivo de Viagens/Rotas do Cap. 4!). NUNCA diga que não há destaques se houver bolinhas visíveis abaixo da bio (ignore o botão "+" "Novo" se aparecer).
 4. "grade_fotos" (Grade das 4 Fotos): avalie estética, variedade, prova social, postura e estilo — sem repetir cenário ou parecer "tiozão" com selfie repetida no carro/espelho.
 
 Responda EXCLUSIVAMENTE em JSON puro válido neste formato exato:
