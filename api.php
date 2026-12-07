@@ -1052,8 +1052,8 @@ if ($action === 'auth-activate') {
     }
 
     $members = loadMembersDb();
-    // Se não existe OU se ainda está como 'demo' (acabou de pagar no Pix/Cartão e aguarda o webhook da Kiwify promover para 'ativa')
-    if (!isset($members[$email]) || isDemoMember($members[$email])) {
+    // Se não existe OU se é conta 'demo' sem nenhum módulo/e-book pago (aguardando webhook da Kiwify)
+    if (!isset($members[$email])) {
         echo json_encode([
             'success' => false,
             'pending_webhook' => true,
@@ -1063,7 +1063,17 @@ if ($action === 'auth-activate') {
     }
 
     $member = $members[$email];
-    if (!isPaidMemberActive($member)) {
+    $hasPaidModuleOnDemo = isDemoMember($member) && !empty($member['modules']) && is_array($member['modules']);
+    if (isDemoMember($member) && !$hasPaidModuleOnDemo) {
+        echo json_encode([
+            'success' => false,
+            'pending_webhook' => true,
+            'message' => 'Confirmando seu pagamento na Kiwify...'
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if (!$hasPaidModuleOnDemo && !isPaidMemberActive($member)) {
         http_response_code(403);
         echo json_encode([
             'success' => false,
@@ -1085,7 +1095,9 @@ if ($action === 'auth-activate') {
 
     if ($storedHash === '') {
         $members[$email]['password_hash'] = password_hash($password, PASSWORD_DEFAULT);
-        $members[$email]['status'] = 'ativa';
+        if (!$hasPaidModuleOnDemo) {
+            $members[$email]['status'] = 'ativa';
+        }
         $members[$email]['updated_at'] = gmdate('c');
         saveMembersDb($members);
         $member = $members[$email];
@@ -2038,9 +2050,19 @@ if ($action === 'kiwify-webhook') {
             || strpos($productName . ' ' . $offerName, 'credito') !== false
             || strpos($productName . ' ' . $offerName, 'pacote') !== false
         );
+        $isExplicitSubCheckout = (
+            strpos($rawLower, 'zvkha3z') !== false
+            || strpos($rawLower, 'q3mxfsv') !== false
+            || strpos($rawLower, '8x6hibi') !== false
+            || strpos($combinedTitle, 'mensal') !== false
+            || strpos($combinedTitle, 'trimestral') !== false
+            || strpos($combinedTitle, 'anual') !== false
+            || strpos($combinedTitle, 'assinatura') !== false
+            || in_array($amountCents, [3790, 9790, 19790], true)
+        );
         $isModuleProductOnly = (
             ($boughtPerfil || $boughtMente || $boughtFormula)
-            && strpos($productName, 'ordem oculta') === false
+            && !$isExplicitSubCheckout
             && !$hasCode25 && !$hasCode15 && !$hasCode8 && !$isAvulsoKeyword
         );
         $isAvulsoAmount = (!$isModuleProductOnly && in_array($amountCents, [990, 1490, 1990], true));
@@ -2049,12 +2071,19 @@ if ($action === 'kiwify-webhook') {
         if ($isModuleProductOnly) {
             // Webhook avulso apenas de um e-book / módulo do Arsenal (ou Order Bump enviado separado pela Kiwify)
             $purchaseCategory = 'modulo_arsenal';
-            if ($wasDemo) {
+            if ($wasDemo || $isNewMember) {
                 $planType = 'demo';
                 $expiresAt = null;
                 $memberStatus = 'demo';
-                $keepDemoQuotas = $existing['demo_quotas'] ?? null;
-                $planCredits = getDemoQuotas($existing)['total_remaining'];
+                $keepDemoQuotas = $existing['demo_quotas'] ?? [
+                    'scan_used' => 0,
+                    'first_scan_at' => null,
+                    'coach_used' => 0,
+                    'desfibrilador_used' => 0,
+                    'friendzone_used' => 0,
+                    'profile_eval_used' => 0
+                ];
+                $planCredits = getDemoQuotas(array_merge($existing, ['plan' => 'demo', 'status' => 'demo', 'demo_quotas' => $keepDemoQuotas]))['total_remaining'];
             } else {
                 $planType = $existingPlan;
                 $expiresAt = $existingExpiresAt;
