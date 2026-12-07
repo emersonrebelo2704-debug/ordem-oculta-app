@@ -654,10 +654,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 : '<i class="fa-solid fa-lock"></i> TESTE CONCLUÍDO';
         }
         if (hubTagProfileEval) {
-            hubTagProfileEval.innerHTML = '<i class="fa-solid fa-lock"></i> EXCLUSIVO MEMBROS';
+            const peRem = typeof dq.profile_eval_remaining === 'number' ? dq.profile_eval_remaining : 1;
+            hubTagProfileEval.innerHTML = peRem > 0
+                ? '<i class="fa-solid fa-bolt"></i> 1 TESTE GRÁTIS (2 TOKENS)'
+                : '<i class="fa-solid fa-lock"></i> TESTE CONCLUÍDO';
         }
+        const peRemCount = typeof dq.profile_eval_remaining === 'number' ? dq.profile_eval_remaining : 1;
+        document.querySelectorAll('.pe-credits-count').forEach(el => {
+            el.textContent = peRemCount > 0 ? '2' : '0';
+        });
         if (peDemoBanner) {
             peDemoBanner.classList.remove('hidden');
+            const peTitle = document.getElementById('peDemoBannerTitle');
+            const peDesc = document.getElementById('peDemoBannerDesc');
+            const peBtn = document.getElementById('btnPeDemoUpgrade');
+            if (peRemCount > 0) {
+                if (peTitle) peTitle.textContent = '2 Tokens Grátis Liberados na Demo!';
+                if (peDesc) peDesc.textContent = 'Faça 1 avaliação completa do seu Instagram ou Tinder agora para descobrir se o seu perfil atrai mulheres ou assusta elas.';
+                if (peBtn) peBtn.classList.add('hidden');
+            } else {
+                if (peTitle) peTitle.textContent = 'Você já usou seus 2 tokens gratuitos';
+                if (peDesc) peDesc.textContent = 'Assine um plano oficial para reavaliar seu perfil sempre que atualizar suas fotos ou Bio.';
+                if (peBtn) peBtn.classList.remove('hidden');
+            }
         }
 
         // 2. Faixa ao vivo dentro do Oráculo
@@ -5141,15 +5160,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 triggerHaptic(20);
                 const isDemo = localStorage.getItem('ordem_is_demo') === '1';
                 if (isDemo) {
-                    openGlobalPaywallModal({
-                        isDemo: true,
-                        customTitle: 'Avaliador de Perfil Exclusivo para Membros',
-                        customDesc: 'Descubra sua nota real de 0 a 10 no Instagram e no Tinder com diagnóstico da Bio, Foto de Perfil e das 4 primeiras fotos da grade:'
-                    });
-                    return;
-                }
-
-                if (getGlobalCredits() < 2) {
+                    const dq = getStoredDemoQuotas();
+                    const peRem = (dq && typeof dq.profile_eval_remaining === 'number') ? dq.profile_eval_remaining : 1;
+                    if (peRem <= 0) {
+                        openGlobalPaywallModal({
+                            isDemo: true,
+                            customTitle: 'Você usou seus 2 tokens gratuitos no Avaliador',
+                            customDesc: 'Escolha seu plano oficial abaixo para continuar avaliando seu Instagram e Tinder sempre que atualizar fotos ou Bio:'
+                        });
+                        return;
+                    }
+                } else if (getGlobalCredits() < 2) {
                     openGlobalPaywallModal({ isDemo: false });
                     return;
                 }

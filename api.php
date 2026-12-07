@@ -140,16 +140,19 @@ function getDemoQuotas(array $member): array {
     $coachUsed = max(0, (int)($dq['coach_used'] ?? 0));
     $desfUsed = max(0, (int)($dq['desfibrilador_used'] ?? 0));
     $fzUsed = max(0, (int)($dq['friendzone_used'] ?? 0));
+    $peUsed = max(0, (int)($dq['profile_eval_used'] ?? 0));
 
     $scanLimit = 2;
     $coachLimit = 1;
     $desfLimit = 1;
     $fzLimit = 1;
+    $peLimit = 1;
 
     $scanRem = max(0, $scanLimit - $scanUsed);
     $coachRem = max(0, $coachLimit - $coachUsed);
     $desfRem = max(0, $desfLimit - $desfUsed);
     $fzRem = max(0, $fzLimit - $fzUsed);
+    $peRem = max(0, $peLimit - $peUsed);
 
     $now = time();
     $nextScanUnlockAt = null;
@@ -175,7 +178,11 @@ function getDemoQuotas(array $member): array {
         'friendzone_limit' => $fzLimit,
         'friendzone_used' => $fzUsed,
         'friendzone_remaining' => $fzRem,
-        'total_remaining' => $scanRem + $coachRem + $desfRem + $fzRem
+        'profile_eval_limit' => $peLimit,
+        'profile_eval_used' => $peUsed,
+        'profile_eval_remaining' => $peRem,
+        'profile_eval_tokens' => $peRem * 2,
+        'total_remaining' => $scanRem + $coachRem + $desfRem + $fzRem + ($peRem * 2)
     ];
 }
 
@@ -238,6 +245,11 @@ function checkDemoToolAccess(array $member, string $tool): void {
             'used' => $q['friendzone_used'],
             'limit' => $q['friendzone_limit'],
             'msg' => 'Você concluiu seu teste gratuito na Rota de Fuga. Escolha seu plano oficial abaixo para continuar desarmando os testes dela.'
+        ],
+        'profile_eval' => [
+            'used' => $q['profile_eval_used'],
+            'limit' => $q['profile_eval_limit'],
+            'msg' => 'Você já usou seus 2 tokens gratuitos no Avaliador de Perfil. Escolha seu plano oficial abaixo para reavaliar seu perfil sempre que trocar suas fotos ou Bio.'
         ]
     ];
 
@@ -1761,18 +1773,10 @@ if ($action === 'profile-evaluator') {
     $member = requireActiveMemberSession($body);
     $isDemo = isDemoMember($member);
     if ($isDemo) {
-        http_response_code(402);
-        echo json_encode([
-            'success' => false,
-            'no_credits' => true,
-            'is_demo' => true,
-            'tool_locked' => 'profile-evaluator',
-            'error' => 'O Avaliador de Perfil (Instagram & Tinder) é exclusivo para Membros Oficiais. Assine um plano para descobrir sua nota real de 0 a 10.'
-        ], JSON_UNESCAPED_UNICODE);
-        exit;
+        checkDemoToolAccess($member, 'profile_eval');
+    } else {
+        ensureMemberHasCredits($member, 2);
     }
-
-    ensureMemberHasCredits($member, 2);
 
     $platformRaw = strtolower(trim((string)($body['platform'] ?? 'instagram')));
     $platform = ($platformRaw === 'tinder') ? 'tinder' : 'instagram';
@@ -1864,9 +1868,20 @@ if ($action === 'profile-evaluator') {
     $result['grid_count'] = $gridCount;
     $result['missing_grid_warning'] = ($gridCount < 4);
 
-    $creditRes = consumeMemberCredit($member['email'], 2);
-    if (!empty($creditRes['ok'])) {
-        $result['credits'] = $creditRes;
+    if ($isDemo) {
+        $q = recordDemoToolUse($member['email'], 'profile_eval');
+        $result['demo_quotas'] = $q;
+        $result['credits'] = [
+            'ok' => true,
+            'creditos_plano' => $q['total_remaining'] ?? 0,
+            'creditos_avulsos' => 0,
+            'total' => $q['total_remaining'] ?? 0
+        ];
+    } else {
+        $creditRes = consumeMemberCredit($member['email'], 2);
+        if (!empty($creditRes['ok'])) {
+            $result['credits'] = $creditRes;
+        }
     }
 
     echo json_encode($result, JSON_UNESCAPED_UNICODE);
