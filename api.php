@@ -672,9 +672,9 @@ function callOpenRouter(string $systemPrompt, string $userText = '', ?string $im
     return ['success' => false, 'error' => $lastError];
 }
 
-function callOpenRouterMultiImages(string $systemPrompt, array $contentBlocks, float $temperature = 0.35, int $maxTokens = 1800, ?array $preferredModels = null): array {
+function callOpenRouterMultiImages(string $systemPrompt, array $contentBlocks, float $temperature = 0.35, int $maxTokens = 1100, ?array $preferredModels = null): array {
     $apiKey = resolveOpenRouterKey();
-    $models = $preferredModels ?: ['openai/gpt-4o', 'google/gemini-2.5-flash', 'openai/gpt-4o-mini'];
+    $models = $preferredModels ?: ['google/gemini-2.5-flash', 'openai/gpt-4o', 'openai/gpt-4o-mini'];
     $lastError = 'Falha desconhecida';
 
     foreach ($models as $model) {
@@ -700,8 +700,8 @@ function callOpenRouterMultiImages(string $systemPrompt, array $contentBlocks, f
                 'X-Title: Ordem Oculta - Avaliador de Perfil'
             ],
             CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-            CURLOPT_CONNECTTIMEOUT => 10,
-            CURLOPT_TIMEOUT => 60,
+            CURLOPT_CONNECTTIMEOUT => 8,
+            CURLOPT_TIMEOUT => 30,
             CURLOPT_SSL_VERIFYPEER => false
         ]);
 
@@ -1844,19 +1844,19 @@ if ($action === 'profile-evaluator') {
     }
     if ($hasAvatar) {
         $contentBlocks[] = ['type' => 'text', 'text' => '[IMAGEM 2: FOTO DE PERFIL PRINCIPAL]'];
-        $contentBlocks[] = ['type' => 'image_url', 'image_url' => ['url' => $avatarImage, 'detail' => 'high']];
+        $contentBlocks[] = ['type' => 'image_url', 'image_url' => ['url' => $avatarImage, 'detail' => 'auto']];
     }
     foreach ($gridImages as $idx => $gImg) {
         $num = $idx + 1;
         $contentBlocks[] = ['type' => 'text', 'text' => "[FOTO DA GRADE #{$num} DE 4]"];
-        $contentBlocks[] = ['type' => 'image_url', 'image_url' => ['url' => $gImg, 'detail' => 'high']];
+        $contentBlocks[] = ['type' => 'image_url', 'image_url' => ['url' => $gImg, 'detail' => 'auto']];
     }
 
     $systemPrompt = ($platform === 'tinder')
         ? buildTinderProfilePrompt($gridCount, $hasBio, $hasAvatar)
         : buildInstagramProfilePrompt($gridCount, $hasBio, $hasAvatar);
 
-    $result = callOpenRouterMultiImages($systemPrompt, $contentBlocks, 0.35, 1800, ['openai/gpt-4o', 'google/gemini-2.5-flash', 'openai/gpt-4o-mini']);
+    $result = callOpenRouterMultiImages($systemPrompt, $contentBlocks, 0.35, 1100, ['google/gemini-2.5-flash', 'openai/gpt-4o', 'openai/gpt-4o-mini']);
     if (!$result['success']) {
         http_response_code(500);
         echo json_encode($result, JSON_UNESCAPED_UNICODE);

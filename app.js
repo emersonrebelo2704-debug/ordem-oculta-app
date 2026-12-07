@@ -4950,7 +4950,7 @@ document.addEventListener('DOMContentLoaded', () => {
             gridCountBadge.classList.add(count === 4 ? 'complete' : 'missing');
         }
 
-        function readAndCompressSlot(file, cb) {
+        function readAndCompressSlot(file, cb, maxDim = 720, quality = 0.72) {
             if (!file || !file.type.startsWith('image/')) {
                 showToast('Selecione uma imagem válida.');
                 return;
@@ -4959,7 +4959,7 @@ document.addEventListener('DOMContentLoaded', () => {
             reader.onload = async (ev) => {
                 const raw = ev.target && ev.target.result;
                 if (!raw) return;
-                const compressed = await compressPrintDataUrl(raw, 1024, 0.80);
+                const compressed = await compressPrintDataUrl(raw, maxDim, quality);
                 cb(compressed);
             };
             reader.readAsDataURL(file);
@@ -4989,7 +4989,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 readAndCompressSlot(file, (img) => {
                     bioDataUrl = img;
                     setSlotState(bioSlot, bioPlaceholder, bioPreview, bioClear, img);
-                });
+                }, 900, 0.78);
             });
         }
         if (bioClear) {
@@ -5185,20 +5185,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (resultsBox) resultsBox.classList.add('hidden');
                 if (loadingText) {
                     loadingText.textContent = selectedPlatform === 'tinder'
-                        ? 'Auditando seu Tinder (modelo 2s swipe)...'
-                        : 'Auditando seu Instagram (modelo Perfil Magnético)...';
+                        ? 'O Mestre está analisando seu Tinder...'
+                        : 'O Mestre está analisando seu Instagram...';
                 }
                 if (loadingCard) loadingCard.classList.remove('hidden');
 
-                const res = await callAI('profile-evaluator', {
-                    platform: selectedPlatform,
-                    bioImage: bioDataUrl || '',
-                    avatarImage: avatarDataUrl || '',
-                    gridImages: cleanGrid
-                });
-
-                if (loadingCard) loadingCard.classList.add('hidden');
-                btnRun.disabled = false;
+                let res = null;
+                try {
+                    res = await callOrdemEndpoint('profile-evaluator', {
+                        platform: selectedPlatform,
+                        bioImage: bioDataUrl || '',
+                        avatarImage: avatarDataUrl || '',
+                        gridImages: cleanGrid
+                    });
+                } catch (err) {
+                    console.error('Erro no Avaliador de Perfil:', err);
+                    res = { success: false, error: 'Falha momentânea ao enviar suas fotos. Tente novamente.' };
+                } finally {
+                    if (loadingCard) loadingCard.classList.add('hidden');
+                    btnRun.disabled = false;
+                }
 
                 if (!res || !res.success || !res.data) {
                     if (res && !res.no_credits) {
