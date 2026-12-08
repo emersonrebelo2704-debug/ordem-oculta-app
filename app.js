@@ -423,7 +423,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function demoQuotasUsedAny(dq) {
         if (!dq || typeof dq !== 'object') return false;
         const n = (k) => parseInt(dq[k] || 0, 10) || 0;
-        return (n('scan_used') + n('coach_used') + n('desfibrilador_used') + n('friendzone_used')) > 0;
+        return (n('scan_used') + n('coach_used') + n('desfibrilador_used') + n('friendzone_used') + n('profile_eval_used')) > 0;
     }
 
     function captureVeroTrackLead(stage, extraMeta = {}, opts = {}) {
@@ -440,7 +440,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 scan_used: dq.scan_used ?? null,
                 coach_used: dq.coach_used ?? null,
                 desfibrilador_used: dq.desfibrilador_used ?? null,
-                friendzone_used: dq.friendzone_used ?? null
+                friendzone_used: dq.friendzone_used ?? null,
+                profile_eval_used: dq.profile_eval_used ?? null
             } : {}, extraMeta || {});
 
             // Caminho principal: VT.captureLead (vincula sessão, UTMs e campanha)
@@ -1573,6 +1574,22 @@ document.addEventListener('DOMContentLoaded', () => {
         const viewProfileEval = document.getElementById('view-profile-eval');
         const toolViews = [viewHub, viewOraculo, viewCoach, viewDesfibrilador, viewFriendzone, viewProfileEval];
 
+        function trackAppToolEvent(eventName, toolKey, extraProps) {
+            try {
+                if (window.VT && typeof window.VT.track === 'function') {
+                    window.VT.track(eventName, Object.assign({ page: 'app', tool: toolKey }, extraProps || {}), { immediate: true });
+                }
+            } catch (e) {}
+        }
+
+        const VIEW_TO_TOOL_KEY = {
+            'view-oraculo': 'oraculo',
+            'view-coach': 'coach',
+            'view-desfibrilador': 'desfibrilador',
+            'view-friendzone': 'friendzone',
+            'view-profile-eval': 'profile_eval'
+        };
+
         function switchToolView(activePane) {
             triggerHaptic(20);
             toolViews.forEach(v => {
@@ -1580,6 +1597,18 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             if (activePane) activePane.classList.remove('hidden');
             window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            const paneId = activePane && activePane.id ? activePane.id : '';
+            if (window.VT && typeof window.VT.setHeatmapPage === 'function') {
+                window.VT.setHeatmapPage(paneId === 'view-profile-eval' ? 'profile_eval' : 'app');
+            }
+            const toolKey = VIEW_TO_TOOL_KEY[paneId];
+            if (toolKey) {
+                trackAppToolEvent('AppToolOpen', toolKey);
+                if (toolKey === 'profile_eval') {
+                    captureVeroTrackLead('captured', { opened_profile_eval: true, last_opened_tool: 'profile_eval' });
+                }
+            }
         }
 
         // Renderiza o histórico consolidado na aba "Histórico" do Hub
@@ -1845,8 +1874,43 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 // Sucesso
                 if (res.ok && result && result.success && result.data) {
-                    if (result.demo_quotas || localStorage.getItem('ordem_is_demo') === '1') {
-                        captureVeroTrackLead('tested_app', { last_tool: apiType }, { demo_quotas: result.demo_quotas || getStoredDemoQuotas() });
+                    const API_TYPE_TO_TOOL_KEY = {
+                        scan: 'oraculo',
+                        coach: 'coach',
+                        desfibrilador: 'desfibrilador',
+                        friendzone: 'friendzone',
+                        'profile-evaluator': 'profile_eval'
+                    };
+                    const toolKey = API_TYPE_TO_TOOL_KEY[apiType] || apiType;
+                    const isDemoUser = !!(result.demo_quotas || localStorage.getItem('ordem_is_demo') === '1');
+                    const evalScore = (result.data && typeof result.data.overallScore === 'number')
+                        ? result.data.overallScore
+                        : (result.data && result.data.overallScore !== undefined ? parseFloat(result.data.overallScore) : null);
+                    const evalPlat = result.platform || (payload && payload.platform) || null;
+                    const useProps = apiType === 'profile-evaluator'
+                        ? {
+                            platform: evalPlat || 'instagram',
+                            score: Number.isFinite(evalScore) ? evalScore : null,
+                            grid_count: result.grid_count ?? null,
+                            is_demo: isDemoUser
+                        }
+                        : { is_demo: isDemoUser };
+                    try {
+                        if (window.VT && typeof window.VT.track === 'function') {
+                            window.VT.track('AppToolUse', Object.assign({ page: 'app', tool: toolKey }, useProps), { immediate: true });
+                        }
+                    } catch (eVt) {}
+
+                    if (isDemoUser) {
+                        const crmExtraMeta = apiType === 'profile-evaluator'
+                            ? {
+                                last_tool: apiType,
+                                profile_eval_platform: evalPlat || 'instagram',
+                                profile_eval_score: Number.isFinite(evalScore) ? evalScore : null,
+                                profile_eval_grid_count: result.grid_count ?? null
+                            }
+                            : { last_tool: apiType };
+                        captureVeroTrackLead('tested_app', crmExtraMeta, { demo_quotas: result.demo_quotas || getStoredDemoQuotas() });
                     }
                     if (result.demo_quotas) {
                         updateDemoQuotasState(result.demo_quotas);
