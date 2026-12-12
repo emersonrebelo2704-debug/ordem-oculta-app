@@ -604,9 +604,7 @@ function extractJsonObject(string $rawText): ?array {
 
 function callOpenRouter(string $systemPrompt, string $userText = '', ?string $imageDataUrl = null, float $temperature = 0.72, int $maxTokens = 1500, ?array $preferredModels = null): array {
     $apiKey = resolveOpenRouterKey();
-    $models = $preferredModels ?: ($imageDataUrl
-        ? ['openai/gpt-4o', 'google/gemini-2.5-flash', 'openai/gpt-4o-mini']
-        : ['openai/gpt-4o', 'google/gemini-2.5-flash', 'openai/gpt-4o-mini']);
+    $models = $preferredModels ?: ['anthropic/claude-haiku-4.5', 'google/gemini-3.7-flash', 'openai/gpt-4.1-mini'];
 
     $lastError = 'Falha desconhecida';
 
@@ -625,9 +623,11 @@ function callOpenRouter(string $systemPrompt, string $userText = '', ?string $im
                 ['role' => 'user', 'content' => $userContent]
             ],
             'temperature' => $temperature,
-            'max_tokens' => $maxTokens,
-            'response_format' => ['type' => 'json_object']
+            'max_tokens' => $maxTokens
         ];
+        if (strpos($model, 'anthropic/') !== 0) {
+            $payload['response_format'] = ['type' => 'json_object'];
+        }
 
         $ch = curl_init('https://openrouter.ai/api/v1/chat/completions');
         curl_setopt_array($ch, [
@@ -674,7 +674,7 @@ function callOpenRouter(string $systemPrompt, string $userText = '', ?string $im
 
 function callOpenRouterMultiImages(string $systemPrompt, array $contentBlocks, float $temperature = 0.35, int $maxTokens = 1100, ?array $preferredModels = null): array {
     $apiKey = resolveOpenRouterKey();
-    $models = $preferredModels ?: ['google/gemini-2.5-flash', 'openai/gpt-4o', 'openai/gpt-4o-mini'];
+    $models = $preferredModels ?: ['anthropic/claude-haiku-4.5', 'google/gemini-3.7-flash', 'openai/gpt-4.1-mini'];
     $lastError = 'Falha desconhecida';
 
     foreach ($models as $model) {
@@ -685,9 +685,11 @@ function callOpenRouterMultiImages(string $systemPrompt, array $contentBlocks, f
                 ['role' => 'user', 'content' => $contentBlocks]
             ],
             'temperature' => $temperature,
-            'max_tokens' => $maxTokens,
-            'response_format' => ['type' => 'json_object']
+            'max_tokens' => $maxTokens
         ];
+        if (strpos($model, 'anthropic/') !== 0) {
+            $payload['response_format'] = ['type' => 'json_object'];
+        }
 
         $ch = curl_init('https://openrouter.ai/api/v1/chat/completions');
         curl_setopt_array($ch, [
@@ -781,168 +783,172 @@ $action = $_GET['action'] ?? ($body['action'] ?? '');
 
 /**
  * ============================================================================
- * ARQUITETURA DE DIVISÃO DE IAs (MOTORES INDEPENDENTES: FOTO vs CONVERSA)
+ * ARQUITETURA DE MOTORES ESPECIALISTAS COM VISÃO DIRETA (100% SEPARADOS)
  * ============================================================================
- * 1. IA Leitora Óptica (OCR & Classificador Puro): Identifica se é Foto ou Conversa
- *    e extrai o texto exato dos balões sem viés criativo.
- * 2. IA Especialista em Fotos/Stories: 100% dedicada a leitura de cena/postura.
- * 3. IA Especialista em Conversas/DMs: 100% dedicada a responder o texto lido.
+ * 1. Motor Exclusivo de Fotos & Stories (runPhotoStoryMasterAI): vê a imagem real
+ *    e gera abordagens magnéticas com observação real, sem clichês nem piadas estranhas.
+ * 2. Motor Exclusivo de Conversas / DMs (runChatConversationMasterAI): vê os balões
+ *    reais, transcreve literalmente [ELA] vs [ELE] sem deduzir texto ilegível e responde
+ *    no ritmo exato da conversa.
  */
 
-function runVisualReaderOCR(string $image): array {
-    $ocrSystem = <<<PROMPT
-Você é um motor óptico de precisão (OCR e Analisador Visual Neutro). Sua única função é observar a imagem com exatidão factual, sem inventar nada.
-
-1. Identifique o "tipo":
-   • "chat": se a imagem for um print de conversa com balões de mensagens trocadas (Direct do Instagram, WhatsApp, Tinder, etc.).
-   • "story": se a imagem for uma foto de uma pessoa, selfie, espelho, paisagem, comida ou post (sem balões de bate-papo).
-
-2. Verifique a visibilidade ("legivel"):
-   • Se a imagem estiver tão borrada, escura ou cortada que seja impossível ler o texto da conversa ou enxergar a foto com segurança, defina "legivel": false e explique em "motivo_ilegivel" e "recomendacao". Caso contrário, defina "legivel": true.
-
-3. Se for "chat" (conversa):
-   • Leia palavra por palavra cada balão de mensagem de cima para baixo.
-   • Balões alinhados à ESQUERDA (ou com rótulo "Ela:") foram enviados por ELA.
-   • Balões alinhados à DIREITA foram enviados por ELE.
-   • Preencha "mensagens_transcritas" com todas as mensagens na ordem exata e "ultima_mensagem_dela" com a última frase exata que ela escreveu.
-
-4. Se for "story" (foto):
-   • Descreva em "cena_da_foto" apenas o que está claramente visível (postura dela, expressão, ambiente geral como escada, quarto/espelho, praia, restaurante, academia, ao ar livre). Se a foto for de longe, descreva apenas a postura e a paisagem geral, sem adivinhar micro-detalhes. Nunca mencione a palavra elevador em selfies de espelho.
-   • Se houver legenda escrita sobre a foto do Story, copie-a em "legenda_do_story".
-
-Responda EXCLUSIVAMENTE em JSON puro:
-{
-  "tipo": "chat ou story",
-  "legivel": true,
-  "motivo_ilegivel": "",
-  "recomendacao": "",
-  "mensagens_transcritas": [],
-  "ultima_mensagem_dela": "",
-  "cena_da_foto": "",
-  "legenda_do_story": ""
-}
-PROMPT;
-
-    $ocrUser = "Analise a imagem com precisão óptica. Se for conversa ('chat'), transcreva todas as mensagens palavra por palavra. Se for foto ('story'), descreva a cena factual e eventual legenda. Retorne JSON puro.";
-    return callOpenRouter($ocrSystem, $ocrUser, $image, 0.1, 900, ['google/gemini-2.5-flash', 'openai/gpt-4o']);
-}
-
-function runPhotoStoryMasterAI(array $ocrData, string $phase): array {
-    $cenaFoto = trim((string)($ocrData['cena_da_foto'] ?? 'Foto postada no Story/Perfil'));
-    $legendaStory = trim((string)($ocrData['legenda_do_story'] ?? ''));
-
+function runPhotoStoryMasterAI(string $image, string $phase, array $previousOptions = []): array {
     $phaseInstruction = ($phase !== 'auto' && $phase !== '')
-        ? "O membro da Ordem selecionou a fase '{$phase}'. Calibre as 3 respostas para essa fase."
-        : "Use 'invasao' (Fase I: A Abordagem Magnética) como padrão para fotos/stories.";
+        ? "O Membro da Ordem selecionou a fase '{$phase}'. Calibre as 3 respostas para essa fase mantendo conexão total com a foto."
+        : "Use 'invasao' (Fase I: A Abordagem Magnética) como padrão para fotos/stories, ou ajuste conforme o contexto claro da imagem.";
 
     $photoSystem = <<<PROMPT
 Você é "O Mestre da Sedução", especialista exclusivamente em ABORDAGEM DE FOTOS, STORIES E PERFIS da plataforma "Ordem Oculta — O Segredo das Respostas Imediatas".
-Você receberá a descrição visual exata da foto/story que a mulher postou e deverá criar 3 primeiras abordagens magnéticas, originais e autênticas para puxar assunto com naturalidade e alto valor no Direct/WhatsApp.
+Você está vendo diretamente a foto/story enviada pelo Membro da Ordem para criar 3 respostas magnéticas, naturais e cirúrgicas para puxar assunto no Direct do Instagram ou WhatsApp.
 
 ═══════════════════════════════════════════════════════════════════════
-DIRETRIZES EXCLUSIVAS DO MOTOR DE FOTOS & STORIES:
+1. CHECAGEM DE NITIDEZ E TIPO DE PRINT (OBRIGATÓRIO ANTES DE RESPONDER):
 ═══════════════════════════════════════════════════════════════════════
-1. VOZ REAL DE HOMEM BRASILEIRO ADULTO (25–42 ANOS):
-   • Escreva exatamente como um homem brasileiro seguro e descontraído digita no celular: frases curtas (1 a 2 linhas), minúsculas naturais quando fizer sentido ("tá", "pra", "né"), zero formalidade e no máximo 1 emoji sutil (ou nenhum).
-   • Foque estritamente na cena real e na legenda do Story (se houver), sem inventar objetos inexistentes.
+• VISIBILIDADE ("legivel"): Se a imagem estiver borrada, escura demais ou cortada a ponto de não dar para enxergar com segurança o que há na foto/legenda, defina "legivel": false, preencha "motivo_ilegivel" e "recomendacao", e deixe "options": []. NUNCA invente ou deduza objetos que não estão nítidos.
+• SEPARAÇÃO ESTRITA DE MOTOR ("is_actually_chat"): Se a imagem NÃO for uma foto/story e for inequivocamente um print de conversa de chat (balões de WhatsApp, Direct ou Tinder trocados esquerda/direita), defina "is_actually_chat": true e pare por aí (não invente abordagem de foto para print de chat). Caso contrário, defina "is_actually_chat": false.
+• FIDELIDADE VISUAL ("cena_observada"): Descreva apenas o que está realmente visível na foto e eventual legenda escrita no Story. Nunca mencione "elevador" em selfies de espelho e nunca invente cenário ou objeto inexistente.
 
-2. LISTA NEGRA ANTI-CLICHÊ (TERMINANTEMENTE PROIBIDO):
-   • PROIBIDO elogio genérico ("linda", "gata", "maravilhosa", "princesa", "deusa", "musa", "perfeita").
-   • PROIBIDO chavão de IA ou coach ("que energia", "vibe incrível", "mistério no ar", "roubou a cena", "deveria ser crime", "nível absurdo", "olhar que diz tudo", "manual de instruções", "sorte de quem", "fogo", "parar o trânsito").
-   • PROIBIDO blefes vazios sem continuação ("não vai acreditar no que lembrei", "aconteceu uma coisa"). Cada mensagem precisa ser 100% fácil de sustentar se ela responder!
+═══════════════════════════════════════════════════════════════════════
+2. O PADRÃO DE QUALIDADE (ANTI-GENÉRICO & ANTI-BRINCADEIRA ESTRANHA):
+═══════════════════════════════════════════════════════════════════════
+• VOZ REAL DE HOMEM BRASILEIRO ADULTO (25–42 ANOS): escreva exatamente como um cara seguro, observador e bem-resolvido digita no celular. Frases curtas (1 a 2 linhas), pontuação e minúsculas naturais ("tá", "pra", "né"), zero formalidade de texto pronto e no máximo 1 emoji sutil (ou nenhum). Toda frase precisa ser fácil de sustentar se ela responder.
+• PROIBIDO ELOGIO GENÉRICO / GADO: "linda", "gata", "maravilhosa", "princesa", "deusa", "musa", "perfeita", "espetáculo".
+• PROIBIDO CHAVÃO DE IA / COACH: "que energia", "vibe incrível", "mistério no ar", "roubou a cena", "deveria ser crime", "nível absurdo", "olhar que diz tudo", "manual de instruções", "sorte de quem", "parar o trânsito", "tudo bem?", blefes vazios ("não vai acreditar no que lembrei").
+• PROIBIDO BRINCADEIRINHA ESTRANHA / FORÇADA: NUNCA faça piada esquisita, infantil, interrogatório forçado ou "trocadilho de tiozão" que um homem real teria vergonha de mandar — nada do tipo "90% de chance de não saber o nome do lateral", "vou ter que te prender", "tá devendo explicação", "cara de quem aprontou", "qual o segredo desse sorriso?".
 
-3. AS 3 ABORDAGENS DISTINTAS (NUNCA USE A PALAVRA "ALUNO"):
-   • Opção 1 (Observação Cirúrgica): pega 1 detalhe específico da cena/ambiente/atitude com humor fino e observador.
-   • Opção 2 (Quebra de Padrão): comentário inesperado, leve e sutilmente irônico que foge do que 99% dos homens mandam.
-   • Opção 3 (Charme Calibrado): flerte adulto, seguro e direto no ponto, sem cafonice e sem parecer emocionado.
+CONTRASTES REAIS (SIGA ESTE NÍVEL):
+- Exemplo 1 — Story tomando vinho / café / drink:
+  * RUIM (genérico/bobo): "Que vibe incrível! Esse vinho combinou muito com sua energia ✨" / "Aposto que tá tomando sozinha esperando alguém especial haha"
+  * BOM (natural/afiado): "esse lugar tem cara de quem salva a sexta-feira. o vinho acompanhou ou foi só pra foto?"
+- Exemplo 2 — Selfie no espelho / arrumada pra sair:
+  * RUIM (gado/estranho): "Nível absurdo de beleza, devia ser proibido sair assim 🔥" / "Cara de quem vai causar hoje hein"
+  * BOM (natural/afiado): "produção toda em dia assim... aposto que quem saiu com você nem sabe a sorte ou é só rolê com as amigas?"
+- Exemplo 3 — Foto na praia / viagem / academia:
+  * RUIM (genérico/forçado): "Paraíso completo! A paisagem nem compete com você" / "90% de chance de só estar treinando pra comer doce depois"
+  * BOM (natural/afiado): "essa vista dá uma paz absurda. já voltou pra rotina ou ainda tá fingindo que segunda-feira não existe?"
 
-4. FASE:
-   • {$phaseInstruction}
+═══════════════════════════════════════════════════════════════════════
+3. AS 3 OPÇÕES DISTINTAS (NUNCA USE A PALAVRA "ALUNO"):
+═══════════════════════════════════════════════════════════════════════
+• Opção 1 — badge "Observação Direta": pega 1 detalhe real específico da foto/legenda e abre papo natural e inteligente.
+• Opção 2 — badge "Humor Sutil": comentário leve, adulto e espirituoso ligado ao contexto visível, sem forçar graça nem parecer estranho.
+• Opção 3 — badge "Interesse Calibrado": flerte adulto, seguro e elegante que mostra intenção sem parecer emocionado nem genérico.
+• FASE: {$phaseInstruction}
 
 Responda EXCLUSIVAMENTE em JSON puro:
 {
+  "legivel": true,
+  "motivo_ilegivel": "",
+  "recomendacao": "",
+  "is_actually_chat": false,
+  "cena_observada": "Descrição curta e factual do que aparece na foto/story e legenda (se houver).",
   "intel": {
     "detected_platform": "instagram",
     "detected_submode": "story",
     "detected_phase_key": "invasao",
     "phase": "Fase I: A Abordagem Magnética",
-    "diagnosis": "Diagnóstico comportamental direto (2 a 3 frases): o que essa foto comunica e como se destacar sem cair na fila dos elogios comuns.",
-    "termometro": "Clima da foto (ex: Descontraído, Vaidade Sutil, Espontâneo, Noturno)",
-    "gancho": "O detalhe principal observado na foto"
+    "diagnosis": "Diagnóstico direto em 2 a 3 frases: o que essa foto comunica e como puxar assunto sem entrar na fila dos elogios comuns.",
+    "termometro": "Clima real da foto (ex: Descontraído, Produção Noturna, Espontâneo, Viagem)",
+    "gancho": "O detalhe específico real usado na foto"
   },
   "options": [
-    { "badge": "Observação Cirúrgica", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." },
-    { "badge": "Quebra de Padrão", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." },
-    { "badge": "Charme Calibrado", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." }
+    { "badge": "Observação Direta", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." },
+    { "badge": "Humor Sutil", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." },
+    { "badge": "Interesse Calibrado", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." }
   ]
 }
 PROMPT;
 
-    $photoUser = "CENA OBSERVADA NA FOTO:\n\"{$cenaFoto}\"\n";
-    if ($legendaStory !== '') {
-        $photoUser .= "LEGENDA ESCRITA NO STORY:\n\"{$legendaStory}\"\n";
+    $photoUser = "Observe atentamente a foto/story anexada. Primeiro valide nitidez e confirme se não é print de chat. Depois entregue o JSON com a leitura factual da cena e 3 abordagens naturais, inteligentes e sem clichês ou brincadeiras estranhas.";
+    if (!empty($previousOptions)) {
+        $prevList = implode("\n- ", $previousOptions);
+        $photoUser .= "\n\nO Membro pediu NOVAS OPÇÕES porque não gostou das anteriores. NÃO repita nem parafraseie estas mensagens anteriores — gere 3 ângulos realmente diferentes mantendo 100% de fidelidade ao que está visível na mesma foto:\n- {$prevList}";
     }
-    $photoUser .= "\nGere o JSON com o diagnóstico comportamental e as 3 abordagens naturais e sem clichês.";
-    return callOpenRouter($photoSystem, $photoUser, null, 0.74, 1300);
+
+    return callOpenRouter($photoSystem, $photoUser, $image, 0.72, 2000);
 }
 
-function runChatConversationMasterAI(array $ocrData, string $phase): array {
-    $messagesList = $ocrData['mensagens_transcritas'] ?? [];
-    $lastHerMsg = trim((string)($ocrData['ultima_mensagem_dela'] ?? ''));
-    $transcriptText = is_array($messagesList) && !empty($messagesList)
-        ? implode("\n", $messagesList)
-        : $lastHerMsg;
-
+function runChatConversationMasterAI(string $image, string $phase, array $previousOptions = []): array {
     $phaseInstruction = ($phase !== 'auto' && $phase !== '')
-        ? "O membro da Ordem selecionou especificamente a fase '{$phase}'. Calibre as 3 respostas para cumprir o objetivo dessa fase, mantendo 100% de conexão com o texto da conversa."
-        : "Classifique a fase ideal da conversa ('conducao' para Fase II: A Condução & Tensão, 'extracao' para Fase III: A Transição pro WhatsApp, ou 'fechamento' para Fase IV: O Convite a Dois).";
+        ? "O Membro da Ordem selecionou especificamente a fase '{$phase}'. Calibre as 3 respostas para cumprir o objetivo dessa fase, mantendo 100% de conexão com o texto literal lido no print."
+        : "Classifique automaticamente a fase ideal ('conducao' para Fase II: A Condução & Tensão, 'extracao' para Fase III: A Transição pro WhatsApp, ou 'fechamento' para Fase IV: O Convite a Dois).";
 
     $chatSystem = <<<PROMPT
-Você é "O Mestre da Sedução", especialista exclusivamente em RESPONDER CONVERSAS DE DM E WHATSAPP da plataforma "Ordem Oculta — O Segredo das Respostas Imediatas".
-Você receberá a transcrição exata das mensagens lidas do print da conversa do Membro da Ordem com a mulher.
+Você é "O Mestre da Sedução", especialista exclusivamente em RESPONDER CONVERSAS DE WHATSAPP, DIRECT E TINDER da plataforma "Ordem Oculta — O Segredo das Respostas Imediatas".
+Você está vendo diretamente o print da conversa enviado pelo Membro da Ordem.
 
 ═══════════════════════════════════════════════════════════════════════
-DIRETRIZES EXCLUSIVAS DO MOTOR DE CONVERSAS (TEXTO DE MENSAGENS):
+1. PROTOCOLO RÍGIDO ANTI-DEDUÇÃO & LEITURA LITERAL DO PRINT:
 ═══════════════════════════════════════════════════════════════════════
-1. FIDELIDADE 100% AO TEXTO DA CONVERSA:
-   • Responda DIRETAMENTE ao que está escrito nas mensagens abaixo, especialmente à última mensagem enviada por ELA!
-   • É PROIBIDO inventar elementos visuais ou assuntos fora do texto (jamais fale de cabelo, roupa, foto ou coisas que não estejam escritas nas mensagens).
-   • Se ela perguntou algo ou puxou um tema específico, as 3 respostas DEVEM continuar exatamente esse tema com inteligência, leveza e tensão positiva.
+• REGRA DE OURO: NUNCA deduza, complete, chute ou invente palavras que você não consegue ler com clareza nos balões!
+• Se o texto das mensagens estiver borrado, pequeno demais para ler com segurança, cortado ou obscuro, defina IMEDIATAMENTE "legivel": false, explique em "motivo_ilegivel" (ex: "Texto das últimas mensagens está borrado/ilegível") + "recomendacao", e retorne "options": []. É mil vezes melhor pedir um print nítido do que deduzir conversa errada.
+• SEPARAÇÃO ESTRITA DE MOTOR ("is_actually_story"): Se a imagem NÃO tiver balões de conversa trocados e for apenas uma foto/story puro sem diálogo, defina "is_actually_story": true e pare por aí. Caso contrário, defina "is_actually_story": false.
+• QUEM FALOU O QUÊ:
+  - Balões alinhados à ESQUERDA = [ELA]
+  - Balões alinhados à DIREITA = [ELE] (o Membro)
+  - Observe também contexto visual claro (ex: Story citado no topo, resposta específica a uma mensagem, horário/vácuo ou reação de emoji), sem inventar nada fora do print.
+• Preencha "leitura_exata" com a transcrição literal de cima para baixo usando sempre "[ELA]: " e "[ELE]: ", e copie exatamente "ultima_mensagem_dela".
 
-2. VOZ REAL DE WHATSAPP/DIRECT BRASILEIRO & LISTA NEGRA ANTI-CLICHÊ:
-   • Escreva como um homem brasileiro adulto (25–42 anos) digita na vida real: frases curtas (1 a 2 linhas), minúsculas naturais ("tá", "pra", "vc"), zero linguagem de robô, zero formalidade de e-mail e no máximo 1 emoji sutil (ou nenhum).
-   • PROIBIDO chavões de coach/IA ("que vibe", "energia", "tô sentindo uma conexão", "merece um prêmio", "complicado hein", frases feitas de internet) e PROIBIDO blefes vazios sem continuação ("você não vai acreditar", "lembrei de uma história") — dê respostas fáceis de o Membro sustentar na conversa!
-   • NUNCA use a palavra "aluno" nas explicações (use "você" ou "Membro").
+═══════════════════════════════════════════════════════════════════════
+2. FIDELIDADE TOTAL AO PAPO & VOZ REAL (ZERO RESPOSTAS ESTRANHAS):
+═══════════════════════════════════════════════════════════════════════
+• Responda DIRETAMENTE à última mensagem de [ELA] e ao fluxo real da conversa transcrita. Nunca ignore uma pergunta ou gancho que ela acabou de mandar e nunca invente elementos visuais que não estão escritos no print.
+• VOZ DE WHATSAPP/DIRECT BRASILEIRO (25–42 ANOS): frases curtas (1 a 2 linhas), naturais ("tá", "pra", "vc"), seguras e fáceis de o Membro sustentar na conversa seguinte. Máximo 1 emoji sutil ou nenhum.
+• PROIBIDO CHAVÃO DE IA / COACH: nada de "que vibe", "energia", "conexão", "merece um prêmio", "complicado hein", blefes vazios ("não vai acreditar", "lembrei de uma história") nem formalidade de e-mail.
+• PROIBIDO BRINCADEIRINHA ESTRANHA OU FORÇADA: não force trocadilhos infantis nem piadas desconexas só para tentar parecer engraçado; responda como um homem confiante e espirituoso na vida real.
+• NUNCA use a palavra "aluno" em nenhum campo.
 
-3. AS 3 INTENÇÕES DISTINTAS:
-   • Opção 1 (Leitura & Humor Leve): entra no assunto dela com sagacidade natural e bom humor sem parecer forçado.
-   • Opção 2 (Provocação Calibrada): desafia ou brinca com o que ela disse mantendo postura e alto valor.
-   • Opção 3 (Avanço Direto): conduz o papo para frente (WhatsApp ou encontro presencial) conforme o clima da conversa.
+CONTRASTES REAIS DE CONVERSA (SIGA ESTE PADRÃO):
+- Exemplo 1 — [ELA]: "kkk você é muito bobo, sério agora conta o que era"
+  * RUIM (genérico/viajado): "Ah, mas será que você está pronta para desvendar os mistérios do universo? 😉"
+  * BOM (natural/afiado): "se eu contar tudo por texto perde a graça. mas adianto que tem a ver com o que vc disse antes..."
+- Exemplo 2 — [ELA]: "tô correndo hoje, semana tá puxada kkk"
+  * RUIM (coach/vazio): "Admiro mulheres dedicadas! Essa energia de conquista é rara hoje em dia."
+  * BOM (natural/afiado): "ritmo de segunda já no talo né. sobrou pelo menos um tempinho pra respirar ou só no café mesmo?"
 
-4. FASE DA CONVERSA:
-   • {$phaseInstruction}
+═══════════════════════════════════════════════════════════════════════
+3. AS 3 INTENÇÕES DISTINTAS & FASE:
+═══════════════════════════════════════════════════════════════════════
+• Opção 1 — badge "Leitura & Ritmo": continua o assunto exato dela com inteligência, naturalidade e bom humor leve.
+• Opção 2 — badge "Tensão Sutil": cria atração/brincadeira adulta em cima do que ela falou, sem ser estranho nem bajular.
+• Opção 3 — badge "Avanço Direto": conduz a conversa para frente (aprofundar o papo, puxar pro WhatsApp ou marcar encontro) de acordo com o momento real do print.
+• {$phaseInstruction}
 
 Responda EXCLUSIVAMENTE em JSON puro:
 {
+  "legivel": true,
+  "motivo_ilegivel": "",
+  "recomendacao": "",
+  "is_actually_story": false,
+  "leitura_exata": {
+    "mensagens_transcritas": ["[ELE]: ...", "[ELA]: ..."],
+    "ultima_mensagem_dela": "texto literal exato da última mensagem dela",
+    "contexto_visual": "app percebido, story citado ou reação visível, se houver"
+  },
   "intel": {
-    "detected_platform": "instagram",
+    "detected_platform": "whatsapp",
     "detected_submode": "chat",
     "detected_phase_key": "conducao",
     "phase": "Fase II: A Condução & Tensão",
-    "diagnosis": "Diagnóstico tático direto da conversa (2 a 3 frases): o nível real de interesse dela pelo que ela escreveu e como conduzir agora.",
-    "termometro": "Clima atual da conversa (ex: Receptiva, Entrou na Brincadeira, Teste de Postura, Pronta pro Avanço)",
-    "gancho": "O ponto exato da mensagem dela que está sendo respondido"
+    "diagnosis": "Diagnóstico tático direto (2 a 3 frases): nível real de interesse dela pelo que ela escreveu e o melhor movimento agora.",
+    "termometro": "Clima real da conversa (ex: Receptiva, Entrou na Brincadeira, Fria/Testando, Pronta pro Avanço)",
+    "gancho": "O ponto exato da mensagem dela sendo respondido"
   },
   "options": [
-    { "badge": "Leitura & Humor Leve", "text": "Resposta 1 direta ao que ela disse...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." },
-    { "badge": "Provocação Calibrada", "text": "Resposta 2 direta ao que ela disse...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." },
-    { "badge": "Avanço Direto", "text": "Resposta 3 direta ao que ela disse...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." }
+    { "badge": "Leitura & Ritmo", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." },
+    { "badge": "Tensão Sutil", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." },
+    { "badge": "Avanço Direto", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." }
   ]
 }
 PROMPT;
 
-    $chatUser = "MENSAGENS LIDAS DO PRINT DA CONVERSA:\n{$transcriptText}\n\nÚLTIMA MENSAGEM DELA:\n\"{$lastHerMsg}\"\n\nGere o JSON com o diagnóstico e as 3 respostas naturais e sem clichês para responder a essa conversa.";
-    return callOpenRouter($chatSystem, $chatUser, null, 0.72, 1300);
+    $chatUser = "Leia literalmente o print da conversa anexado (balões à esquerda = [ELA], direita = [ELE]). Se qualquer parte essencial do texto estiver ilegível, marque legivel=false em vez de deduzir. Se estiver legível, transcreva exatamente em leitura_exata e gere 3 respostas naturais, afiadas e 100% presas ao que ela escreveu.";
+    if (!empty($previousOptions)) {
+        $prevList = implode("\n- ", $previousOptions);
+        $chatUser .= "\n\nO Membro pediu NOVAS OPÇÕES porque não gostou das anteriores. Mantenha EXATAMENTE a mesma transcrição literal do print (sem inventar nem deduzir nada novo) e crie 3 respostas com ângulos totalmente diferentes destas anteriores:\n- {$prevList}";
+    }
+
+    return callOpenRouter($chatSystem, $chatUser, $image, 0.65, 2000);
 }
 
 if ($action === 'auth-session') {
@@ -1371,7 +1377,10 @@ if ($action === 'scan') {
 
     $image = $body['image'] ?? '';
     $phase = $body['phase'] ?? 'auto';
-    $submode = $body['submode'] ?? 'story';
+    $submode = (strtolower(trim((string)($body['submode'] ?? 'story'))) === 'chat') ? 'chat' : 'story';
+    $previousOptions = is_array($body['previous_options'] ?? null)
+        ? array_slice(array_values(array_filter(array_map('trim', array_map('strval', $body['previous_options'])))), 0, 6)
+        : [];
 
     if (empty($image)) {
         http_response_code(400);
@@ -1394,58 +1403,57 @@ if ($action === 'scan') {
         exit;
     }
 
-    // ETAPA 1: IA Leitora Óptica & Classificadora (Separa Foto vs Conversa e faz OCR puro)
-    $ocrResult = runVisualReaderOCR($image);
-    if (!$ocrResult['success']) {
-        http_response_code(500);
-        echo json_encode($ocrResult, JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-
-    $ocrData = $ocrResult['data'];
-
-    // Verifica se a imagem está ilegível/borrada
-    if (isset($ocrData['legivel']) && $ocrData['legivel'] === false) {
-        echo json_encode([
-            'success' => false,
-            'is_unreadable_image' => true,
-            'reason' => !empty($ocrData['motivo_ilegivel']) ? $ocrData['motivo_ilegivel'] : 'Não foi possível ler com nitidez o texto ou os detalhes desta imagem.',
-            'recommendation' => !empty($ocrData['recomendacao']) ? $ocrData['recomendacao'] : 'Deixe a conversa ou foto bem visível e nítida na tela, segure a imagem e tire um novo print.'
-        ], JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-
-    $detectedType = strtolower(trim((string)($ocrData['tipo'] ?? $submode)));
-    $hasChatMessages = !empty($ocrData['mensagens_transcritas']) && is_array($ocrData['mensagens_transcritas']) && count($ocrData['mensagens_transcritas']) > 0;
-
-    // ETAPA 2: Roteamento para a IA Especialista correspondente (100% separadas!)
-    if ($detectedType === 'chat' && $hasChatMessages) {
-        // Aciona IA #2: Especialista Exclusiva em Responder Conversas (opera sobre o texto puro já transcrito!)
-        $result = runChatConversationMasterAI($ocrData, $phase);
-        if ($result['success']) {
-            $result['data']['ocr_debug'] = $ocrData;
+    // MOTOR COM VISÃO DIRETA (100% SEPARADOS: Conversa/DM vs Foto/Story)
+    if ($submode === 'chat') {
+        $result = runChatConversationMasterAI($image, $phase, $previousOptions);
+        if ($result['success'] && !empty($result['data']['is_actually_story']) && (!isset($result['data']['legivel']) || $result['data']['legivel'] !== false)) {
+            $result = runPhotoStoryMasterAI($image, $phase, $previousOptions);
         }
     } else {
-        // Aciona IA #1: Especialista Exclusiva em Fotos & Stories (opera sobre a cena extraída sem regras de chat!)
-        $result = runPhotoStoryMasterAI($ocrData, $phase);
-        if ($result['success']) {
-            $result['data']['ocr_debug'] = $ocrData;
+        $result = runPhotoStoryMasterAI($image, $phase, $previousOptions);
+        if ($result['success'] && !empty($result['data']['is_actually_chat']) && (!isset($result['data']['legivel']) || $result['data']['legivel'] !== false)) {
+            $result = runChatConversationMasterAI($image, $phase, $previousOptions);
         }
     }
 
     if (!$result['success']) {
         http_response_code(500);
-    } else {
-        if ($isDemo) {
-            $q = recordDemoToolUse($member['email'], 'scan');
-            $result['demo_quotas'] = $q;
-            $result['credits'] = [
-                'ok' => true,
-                'creditos_plano' => $q['total_remaining'] ?? 0,
-                'creditos_avulsos' => 0,
-                'total' => $q['total_remaining'] ?? 0
-            ];
-        }
+        echo json_encode($result, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $scanData = $result['data'] ?? [];
+    if (isset($scanData['legivel']) && $scanData['legivel'] === false) {
+        echo json_encode([
+            'success' => false,
+            'is_unreadable_image' => true,
+            'reason' => !empty($scanData['motivo_ilegivel']) ? $scanData['motivo_ilegivel'] : 'Não foi possível ler com nitidez o texto ou os detalhes desta imagem.',
+            'recommendation' => !empty($scanData['recomendacao']) ? $scanData['recomendacao'] : 'Deixe a conversa ou foto bem visível e nítida na tela, segure a imagem e tire um novo print.'
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    // Snapshot leve para auditoria (sem salvar base64 da imagem)
+    @file_put_contents(__DIR__ . '/.last_scan_debug.json', json_encode([
+        'timestamp' => date('c'),
+        'model' => $result['model'] ?? null,
+        'submode_requested' => $submode,
+        'phase_requested' => $phase,
+        'detected_submode' => $scanData['intel']['detected_submode'] ?? null,
+        'leitura_exata' => $scanData['leitura_exata'] ?? null,
+        'cena_observada' => $scanData['cena_observada'] ?? null,
+        'options' => $scanData['options'] ?? []
+    ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+
+    if ($isDemo) {
+        $q = recordDemoToolUse($member['email'], 'scan');
+        $result['demo_quotas'] = $q;
+        $result['credits'] = [
+            'ok' => true,
+            'creditos_plano' => $q['total_remaining'] ?? 0,
+            'creditos_avulsos' => 0,
+            'total' => $q['total_remaining'] ?? 0
+        ];
     }
     echo json_encode($result, JSON_UNESCAPED_UNICODE);
     exit;
@@ -1856,7 +1864,7 @@ if ($action === 'profile-evaluator') {
         ? buildTinderProfilePrompt($gridCount, $hasBio, $hasAvatar)
         : buildInstagramProfilePrompt($gridCount, $hasBio, $hasAvatar);
 
-    $result = callOpenRouterMultiImages($systemPrompt, $contentBlocks, 0.35, 1100, ['google/gemini-2.5-flash', 'openai/gpt-4o', 'openai/gpt-4o-mini']);
+    $result = callOpenRouterMultiImages($systemPrompt, $contentBlocks, 0.35, 1800, ['anthropic/claude-haiku-4.5', 'google/gemini-3.7-flash', 'openai/gpt-4.1-mini']);
     if (!$result['success']) {
         http_response_code(500);
         echo json_encode($result, JSON_UNESCAPED_UNICODE);

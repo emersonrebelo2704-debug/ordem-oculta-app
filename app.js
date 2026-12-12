@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
         selectedSubmode: 'story', // 'story' | 'chat'
         selectedFile: null,
         selectedBase64: null,
+        lastOptions: [],
         isScanning: false,
         scanCount: 0,
         activeGuide: '1'
@@ -3014,6 +3015,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         state.selectedFile = file;
         state.selectedBase64 = null;
+        state.lastOptions = [];
         elements.btnScan.disabled = true;
         elements.btnLabel.textContent = 'CARREGANDO NOVO PRINT...';
         elements.resultsContainer.classList.add('hidden');
@@ -3041,6 +3043,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function resetUpload() {
         state.selectedFile = null;
         state.selectedBase64 = null;
+        state.lastOptions = [];
         state.scanCount = 0;
         if (elements.scanBlackAlert) elements.scanBlackAlert.classList.add('hidden');
         elements.fileInput.value = '';
@@ -3128,7 +3131,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const result = await callOrdemEndpoint('scan', {
                 image: state.selectedBase64,
                 phase: state.selectedPhase,
-                submode: state.selectedSubmode
+                submode: state.selectedSubmode,
+                previous_options: Array.isArray(state.lastOptions) ? state.lastOptions : []
             });
 
             if (result && (result.scan_cooldown || result.no_credits || result.auth_required)) {
@@ -3147,6 +3151,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 // SUCESSO REAL VIA IA
                 renderRealAIResponse(result.data);
                 saveLastOracleScan(result.data);
+                state.lastOptions = result.data.options
+                    .map(o => (o && o.text ? String(o.text) : ''))
+                    .filter(Boolean);
                 scanOk = true;
                 state.scanCount = (state.scanCount || 0) + 1;
                 if (isDemo && result.demo_quotas && result.demo_quotas.scan_used === 1) {
