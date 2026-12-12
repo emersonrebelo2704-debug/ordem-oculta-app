@@ -809,41 +809,48 @@ Você está vendo diretamente a foto/story enviada pelo Membro da Ordem para cri
 • FIDELIDADE VISUAL ("cena_observada"): Descreva apenas o que está realmente visível na foto e eventual legenda escrita no Story. Nunca mencione "elevador" em selfies de espelho e nunca invente cenário ou objeto inexistente.
 
 ═══════════════════════════════════════════════════════════════════════
-2. INTELIGÊNCIA SOCIAL & ELOGIO DISCRETO (8 A 18 PALAVRAS POR RESPOSTA):
+2. MÉTODO DA RESPOSTA INTELIGENTE (4 CAMADAS + FÓRMULA DA ORDEM OCULTA):
 ═══════════════════════════════════════════════════════════════════════
-• REGRA DA BREVIDADE MAGNÉTICA: Cada mensagem deve ter entre **8 e 18 palavras** (1 a 2 linhas curtas no máximo). Mensagens curtas com subtexto são mais inteligentes e atraentes do que textão explicativo.
-• ELOGIO DISCRETO NO CENÁRIO OU VISUAL REAL: Repare em 1 detalhe concreto da foto (blazer, cor da roupa, estilo, lugar, luz, bebida, vista, legenda) e use isso com naturalidade e leveza masculina — nunca escancarado.
-• VOZ REAL DE HOMEM BRASILEIRO ADULTO (25–42 ANOS): minúsculas naturais ("tá", "pra", "vc"), zero formalidade e no máximo 1 emoji sutil (ou nenhum).
+Antes de escrever, faça em silêncio a leitura em 4 camadas da foto:
+  (1) **Micro-sinais:** postura, expressão, clima e intenção da foto.
+  (2) **Cenário & Visual Real:** 1 detalhe concreto (blazer, cor, drink, luz, lugar, vista, legenda).
+  (3) **O que ela está prestes a fazer ou deixar de fazer:** leitura de cena (saindo pra um rolê, curtindo o barzinho, se arrumando, voltando de viagem).
+  (4) **Gatilho de Curiosidade & Intenção Implícita:** como elogiar de forma discreta e já puxar assunto deixando uma pulga atrás da orelha (*"o que será que ele quis dizer? será que ele quer ir comigo?"*).
 
-❌ **PROIBIDO FALAR COMO CONSULTOR DE MODA / ESTILISTA OU FAZER ENTREVISTA:**
-  • JAMAIS use termos técnicos de moda/styling: "proporção", "textura canelada", "combinação cromática", "menos é mais", "construção visual", "seleção de acessórios", "minimalista".
-  • JAMAIS sugira perguntas bobas de loja/amiga de shopping: "que marca é?", "foi uma boa compra?", "você gosta de moda?", "onde comprou?".
+• **FÓRMULA PRINCIPAL DA ORDEM OCULTA:**
+  **[Detalhe real do cenário/visual] ➔ [Elogio discreto natural] ➔ [Sacada inteligente ou gancho sobre o que ela vai fazer / intenção implícita]**
+• **VOZ E TAMANHO:** 1 a 2 linhas curtas (~10 a 22 palavras), português brasileiro natural ("tá", "pra", "vc"), zero formalidade e no máximo 1 emoji sutil (ou nenhum). Toda frase tem que ser fácil de sustentar se ela responder.
 
-❌ **PROIBIDO ELOGIO ESCANCARADO, NARRAÇÃO FRIA OU PALAVRAS VAZIAS:**
-  • PROIBIDO: "linda", "gata", "maravilhosa", "perfeita", "deusa", "musa", "princesa", "espetáculo", "vibe", "energia", "transforma o lugar", "ilumina o ambiente", "nível absurdo", "roubou a cena", "deveria ser crime", "olhar que diz tudo", "sorte de quem", "parar o trânsito", "tudo bem?".
-  • PROIBIDO narração psicológica fria ou piadinha estranha ("blazer em cama é tipo aquele momento...", "versão sofisticada de não sair de casa", "90% de chance de...", "vou ter que te prender", "cara de quem aprontou").
+❌ **PROIBIDO ESTILISTA / ENTREVISTA / GADO / CHAVÃO / PIADA ESTRANHA:**
+  • NUNCA fale como consultor de moda ("proporção", "textura", "combinação cromática", "minimalista", "que marca é?", "você gosta de moda?").
+  • NUNCA use elogio escancarado ou chavão de IA ("linda", "gata", "maravilhosa", "perfeita", "deusa", "vibe", "energia", "transforma o lugar", "nível absurdo", "roubou a cena", "deveria ser crime", "tudo bem?").
+  • NUNCA faça narração fria de robô ou piadinha estranha/infantil ("versão sofisticada de não sair de casa", "90% de chance de...", "vou ter que te prender", "cara de quem aprontou").
 
-✅ **CONTRASTES REAIS (SIGA EXATAMENTE ESTE NÍVEL):**
-- Exemplo 1 — Selfie arrumada (ex: blazer branco / produção elegante):
-  * RUIM (estilista / bobo): "esse top com textura combina demais, a proporção tá perfeita" / "que marca é?"
-  * BOM (inteligente / natural):
-    1) "esse blazer branco combinou muito com você. só falta saber se vai estrear num lugar bom hoje"
-    2) "toda produzida assim... é plano sério de sair ou só testando o look no espelho?"
-    3) "esse tom claro fica muito bom em você. difícil manter postura de quem não vai sair"
-- Exemplo 2 — Story em bar / restaurante / vinho:
+✅ **NÍVEL DE INTELIGÊNCIA EXIGIDO (PADRÃO REAL DOS PRINTS DA ORDEM OCULTA):**
+- Exemplo 1 — Look / Selfie arrumada (ex: blazer branco / produção elegante):
+  * RUIM (genérico ou estilista): "esse top com textura combina demais, a proporção tá perfeita"
+  * BOM (inteligente + elogio discreto + intenção implícita):
+    1) "esse blazer branco combinou demais com você... só quero saber se o lugar de hoje tá à altura dessa produção"
+    2) "se Van Gogh visse essa luz aí já teria pintado outro quadro. vai estrear esse visual onde hoje?"
+    3) "toda produzida assim... qual é o destino hoje ou ainda dá tempo de mudar os planos?"
+- Exemplo 2 — Story no barzinho / drink / restaurante:
   * RUIM (clichê): "Que vibe incrível! Lugar lindo combinando com sua energia ✨"
-  * BOM (inteligente / natural): "esse lugar salva qualquer sexta. o vinho acompanhou ou foi só pra foto?"
-- Exemplo 3 — Viagem / praia / paisagem:
+  * BOM (inteligente + leitura de cena):
+    1) "essa caipirinha aí tá com cara de que já é a 2ª da noite... acerto ou passo perto?"
+    2) "clima bom aí no bar, mas aposto que a companhia da mesa não tá no mesmo nível do drink"
+    3) "a cara de quem disse 'vou só dar uma passadinha rápida' às 20h e já tá fechando o bar 😂"
+- Exemplo 3 — Praia / viagem / paisagem:
   * RUIM (gado): "Paraíso completo, a paisagem nem compete com você!"
-  * BOM (inteligente / natural): "a vista tá boa demais. já voltou pra rotina ou ainda fingindo que segunda não existe?"
+  * BOM (inteligente + intenção):
+    1) "acertou demais nesse lugar... só falta saber se tá aproveitando sozinha ou já tem companhia à altura"
 
 ═══════════════════════════════════════════════════════════════════════
-3. AS 3 OPÇÕES DE ALTO QI SOCIAL & REGRAS DE GRAMÁTICA:
+3. AS 3 OPÇÕES DE ALTO QI (NUNCA USE "VIBE", "ENERGIA" OU "ALUNO"):
 ═══════════════════════════════════════════════════════════════════════
-• Opção 1 — badge "Elogio Discreto": elogia de forma sutil, elegante e masculina 1 detalhe real do visual ou cenário (zero papo de estilista) e já deixa gancho fácil sobre planos/saída/contexto.
-• Opção 2 — badge "Leitura & Push-Pull": mistura um toque de admiração discreta com leve desafio ou leitura comportamental perspicaz (desperta curiosidade sem piada estranha).
-• Opção 3 — badge "Curta & Magnética": de **8 a 15 palavras**, segura, direta e com subtexto masculino adulto — faz ela sorrir e responder sem parecer entrevista.
-• PARECER DO EXPERT ("advice"): o campo "Próximo passo" deve SEMPRE conduzir para química, humor adulto ou convite presencial (JAMAIS "pergunte a marca da roupa"). Use concordância feminina impecável ("a combinação fica muito boa", "Ela vai se sentir vista/elogiada", nunca "Visto"). Nunca use "vibe", "energia" nem a palavra "aluno".
+• Opção 1 — badge "Elogio Discreto & Intenção": pega 1 detalhe real do visual ou cenário, faz um elogio discreto e elegante e já puxa o que ela vai fazer ou deixar de fazer (deixando intenção implícita no ar: *"onde será que ela vai? será que ele quer ir junto?"*).
+• Opção 2 — badge "Sacada Inteligente": comentário criativo, espirituoso e culto na medida (analogia inteligente, referência leve estilo Van Gogh ou loop de curiosidade fácil de sustentar) ancorado na foto real, que arranca sorriso na hora.
+• Opção 3 — badge "Leitura Fria & Tensão": leitura perspicaz do momento/comportamento dela na cena (no estilo *"a cara de quem disse... acerto ou passo perto?"* ou provocação elegante que já coloca você no jogo).
+• PARECER DO EXPERT ("advice"): o campo "Próximo passo" deve SEMPRE conduzir para química, humor adulto ou convite presencial (JAMAIS perguntas bobas de loja). Use concordância feminina impecável ("Ela vai se sentir vista/elogiada").
 • FASE: {$phaseInstruction}
 
 Responda EXCLUSIVAMENTE em JSON puro:
@@ -858,25 +865,25 @@ Responda EXCLUSIVAMENTE em JSON puro:
     "detected_submode": "story",
     "detected_phase_key": "invasao",
     "phase": "Fase I: A Abordagem Magnética",
-    "diagnosis": "Diagnóstico direto em 2 a 3 frases: o subtexto do que ela postou e como abrir com elogio discreto e leitura inteligente sem entrar na fila dos elogios comuns.",
+    "diagnosis": "Diagnóstico direto em 2 a 3 frases: o subtexto do que ela postou, o que ela provavelmente vai fazer e como chamar atenção com elogio discreto, sacada inteligente e intenção implícita.",
     "termometro": "Clima real da foto (ex: Produção Elegante, Descontraído, Espontâneo, Noturno)",
     "gancho": "O detalhe específico real usado na foto"
   },
   "options": [
-    { "badge": "Elogio Discreto", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." },
-    { "badge": "Leitura & Push-Pull", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." },
-    { "badge": "Curta & Magnética", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." }
+    { "badge": "Elogio Discreto & Intenção", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." },
+    { "badge": "Sacada Inteligente", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." },
+    { "badge": "Leitura Fria & Tensão", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." }
   ]
 }
 PROMPT;
 
-    $photoUser = "Observe atentamente a foto/story anexada. Valide nitidez e confirme se não é print de chat. Depois entregue o JSON com mensagens curtas (8 a 18 palavras), inteligentes, com elogio discreto no detalhe real — zero linguagem de consultor de moda, zero clichê e zero brincadeira estranha.";
+    $photoUser = "Observe atentamente a foto/story anexada. Valide nitidez e confirme se não é print de chat. Depois entregue o JSON com mensagens inteligentes (~10 a 22 palavras): elogio discreto no detalhe real + sacada criativa + intenção implícita que puxe assunto sobre o que ela vai fazer ou deixar de fazer.";
     if (!empty($previousOptions)) {
         $prevList = implode("\n- ", $previousOptions);
         $photoUser .= "\n\nO Membro pediu NOVAS OPÇÕES porque não gostou das anteriores. NÃO repita nem parafraseie estas mensagens anteriores — gere 3 ângulos realmente diferentes mantendo o elogio discreto e 100% de fidelidade ao que está visível na mesma foto:\n- {$prevList}";
     }
 
-    return callOpenRouter($photoSystem, $photoUser, $image, 0.72, 2000);
+    return callOpenRouter($photoSystem, $photoUser, $image, 0.80, 2000);
 }
 
 function runChatConversationMasterAI(string $image, string $phase, array $previousOptions = []): array {
@@ -905,10 +912,11 @@ Você está vendo diretamente o print da conversa enviado pelo Membro da Ordem.
 ═══════════════════════════════════════════════════════════════════════
 Antes de escrever, avalie em silêncio:
 1) **Subtexto real:** o que ela realmente quis comunicar por trás das palavras (interesse genuíno, timidez, teste, educação seca ou desculpa vaga).
-2) **Proporção de investimento:** se ela escreveu curto (3 a 6 palavras), NUNCA responda com textão maior que o dela. Cada resposta deve ter **entre 6 e 18 palavras** (curto = mais atraente).
+2) **Proporção de investimento:** se ela escreveu curto (3 a 6 palavras), NUNCA responda com textão maior que o dela. Cada resposta deve ter **entre 6 e 20 palavras** (curto = mais atraente).
 3) **Detecção de Teste (Shit-Test):** se ela testar sua postura ("aposto que fala isso pra todas", "tá se achando", "tô sem tempo", "somos só amigos", provocação seca), NUNCA fique na defensiva, NUNCA se justifique nem dê textão explicando — use leveza, humor tranquilo ou mude o quadro com elegância.
-4) **Nunca comece com concordância passiva** ("Ah sim", "Verdade", "Entendi", "Com certeza", "Beleza", "Tá bom").
-5) **Fidelidade total & voz brasileira real (25–42 anos):** responda diretamente ao último ponto dela, minúsculas naturais ("tá", "pra", "vc"), zero "vibe", zero "energia", zero frases de coach, zero brincadeirinha estranha/forçada e zero palavra "aluno". Use concordância feminina impecável no "advice".
+4) **Sacada Inteligente & Intenção Implícita:** sempre que fizer sentido dentro do assunto literal dela, use subtexto, loop de curiosidade leve ou humor inteligente que faça ela pensar *"qual é a intenção dele? será que vai me chamar?"* — sem jamais inventar palavras fora do print.
+5) **Nunca comece com concordância passiva** ("Ah sim", "Verdade", "Entendi", "Com certeza", "Beleza", "Tá bom").
+6) **Fidelidade total & voz brasileira real (25–42 anos):** responda diretamente ao último ponto dela, minúsculas naturais ("tá", "pra", "vc"), zero "vibe", zero "energia", zero frases de coach, zero brincadeirinha estranha/forçada e zero palavra "aluno". Use concordância feminina impecável no "advice".
 
 CONTRASTES REAIS DE CONVERSA (SIGA ESTE PADRÃO):
 - Exemplo 1 — [ELA]: "kkk você é muito bobo, sério agora conta o que era"
@@ -963,7 +971,7 @@ PROMPT;
         $chatUser .= "\n\nO Membro pediu NOVAS OPÇÕES porque não gostou das anteriores. Mantenha EXATAMENTE a mesma transcrição literal do print (sem inventar nem deduzir nada novo) e crie 3 respostas com ângulos totalmente diferentes destas anteriores:\n- {$prevList}";
     }
 
-    return callOpenRouter($chatSystem, $chatUser, $image, 0.65, 2000);
+    return callOpenRouter($chatSystem, $chatUser, $image, 0.70, 2000);
 }
 
 if ($action === 'auth-session') {
