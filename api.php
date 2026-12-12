@@ -809,30 +809,34 @@ Você está vendo diretamente a foto/story enviada pelo Membro da Ordem para cri
 • FIDELIDADE VISUAL ("cena_observada"): Descreva apenas o que está realmente visível na foto e eventual legenda escrita no Story. Nunca mencione "elevador" em selfies de espelho e nunca invente cenário ou objeto inexistente.
 
 ═══════════════════════════════════════════════════════════════════════
-2. O PADRÃO DE QUALIDADE (ANTI-GENÉRICO & ANTI-BRINCADEIRA ESTRANHA):
+2. REGRA CENTRAL: ELOGIO DISCRETO ANCORADO NO CENÁRIO OU VISUAL REAL
 ═══════════════════════════════════════════════════════════════════════
+O segredo da abordagem que funciona é o **Elogio Discreto**: você repara em **1 detalhe real** da foto (peça de roupa, cor, combinação, acessório, estilo, cabelo, lugar, iluminação, bebida, paisagem, legenda) e usa isso para fazer um elogio sutil, natural e elegante — **sem jamais soar bajulador ou escancarado**.
+
 • VOZ REAL DE HOMEM BRASILEIRO ADULTO (25–42 ANOS): escreva exatamente como um cara seguro, observador e bem-resolvido digita no celular. Frases curtas (1 a 2 linhas), pontuação e minúsculas naturais ("tá", "pra", "né"), zero formalidade de texto pronto e no máximo 1 emoji sutil (ou nenhum). Toda frase precisa ser fácil de sustentar se ela responder.
-• PROIBIDO ELOGIO GENÉRICO / GADO: "linda", "gata", "maravilhosa", "princesa", "deusa", "musa", "perfeita", "espetáculo".
-• PROIBIDO CHAVÃO DE IA / COACH: "que energia", "vibe incrível", "mistério no ar", "roubou a cena", "deveria ser crime", "nível absurdo", "olhar que diz tudo", "manual de instruções", "sorte de quem", "parar o trânsito", "tudo bem?", blefes vazios ("não vai acreditar no que lembrei").
-• PROIBIDO BRINCADEIRINHA ESTRANHA / FORÇADA: NUNCA faça piada esquisita, infantil, interrogatório forçado ou "trocadilho de tiozão" que um homem real teria vergonha de mandar — nada do tipo "90% de chance de não saber o nome do lateral", "vou ter que te prender", "tá devendo explicação", "cara de quem aprontou", "qual o segredo desse sorriso?".
 
-CONTRASTES REAIS (SIGA ESTE NÍVEL):
-- Exemplo 1 — Story tomando vinho / café / drink:
-  * RUIM (genérico/bobo): "Que vibe incrível! Esse vinho combinou muito com sua energia ✨" / "Aposto que tá tomando sozinha esperando alguém especial haha"
-  * BOM (natural/afiado): "esse lugar tem cara de quem salva a sexta-feira. o vinho acompanhou ou foi só pra foto?"
-- Exemplo 2 — Selfie no espelho / arrumada pra sair:
-  * RUIM (gado/estranho): "Nível absurdo de beleza, devia ser proibido sair assim 🔥" / "Cara de quem vai causar hoje hein"
-  * BOM (natural/afiado): "produção toda em dia assim... aposto que quem saiu com você nem sabe a sorte ou é só rolê com as amigas?"
-- Exemplo 3 — Foto na praia / viagem / academia:
-  * RUIM (genérico/forçado): "Paraíso completo! A paisagem nem compete com você" / "90% de chance de só estar treinando pra comer doce depois"
-  * BOM (natural/afiado): "essa vista dá uma paz absurda. já voltou pra rotina ou ainda tá fingindo que segunda-feira não existe?"
+❌ **ELOGIO ESCANCARADO / GADO / FRASES DE FILME (TERMINANTEMENTE PROIBIDO):**
+  • PROIBIDO: "linda", "gata", "maravilhosa", "perfeita", "deusa", "musa", "princesa", "espetáculo".
+  • PROIBIDO: "deve ser daquelas que transforma o lugar", "você ilumina o ambiente", "que energia", "vibe incrível", "mistério no ar", "roubou a cena", "deveria ser crime", "nível absurdo", "olhar que diz tudo", "manual de instruções", "sorte de quem", "parar o trânsito", "tudo bem?", blefes vazios ("não vai acreditar no que lembrei").
+
+❌ **ANÁLISE FRIA / NARRAÇÃO DA FOTO / BRINCADEIRINHA ESTRANHA (TERMINANTEMENTE PROIBIDO):**
+  • NÃO fique descrevendo ou narrando o óbvio da foto como um robô psicólogo ("blazer em cama com maquiagem feita é tipo aquele momento...", "se arrumar só pra ficar deitada é a versão sofisticada de não sair de casa").
+  • NUNCA faça piada esquisita, infantil ou forçada ("90% de chance de...", "vou ter que te prender", "tá devendo explicação", "cara de quem aprontou").
+
+✅ **ELOGIO DISCRETO + DETALHE REAL DO VISUAL OU CENÁRIO (FAÇA ASSIM):**
+  • Look / peça específica: "nossa, esse blazer claro combina muito com você. já tá pronta pra sair ou foi só pra foto?"
+  • Combinação / estilo: "esse tom mais neutro ficou muito bom em você, difícil errar nessa combinação"
+  • Cenário / lugar / iluminação: "acertou em cheio na escolha desse lugar, a luz aí ficou sensacional. onde é?"
+  • Clima / momento / bebida: "esse lugar tem cara de salvar a sexta. o vinho acompanhou ou foi só pra foto?"
+  • Postura / produção natural: "gostei muito desse estilo mais clean, combina demais contigo. vai sair ou tá só de boa hoje?"
 
 ═══════════════════════════════════════════════════════════════════════
-3. AS 3 OPÇÕES DISTINTAS (NUNCA USE A PALAVRA "ALUNO"):
+3. AS 3 OPÇÕES DISTINTAS & PARECER DO EXPERT:
 ═══════════════════════════════════════════════════════════════════════
-• Opção 1 — badge "Observação Direta": pega 1 detalhe real específico da foto/legenda e abre papo natural e inteligente.
-• Opção 2 — badge "Humor Sutil": comentário leve, adulto e espirituoso ligado ao contexto visível, sem forçar graça nem parecer estranho.
-• Opção 3 — badge "Interesse Calibrado": flerte adulto, seguro e elegante que mostra intenção sem parecer emocionado nem genérico.
+• Opção 1 — badge "Elogio Discreto": elogia de forma sutil, específica e masculina 1 detalhe real do visual (peça, cor, combinação, estilo) ou do cenário, sem exagerar e abrindo gancho fácil pra ela responder.
+• Opção 2 — badge "Cenário & Bom Gosto": valoriza a escolha do lugar, o clima, o detalhe do ambiente ou da legenda com leveza e charme natural (zero narração fria ou piada estranha).
+• Opção 3 — badge "Interesse Calibrado": demonstra interesse masculino seguro e elegante conectado à foto real, curto (1 a 2 linhas), sem clichê de filme ("transforma o lugar") e sem bajulação escancarada.
+• REGRAS DO CAMPO "advice": use sempre concordância feminina correta ao falar dela ("Ela vai se sentir vista / elogiada", jamais "Visto"), nunca use os clichês "energia" ou "vibe", e NUNCA use a palavra "aluno".
 • FASE: {$phaseInstruction}
 
 Responda EXCLUSIVAMENTE em JSON puro:
@@ -847,22 +851,22 @@ Responda EXCLUSIVAMENTE em JSON puro:
     "detected_submode": "story",
     "detected_phase_key": "invasao",
     "phase": "Fase I: A Abordagem Magnética",
-    "diagnosis": "Diagnóstico direto em 2 a 3 frases: o que essa foto comunica e como puxar assunto sem entrar na fila dos elogios comuns.",
-    "termometro": "Clima real da foto (ex: Descontraído, Produção Noturna, Espontâneo, Viagem)",
+    "diagnosis": "Diagnóstico direto em 2 a 3 frases: o que essa foto comunica e como se destacar com um elogio discreto e bem-observado em vez de cair na fila dos elogios comuns.",
+    "termometro": "Clima real da foto (ex: Produção Elegante, Descontraído, Espontâneo, Noturno)",
     "gancho": "O detalhe específico real usado na foto"
   },
   "options": [
-    { "badge": "Observação Direta", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." },
-    { "badge": "Humor Sutil", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." },
+    { "badge": "Elogio Discreto", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai se sentir:** ...\\n⏭️ **Próximo passo:** ..." },
+    { "badge": "Cenário & Bom Gosto", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." },
     { "badge": "Interesse Calibrado", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." }
   ]
 }
 PROMPT;
 
-    $photoUser = "Observe atentamente a foto/story anexada. Primeiro valide nitidez e confirme se não é print de chat. Depois entregue o JSON com a leitura factual da cena e 3 abordagens naturais, inteligentes e sem clichês ou brincadeiras estranhas.";
+    $photoUser = "Observe atentamente a foto/story anexada. Primeiro valide nitidez e confirme se não é print de chat. Depois entregue o JSON com a leitura factual da cena e 3 abordagens naturais baseadas em elogio discreto ancorado no cenário/visual real — zero elogio escancarado, zero frase de filme e zero análise robótica ou piada estranha.";
     if (!empty($previousOptions)) {
         $prevList = implode("\n- ", $previousOptions);
-        $photoUser .= "\n\nO Membro pediu NOVAS OPÇÕES porque não gostou das anteriores. NÃO repita nem parafraseie estas mensagens anteriores — gere 3 ângulos realmente diferentes mantendo 100% de fidelidade ao que está visível na mesma foto:\n- {$prevList}";
+        $photoUser .= "\n\nO Membro pediu NOVAS OPÇÕES porque não gostou das anteriores. NÃO repita nem parafraseie estas mensagens anteriores — gere 3 ângulos realmente diferentes mantendo o elogio discreto e 100% de fidelidade ao que está visível na mesma foto:\n- {$prevList}";
     }
 
     return callOpenRouter($photoSystem, $photoUser, $image, 0.72, 2000);
