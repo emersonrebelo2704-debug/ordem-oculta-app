@@ -113,7 +113,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <link rel="stylesheet" href="style.css?v=48.0">
+    <link rel="stylesheet" href="style.css?v=49.0">
 </head>
 <body>
     <!-- ====================================================================
@@ -791,6 +791,25 @@
                                 </button>
                             </div>
                         </div>
+                    </div>
+
+                    <!-- Botão para Recarregar +3 Novas Respostas (Custo: 1 Token) -->
+                    <div class="oracle-regen-bar hidden" id="oracleRegenerateBox">
+                        <div class="oracle-regen-copy">
+                            <span class="oracle-regen-question">Deseja gerar mais 3 novas respostas?</span>
+                            <span class="oracle-regen-hint">Mantém a mesma leitura do print com 3 abordagens inéditas</span>
+                        </div>
+                        <button type="button" class="btn-oracle-regen" id="btnRegenerateOracle">
+                            <span class="regen-btn-content" id="regenBtnContent">
+                                <i class="fa-solid fa-rotate-right regen-icon"></i>
+                                <span class="regen-btn-label">Gerar 3 novas</span>
+                                <span class="regen-cost-pill"><i class="fa-solid fa-bolt"></i> 1 token</span>
+                            </span>
+                            <span class="regen-btn-loading hidden" id="regenBtnLoading">
+                                <i class="fa-solid fa-rotate-right fa-spin"></i>
+                                <span>Gerando...</span>
+                            </span>
+                        </button>
                     </div>
 
                     <!-- Dica de Uso Cruzado: Oráculo -> Mestre -->
@@ -1995,7 +2014,7 @@
         <span id="toastMsg">Script copiado!</span>
     </div>
 
-    <script src="app.js?v=55.0"></script>
+    <script src="app.js?v=56.0"></script>
     <!-- VeroTrack Tracker -->
     <script src="https://api.ordemocultaclub.com/vt.js" data-page="app" defer></script>
 </body>

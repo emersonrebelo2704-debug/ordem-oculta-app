@@ -1371,15 +1371,19 @@ if ($action === 'auth-google') {
 if ($action === 'scan') {
     $member = requireActiveMemberSession($body);
     $isDemo = isDemoMember($member);
+    $isRegenerate = !empty($body['regenerate']) || !empty($body['is_regenerate']);
+
     if ($isDemo) {
         checkDemoToolAccess($member, 'scan');
+    } elseif ($isRegenerate) {
+        ensureMemberHasCredits($member, 1);
     }
 
     $image = $body['image'] ?? '';
     $phase = $body['phase'] ?? 'auto';
     $submode = (strtolower(trim((string)($body['submode'] ?? 'story'))) === 'chat') ? 'chat' : 'story';
     $previousOptions = is_array($body['previous_options'] ?? null)
-        ? array_slice(array_values(array_filter(array_map('trim', array_map('strval', $body['previous_options'])))), 0, 6)
+        ? array_slice(array_values(array_filter(array_map('trim', array_map('strval', $body['previous_options'])))), 0, 9)
         : [];
 
     if (empty($image)) {
@@ -1439,6 +1443,7 @@ if ($action === 'scan') {
         'model' => $result['model'] ?? null,
         'submode_requested' => $submode,
         'phase_requested' => $phase,
+        'is_regenerate' => $isRegenerate,
         'detected_submode' => $scanData['intel']['detected_submode'] ?? null,
         'leitura_exata' => $scanData['leitura_exata'] ?? null,
         'cena_observada' => $scanData['cena_observada'] ?? null,
@@ -1454,6 +1459,12 @@ if ($action === 'scan') {
             'creditos_avulsos' => 0,
             'total' => $q['total_remaining'] ?? 0
         ];
+    } elseif ($isRegenerate) {
+        $creditRes = consumeMemberCredit($member['email'], 1);
+        if (!empty($creditRes['ok'])) {
+            $result['credits'] = $creditRes;
+        }
+        $result['regenerated'] = true;
     }
     echo json_encode($result, JSON_UNESCAPED_UNICODE);
     exit;

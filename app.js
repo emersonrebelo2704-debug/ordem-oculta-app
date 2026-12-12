@@ -183,6 +183,10 @@ document.addEventListener('DOMContentLoaded', () => {
         scanSpinner: document.getElementById('scanSpinner'),
         scanBlackAlert: document.getElementById('scanBlackAlert'),
         resultsContainer: document.getElementById('resultsContainer'),
+        oracleRegenerateBox: document.getElementById('oracleRegenerateBox'),
+        btnRegenerateOracle: document.getElementById('btnRegenerateOracle'),
+        regenBtnContent: document.getElementById('regenBtnContent'),
+        regenBtnLoading: document.getElementById('regenBtnLoading'),
 
         // Grimório
         grimorioTabs: document.querySelectorAll('.grimorio-tab-btn'),
@@ -2921,6 +2925,13 @@ document.addEventListener('DOMContentLoaded', () => {
             runScanSequence();
         });
 
+        // Clique no Botão de Recarregar +3 Novas Respostas (1 Token)
+        if (elements.btnRegenerateOracle) {
+            elements.btnRegenerateOracle.addEventListener('click', () => {
+                runScanSequence({ isRegenerate: true });
+            });
+        }
+
 
     }
 
@@ -3021,6 +3032,7 @@ document.addEventListener('DOMContentLoaded', () => {
         elements.resultsContainer.classList.add('hidden');
         if (elements.scanBlackAlert) elements.scanBlackAlert.classList.add('hidden');
         updateRestoreLastScanBar();
+        updateOracleRegenerateBar();
 
         const reader = new FileReader();
         reader.onload = async (e) => {
@@ -3055,6 +3067,7 @@ document.addEventListener('DOMContentLoaded', () => {
         elements.previewWrapper.classList.remove('scanning');
         elements.resultsContainer.classList.add('hidden');
         updateRestoreLastScanBar();
+        updateOracleRegenerateBar();
     }
 
     function showScanAlertCard(mode, customReason = '', customRec = '') {
@@ -3089,9 +3102,23 @@ document.addEventListener('DOMContentLoaded', () => {
         elements.scanBlackAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
+    function updateOracleRegenerateBar() {
+        if (!elements.oracleRegenerateBox) return;
+        const canRegenerate = !!(state.selectedBase64 && elements.resultsContainer && !elements.resultsContainer.classList.contains('hidden'));
+        elements.oracleRegenerateBox.classList.toggle('hidden', !canRegenerate);
+    }
+
     // Execução da Sequência de Escaneamento
-    async function runScanSequence() {
-        // Pré-checagem instantânea de cota/cooldown no modo Demo antes de enviar a imagem
+    async function runScanSequence(opts = null) {
+        if (state.isScanning) return;
+        const isRegenerate = !!(opts && opts.isRegenerate === true);
+
+        if (!state.selectedBase64) {
+            showToast('Envie o print primeiro para gerar as respostas.');
+            return;
+        }
+
+        // Pré-checagem instantânea de cota/cooldown no modo Demo ou créditos para regenerar (+3 respostas)
         const isDemo = localStorage.getItem('ordem_is_demo') === '1';
         if (isDemo) {
             const dq = getStoredDemoQuotas();
@@ -3113,6 +3140,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
             }
+        } else if (isRegenerate && getGlobalCredits() < 1) {
+            openGlobalPaywallModal({
+                isDemo: false,
+                tool: 'scan',
+                customDesc: 'Seus tokens acabaram. Recarregue seus tokens no Arsenal ou faça upgrade para gerar 3 novas respostas.'
+            });
+            return;
         }
 
         state.isScanning = true;
@@ -3121,8 +3155,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (elements.scanBlackAlert) elements.scanBlackAlert.classList.add('hidden');
         elements.previewWrapper.classList.add('scanning');
         elements.btnScan.disabled = true;
-        elements.scanSpinner.classList.remove('hidden');
-        elements.btnLabel.textContent = 'ANALISANDO CENÁRIO & SINAIS...';
+        if (isRegenerate) {
+            if (elements.btnRegenerateOracle) elements.btnRegenerateOracle.disabled = true;
+            if (elements.regenBtnContent) elements.regenBtnContent.classList.add('hidden');
+            if (elements.regenBtnLoading) elements.regenBtnLoading.classList.remove('hidden');
+        } else {
+            elements.scanSpinner.classList.remove('hidden');
+            elements.btnLabel.textContent = 'ANALISANDO CENÁRIO & SINAIS...';
+        }
 
         let scanOk = false;
         let isAlertShown = false;
@@ -3132,6 +3172,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 image: state.selectedBase64,
                 phase: state.selectedPhase,
                 submode: state.selectedSubmode,
+                regenerate: isRegenerate,
                 previous_options: Array.isArray(state.lastOptions) ? state.lastOptions : []
             });
 
@@ -3151,13 +3192,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 // SUCESSO REAL VIA IA
                 renderRealAIResponse(result.data);
                 saveLastOracleScan(result.data);
-                state.lastOptions = result.data.options
-                    .map(o => (o && o.text ? String(o.text) : ''))
+                const newTexts = result.data.options
+                    .map(o => (o && o.text ? String(o.text).trim() : ''))
                     .filter(Boolean);
+                const merged = [...(Array.isArray(state.lastOptions) ? state.lastOptions : []), ...newTexts];
+                state.lastOptions = Array.from(new Set(merged)).slice(-9);
                 scanOk = true;
                 state.scanCount = (state.scanCount || 0) + 1;
                 if (isDemo && result.demo_quotas && result.demo_quotas.scan_used === 1) {
                     showToast('⚡ 1º Scan concluído! Seu 2º Scan libera em 30 min para a resposta dela.', 5000);
+                } else if (isRegenerate) {
+                    showToast(isDemo ? '✨ 3 novas respostas geradas!' : '✨ 3 novas respostas geradas (-1 token)!');
                 } else {
                     showToast('Decodificação do Mestre concluída!');
                 }
@@ -3174,19 +3219,31 @@ document.addEventListener('DOMContentLoaded', () => {
             elements.previewWrapper.classList.remove('scanning');
             elements.btnScan.disabled = false;
             elements.scanSpinner.classList.add('hidden');
+            if (elements.btnRegenerateOracle) elements.btnRegenerateOracle.disabled = false;
+            if (elements.regenBtnContent) elements.regenBtnContent.classList.remove('hidden');
+            if (elements.regenBtnLoading) elements.regenBtnLoading.classList.add('hidden');
 
             if (scanOk) {
                 elements.btnLabel.textContent = `DECODIFICAR NOVAMENTE`;
                 elements.resultsContainer.classList.remove('hidden');
                 updateRestoreLastScanBar();
-                elements.resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                updateOracleRegenerateBar();
+                if (isRegenerate) {
+                    const stackEl = elements.resultsContainer.querySelector('.responses-stack');
+                    (stackEl || elements.resultsContainer).scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                    elements.resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
             } else if (isPaywallOrCooldown) {
                 elements.btnLabel.textContent = `DECODIFICAR ${phaseDefinitions[state.selectedPhase].badge}`;
+                updateOracleRegenerateBar();
             } else if (isAlertShown) {
                 elements.btnLabel.textContent = `ENVIAR NOVO PRINT MAIS VISÍVEL`;
                 elements.resultsContainer.classList.add('hidden');
+                updateOracleRegenerateBar();
             } else {
                 elements.btnLabel.textContent = `TENTAR DECODIFICAR DE NOVO`;
+                updateOracleRegenerateBar();
             }
             triggerHaptic(50);
         }
@@ -3238,6 +3295,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (elements.resultsContainer) {
             elements.resultsContainer.classList.remove('hidden');
             updateRestoreLastScanBar();
+            updateOracleRegenerateBar();
             elements.resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
         syncDemoQuotasUI();
