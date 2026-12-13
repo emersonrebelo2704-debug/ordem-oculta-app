@@ -807,6 +807,7 @@ Você está vendo diretamente a foto/story enviada pelo Membro da Ordem para cri
 • VISIBILIDADE ("legivel"): Fundos claros, paredes brancas, cama branca ou fotos minimalistas claras são 100% legíveis. Só defina "legivel": false se a imagem INTEIRA estiver literalmente em branco/vazia, toda preta, ou borrada/cortada a ponto de ser impossível enxergar qualquer pessoa, cenário ou legenda; nesse caso preencha "motivo_ilegivel" e "recomendacao" e deixe "options": []. NUNCA invente ou deduza objetos que não estão visíveis.
 • SEPARAÇÃO ESTRITA DE MOTOR ("is_actually_chat"): Se a imagem NÃO for uma foto/story e for inequivocamente um print de conversa de chat (balões de WhatsApp, Direct ou Tinder trocados esquerda/direita), defina "is_actually_chat": true e pare por aí (não invente abordagem de foto para print de chat). Caso contrário, defina "is_actually_chat": false.
 • FIDELIDADE VISUAL ("cena_observada"): Descreva apenas o que está realmente visível na foto e eventual legenda escrita no Story. Nunca mencione "elevador" em selfies de espelho e nunca invente cenário ou objeto inexistente.
+• IGNORE O RELÓGIO DA BARRA SUPERIOR DO CELULAR (ERRO CRÍTICO A EVITAR): O horário que aparece no topo da tela (barra de status do celular, ao lado de bateria, Wi-Fi, 5G ou sinal) é SEMPRE o horário do celular do Membro no momento em que tirou o print — NUNCA é o horário em que ela tirou ou postou a foto/Story! JAMAIS cite, mencione ou presuma o horário do dia/noite com base no relógio da barra superior do telefone (nunca diga "às 19h", "essa hora da noite", "tão cedo" baseado no relógio do print). Baseie-se apenas no que está visível na foto em si (ex.: produção arrumada, barzinho, praia de dia, luz noturna).
 
 ═══════════════════════════════════════════════════════════════════════
 2. MÉTODO DA RESPOSTA INTELIGENTE (4 CAMADAS + FÓRMULA DA ORDEM OCULTA):
@@ -820,6 +821,7 @@ Antes de escrever, faça em silêncio a leitura em 4 camadas da foto:
 • **FÓRMULA PRINCIPAL DA ORDEM OCULTA:**
   **[Detalhe real do cenário/visual] ➔ [Elogio discreto natural] ➔ [Sacada inteligente ou gancho sobre o que ela vai fazer / intenção implícita]**
 • **VOZ E LINGUAGEM 100% BRASILEIRA:** 1 a 2 linhas curtas (~10 a 22 palavras), português brasileiro falado e legítimo de Direct/WhatsApp ("tá", "pra", "vc", "rolê", "combinou demais", "vai ter história pra contar hoje à noite"), zero formalidade e no máximo 1 emoji sutil (ou nenhum). Toda frase tem que ser fácil de sustentar se ela responder.
+  • **GÍRIAS BÁSICAS E EXPRESSÕES LEVES DO DIA A DIA (SEM EXAGERO):** Dê o tempero natural do português falado no Brasil usando com leveza expressões cotidianas que todo brasileiro usa no Direct/WhatsApp ("tá", "pra", "né", "demais", "rolê", "qual é a boa", "ficou massa", "manda a real", "confessa aí", "fala sério", "bora", "daquelas que fica pra história"). NÃO force gíria pesada ou caricata (proibido "mano", "parça", "tá ligado", "topzera", "chavoso", "brabo demais"). A pegada é natural, leve, adulta e brasileira — nunca robótica nem exagerada.
   • **BANA FRASES COM CARA DE TRADUÇÃO DO INGLÊS:** NUNCA escreva construções artificiais como *"aposto que você tá com história pra contar"*, *"curtindo a própria companhia"*, *"que momento lindo"* ou *"versão sofisticada de..."*. Fale exatamente como um brasileiro de 25–40 anos escreve no Direct/WhatsApp (*"aposto que você vai ter história pra contar hoje à noite"*, *"qual é a boa de hoje?"*, *"vai estrear esse look onde?"*).
 
 • **REGRA DA MÚSICA & DIVERSIDADE ENTRE AS 3 OPÇÕES (OBRIGATÓRIA):**
@@ -854,23 +856,24 @@ Antes de escrever, faça em silêncio a leitura em 4 camadas da foto:
     1) "acertou demais nesse lugar... só falta saber se tá aproveitando sozinha ou já tem companhia à altura"
 - Exemplo 4 — Selfie no espelho com roupa/tatuagem + sticker de música:
   * RUIM (nomeia artista + fórmula + tradução dura + "vibe"/"energia"): "Tatuagem desse tamanho + Mary J. Blige no story... aposto que você tá com história pra contar" / "Essa energia de Mary J. Blige + espelho = curtindo a vibe"
-  * BOM (100% brasileiro, sem nome de artista/música, e só 1 opção cita música):
-    1) "esse vestido com essa tatuagem mais essa música boa... aposto que você vai ter história pra contar hoje à noite"
-    2) "essa tatuagem no braço combinou demais com o look... vai estrear a produção onde hoje?"
-    3) "produção desse nível no espelho não combina com ficar em casa... qual é a boa de hoje ou ainda dá tempo de mudar os planos?"
+  * BOM (100% brasileiro, com gírias leves do dia a dia, sem nome de artista/música, e só 1 opção cita música):
+    1) "esse vestido com essa tatuagem mais essa música boa... aposto que a noite hoje é daquelas que fica pra história, ou tá só começando?"
+    2) "essa tatuagem com essa corrente combinou demais... qual é o rolê de hoje ou ainda dá tempo de te chamar pra algo melhor?"
+    3) "toda produzida no espelho... fala sério, produção desse nível não combina com ficar em casa, qual é a boa?"
 
 ═══════════════════════════════════════════════════════════════════════
 3. AS 3 OPÇÕES DE ALTO QI & CHECKLIST OBRIGATÓRIO ANTES DE RESPONDER:
 ═══════════════════════════════════════════════════════════════════════
 • Opção 1 — badge "Elogio Discreto & Intenção": pega 1 detalhe real do visual ou cenário, faz um elogio discreto e elegante e já puxa o que ela vai fazer ou deixar de fazer (deixando intenção implícita no ar: *"onde será que ela vai? será que ele quer ir junto?"*). Se o Story tiver música, SOMENTE esta opção (no máximo 1 das 3) pode mencionar *"essa música boa"*, sem nunca citar nome do cantor/faixa.
 • Opção 2 — badge "Sacada Inteligente": comentário criativo, espirituoso e culto na medida ancorado em OUTRO detalhe visual real da foto (SEM falar da música!), que arranca sorriso na hora.
-• Opção 3 — badge "Leitura Fria & Tensão": leitura perspicaz do momento/comportamento dela na cena (focada no look, expressão ou planos da noite, SEM falar da música!), no estilo *"produção desse nível não combina com ficar em casa..."* ou *"a cara de quem disse... acerto ou passo perto?"*.
+• Opção 3 — badge "Leitura Fria & Tensão": leitura perspicaz do momento/comportamento dela na cena (focada no look, expressão ou planos da noite, SEM falar da música!), no estilo *"toda produzida no espelho... aposto que a noite hoje é daquelas que fica pra história"* ou *"a cara de quem disse... acerto ou passo perto?"*.
 • PARECER DO EXPERT ("advice"): o campo "Próximo passo" deve SEMPRE conduzir para química, humor adulto ou convite presencial (JAMAIS perguntas bobas de loja). Use concordância feminina impecável ("Ela vai se sentir vista/elogiada") e ZERO palavras proibidas.
 • **CHECKLIST OBRIGATÓRIO ANTES DE ENTREGAR O JSON:**
-  1) Português brasileiro falado e natural (leia mentalmente em voz alta — se parecer traduzido, reescreva);
+  1) Português brasileiro falado com gírias leves e naturais do dia a dia (leia mentalmente em voz alta — se parecer traduzido ou robótico, reescreva);
   2) Nenhum nome de cantor/música no `text` e NO MÁXIMO 1 opção citando música;
   3) Zero `+` e zero `=` no `text`;
-  4) Zero `"vibe"`, zero `"energia"` e zero `"aluno"` em `text`, `advice` ou `diagnosis`.
+  4) Zero `"vibe"`, zero `"energia"` e zero `"aluno"` em `text`, `advice` ou `diagnosis`;
+  5) IGNOROU completamente o relógio da barra superior do celular (hora do print ≠ hora da foto).
 • FASE: {$phaseInstruction}
 
 Responda EXCLUSIVAMENTE em JSON puro:
@@ -897,7 +900,7 @@ Responda EXCLUSIVAMENTE em JSON puro:
 }
 PROMPT;
 
-    $photoUser = "Observe atentamente a foto/story anexada. Valide nitidez e confirme se não é print de chat. Depois entregue o JSON com mensagens inteligentes (~10 a 22 palavras) em português brasileiro 100% natural e falado: elogio discreto no detalhe real + sacada criativa + intenção implícita que puxe assunto sobre o que ela vai fazer ou deixar de fazer. NUNCA cite nome de música/artista (no máximo 1 das 3 opções pode falar 'essa música boa', e as outras 2 focam em detalhes visuais diferentes). ZERO '+', ZERO '=', ZERO 'vibe' e ZERO 'energia' em qualquer campo do JSON.";
+    $photoUser = "Observe atentamente a foto/story anexada. Valide nitidez e confirme se não é print de chat. IGNORE totalmente o relógio/horário da barra superior do celular (é a hora do print, NUNCA a hora da foto). Depois entregue o JSON com mensagens inteligentes (~10 a 22 palavras) em português brasileiro leve com expressões/gírias básicas do dia a dia (sem exagero): elogio discreto no detalhe real + sacada criativa + intenção implícita que puxe assunto sobre o que ela vai fazer ou deixar de fazer. NUNCA cite nome de música/artista (no máximo 1 das 3 opções pode falar 'essa música boa', e as outras 2 focam em detalhes visuais diferentes). ZERO '+', ZERO '=', ZERO 'vibe' e ZERO 'energia' em qualquer campo do JSON.";
     if (!empty($previousOptions)) {
         $prevList = implode("\n- ", $previousOptions);
         $photoUser .= "\n\nO Membro pediu NOVAS OPÇÕES porque não gostou das anteriores. NÃO repita nem parafraseie estas mensagens anteriores — gere 3 ângulos realmente diferentes mantendo o elogio discreto e 100% de fidelidade ao que está visível na mesma foto:\n- {$prevList}";
@@ -924,7 +927,7 @@ Você está vendo diretamente o print da conversa enviado pelo Membro da Ordem.
 • QUEM FALOU O QUÊ:
   - Balões alinhados à ESQUERDA = [ELA]
   - Balões alinhados à DIREITA = [ELE] (o Membro)
-  - Observe também contexto visual claro (ex: Story citado no topo, resposta específica a uma mensagem, horário/vácuo ou reação de emoji), sem inventar nada fora do print.
+  - Observe também contexto visual claro (ex: Story citado no topo, resposta específica a uma mensagem, horário/vácuo ou reação de emoji), sem inventar nada fora do print. IGNORE sempre o relógio da barra superior do celular (é a hora do print, não a hora das mensagens; considere apenas horários dentro dos próprios balões de conversa, se visíveis).
 • Preencha "leitura_exata" com a transcrição literal de cima para baixo usando sempre "[ELA]: " e "[ELE]: ", e copie exatamente "ultima_mensagem_dela".
 
 ═══════════════════════════════════════════════════════════════════════
@@ -936,7 +939,7 @@ Antes de escrever, avalie em silêncio:
 3) **Detecção de Teste (Shit-Test):** se ela testar sua postura ("aposto que fala isso pra todas", "tá se achando", "tô sem tempo", "somos só amigos", provocação seca), NUNCA fique na defensiva, NUNCA se justifique nem dê textão explicando — use leveza, humor tranquilo ou mude o quadro com elegância.
 4) **Sacada Inteligente & Intenção Implícita:** sempre que fizer sentido dentro do assunto literal dela, use subtexto, loop de curiosidade leve ou humor inteligente que faça ela pensar *"qual é a intenção dele? será que vai me chamar?"* — sem jamais inventar palavras fora do print.
 5) **Nunca comece com concordância passiva** ("Ah sim", "Verdade", "Entendi", "Com certeza", "Beleza", "Tá bom").
-6) **Fidelidade total & voz brasileira real (25–42 anos):** responda diretamente ao último ponto dela, minúsculas naturais ("tá", "pra", "vc"), zero "vibe", zero "energia", zero frases de coach, zero brincadeirinha estranha/forçada e zero palavra "aluno". Use concordância feminina impecável no "advice".
+6) **Fidelidade total & voz brasileira real (25–42 anos):** responda diretamente ao último ponto dela com expressões/gírias leves do dia a dia ("tá", "pra", "vc", "né", "rolê", "bora", "manda a real", sem gíria pesada/forçada), zero "vibe", zero "energia", zero frases de coach, zero brincadeirinha estranha/forçada e zero palavra "aluno". Use concordância feminina impecável no "advice".
 
 CONTRASTES REAIS DE CONVERSA (SIGA ESTE PADRÃO):
 - Exemplo 1 — [ELA]: "kkk você é muito bobo, sério agora conta o que era"
