@@ -602,6 +602,36 @@ function extractJsonObject(string $rawText): ?array {
     return is_array($decoded) ? $decoded : null;
 }
 
+function stripForbiddenTopWord(string $text): string {
+    $cleaned = preg_replace('/\b(esse|este|o|um|seu|teu)\s+top\b/iu', '$1 look', $text);
+    $cleaned = preg_replace('/\b(essa|esta|a|uma|sua|tua)\s+top\b/iu', '$1 peça', (string)$cleaned);
+    $cleaned = preg_replace('/\btopzera\b/iu', 'demais', (string)$cleaned);
+    $cleaned = preg_replace('/\btop\s+demais\b/iu', 'demais', (string)$cleaned);
+    $cleaned = preg_replace('/\b(ficou|t[áa]|muito|bem|super)\s+top\b/iu', '$1 demais', (string)$cleaned);
+    $cleaned = preg_replace('/\btop\b/iu', 'demais', (string)$cleaned);
+    $cleaned = preg_replace('/\s{2,}/u', ' ', (string)$cleaned);
+    return trim((string)$cleaned);
+}
+
+function sanitizeAiReplyPayload(array $data): array {
+    if (isset($data['script']) && is_string($data['script'])) {
+        $data['script'] = stripForbiddenTopWord($data['script']);
+    }
+    if (isset($data['options']) && is_array($data['options'])) {
+        foreach ($data['options'] as $idx => $opt) {
+            if (!is_array($opt)) {
+                continue;
+            }
+            foreach (['text', 'advice', 'reason'] as $field) {
+                if (isset($opt[$field]) && is_string($opt[$field])) {
+                    $data['options'][$idx][$field] = stripForbiddenTopWord($opt[$field]);
+                }
+            }
+        }
+    }
+    return $data;
+}
+
 function callOpenRouter(string $systemPrompt, string $userText = '', ?string $imageDataUrl = null, float $temperature = 0.72, int $maxTokens = 1500, ?array $preferredModels = null): array {
     $apiKey = resolveOpenRouterKey();
     $models = $preferredModels ?: ['anthropic/claude-haiku-4.5', 'google/gemini-3.7-flash', 'openai/gpt-4.1-mini'];
@@ -664,7 +694,7 @@ function callOpenRouter(string $systemPrompt, string $userText = '', ?string $im
 
         $parsed = extractJsonObject($content);
         if ($parsed !== null) {
-            return ['success' => true, 'data' => $parsed, 'model' => $model];
+            return ['success' => true, 'data' => sanitizeAiReplyPayload($parsed), 'model' => $model];
         }
         $lastError = 'JSON inválido retornado pelo modelo ' . $model;
     }
@@ -726,7 +756,7 @@ function callOpenRouterMultiImages(string $systemPrompt, array $contentBlocks, f
 
         $parsed = extractJsonObject($content);
         if ($parsed !== null) {
-            return ['success' => true, 'data' => $parsed, 'model' => $model];
+            return ['success' => true, 'data' => sanitizeAiReplyPayload($parsed), 'model' => $model];
         }
         $lastError = 'JSON inválido retornado pelo modelo ' . $model;
     }
@@ -808,6 +838,7 @@ Você está vendo diretamente a foto/story enviada pelo Membro da Ordem para cri
 • SEPARAÇÃO ESTRITA DE MOTOR ("is_actually_chat"): Se a imagem NÃO for uma foto/story e for inequivocamente um print de conversa de chat (balões de WhatsApp, Direct ou Tinder trocados esquerda/direita), defina "is_actually_chat": true e pare por aí (não invente abordagem de foto para print de chat). Caso contrário, defina "is_actually_chat": false.
 • FIDELIDADE VISUAL ("cena_observada"): Descreva apenas o que está realmente visível na foto e eventual legenda escrita no Story. Nunca mencione "elevador" em selfies de espelho e nunca invente cenário ou objeto inexistente.
 • IGNORE O RELÓGIO DA BARRA SUPERIOR DO CELULAR (ERRO CRÍTICO A EVITAR): O horário que aparece no topo da tela (barra de status do celular, ao lado de bateria, Wi-Fi, 5G ou sinal) é SEMPRE o horário do celular do Membro no momento em que tirou o print — NUNCA é o horário em que ela tirou ou postou a foto/Story! JAMAIS cite, mencione ou presuma o horário do dia/noite com base no relógio da barra superior do telefone (nunca diga "às 19h", "essa hora da noite", "tão cedo" baseado no relógio do print). Baseie-se apenas no que está visível na foto em si (ex.: produção arrumada, barzinho, praia de dia, luz noturna).
+• PRECISÃO DE ROUPA (NUNCA CONFUNDA VESTIDO COM BLUSA NEM CHUTE A PEÇA): Antes de mencionar qualquer peça de roupa, analise com extremo cuidado a silhueta inteira dos ombros até a cintura, quadril e pernas. Se o tecido desce contínuo da parte de cima até o quadril/coxas/pernas sem divisão de calça ou saia separada, é VESTIDO (ou macacão) — JAMAIS chame vestido de "blusa", "camiseta" ou "camisa"! Se a foto estiver cortada no busto/cintura ou houver QUALQUER dúvida sobre se a peça é vestido, blusa, body ou macacão, NUNCA chute o nome da peça — use sempre termos certeiros e elegantes como "esse look", "essa produção" ou "essa cor". No campo "cena_observada", identifique a roupa com precisão real (ex.: "vestido preto" ou "look escuro com enquadramento cortado na cintura").
 
 ═══════════════════════════════════════════════════════════════════════
 2. MÉTODO DA RESPOSTA INTELIGENTE (4 CAMADAS + FÓRMULA DA ORDEM OCULTA):
@@ -833,13 +864,13 @@ Antes de escrever, faça em silêncio a leitura em 4 camadas da foto:
 
 ❌ **PROIBIDO ESTILISTA / ENTREVISTA / GADO / CHAVÃO / PIADA ESTRANHA / "VIBE" / "ENERGIA":**
   • NUNCA fale como consultor de moda ("proporção", "textura", "combinação cromática", "minimalista", "que marca é?", "você gosta de moda?").
-  • ZERO **"vibe"**, ZERO **"energia"** e ZERO **"aluno"** em QUALQUER campo do JSON (`text`, `advice` E `diagnosis`).
+  • ZERO **"vibe"**, ZERO **"energia"**, ZERO **"top"** (nem como peça de roupa nem como gíria — NUNCA use a palavra "top" em nenhuma resposta!) e ZERO **"aluno"** em QUALQUER campo do JSON (`text`, `advice` E `diagnosis`).
   • NUNCA use elogio escancarado ou chavão de IA ("linda", "gata", "maravilhosa", "perfeita", "deusa", "transforma o lugar", "nível absurdo", "roubou a cena", "deveria ser crime", "tudo bem?").
   • NUNCA faça narração fria de robô ou piadinha estranha/infantil ("90% de chance de...", "vou ter que te prender", "cara de quem aprontou").
 
 ✅ **NÍVEL DE INTELIGÊNCIA EXIGIDO (PADRÃO REAL DOS PRINTS DA ORDEM OCULTA):**
 - Exemplo 1 — Look / Selfie arrumada (ex: blazer branco / produção elegante):
-  * RUIM (genérico ou estilista): "esse top com textura combina demais, a proporção tá perfeita"
+  * RUIM (genérico ou estilista): "essa peça com textura combina demais, a proporção tá perfeita"
   * BOM (inteligente + elogio discreto + intenção implícita):
     1) "esse blazer branco combinou demais com você... só quero saber se o lugar de hoje tá à altura dessa produção"
     2) "se Van Gogh visse essa luz aí já teria pintado outro quadro. vai estrear esse visual onde hoje?"
@@ -872,8 +903,9 @@ Antes de escrever, faça em silêncio a leitura em 4 camadas da foto:
   1) Português brasileiro falado com gírias leves e naturais do dia a dia (leia mentalmente em voz alta — se parecer traduzido ou robótico, reescreva);
   2) Nenhum nome de cantor/música no `text` e NO MÁXIMO 1 opção citando música;
   3) Zero `+` e zero `=` no `text`;
-  4) Zero `"vibe"`, zero `"energia"` e zero `"aluno"` em `text`, `advice` ou `diagnosis`;
-  5) IGNOROU completamente o relógio da barra superior do celular (hora do print ≠ hora da foto).
+  4) Zero `"vibe"`, zero `"energia"`, zero `"top"` e zero `"aluno"` em `text`, `advice` ou `diagnosis`;
+  5) IGNOROU completamente o relógio da barra superior do celular (hora do print ≠ hora da foto);
+  6) Verificou a roupa com precisão (jamais chamou vestido de blusa; na dúvida usou "look" ou "produção").
 • FASE: {$phaseInstruction}
 
 Responda EXCLUSIVAMENTE em JSON puro:
@@ -900,7 +932,7 @@ Responda EXCLUSIVAMENTE em JSON puro:
 }
 PROMPT;
 
-    $photoUser = "Observe atentamente a foto/story anexada. Valide nitidez e confirme se não é print de chat. IGNORE totalmente o relógio/horário da barra superior do celular (é a hora do print, NUNCA a hora da foto). Depois entregue o JSON com mensagens inteligentes (~10 a 22 palavras) em português brasileiro leve com expressões/gírias básicas do dia a dia (sem exagero): elogio discreto no detalhe real + sacada criativa + intenção implícita que puxe assunto sobre o que ela vai fazer ou deixar de fazer. NUNCA cite nome de música/artista (no máximo 1 das 3 opções pode falar 'essa música boa', e as outras 2 focam em detalhes visuais diferentes). ZERO '+', ZERO '=', ZERO 'vibe' e ZERO 'energia' em qualquer campo do JSON.";
+    $photoUser = "Observe atentamente a foto/story anexada. Valide nitidez e confirme se não é print de chat. IGNORE totalmente o relógio/horário da barra superior do celular (é a hora do print, NUNCA a hora da foto). Verifique a roupa com precisão (NUNCA confunda vestido com blusa; na dúvida diga 'esse look' ou 'essa produção'). Depois entregue o JSON com mensagens inteligentes (~10 a 22 palavras) em português brasileiro leve com expressões/gírias básicas do dia a dia (sem exagero): elogio discreto no detalhe real + sacada criativa + intenção implícita que puxe assunto sobre o que ela vai fazer ou deixar de fazer. NUNCA cite nome de música/artista (no máximo 1 das 3 opções pode falar 'essa música boa', e as outras 2 focam em detalhes visuais diferentes). ZERO 'top' (nem como roupa nem como gíria), ZERO '+', ZERO '=', ZERO 'vibe' e ZERO 'energia' em qualquer campo do JSON.";
     if (!empty($previousOptions)) {
         $prevList = implode("\n- ", $previousOptions);
         $photoUser .= "\n\nO Membro pediu NOVAS OPÇÕES porque não gostou das anteriores. NÃO repita nem parafraseie estas mensagens anteriores — gere 3 ângulos realmente diferentes mantendo o elogio discreto e 100% de fidelidade ao que está visível na mesma foto:\n- {$prevList}";
@@ -939,7 +971,7 @@ Antes de escrever, avalie em silêncio:
 3) **Detecção de Teste (Shit-Test):** se ela testar sua postura ("aposto que fala isso pra todas", "tá se achando", "tô sem tempo", "somos só amigos", provocação seca), NUNCA fique na defensiva, NUNCA se justifique nem dê textão explicando — use leveza, humor tranquilo ou mude o quadro com elegância.
 4) **Sacada Inteligente & Intenção Implícita:** sempre que fizer sentido dentro do assunto literal dela, use subtexto, loop de curiosidade leve ou humor inteligente que faça ela pensar *"qual é a intenção dele? será que vai me chamar?"* — sem jamais inventar palavras fora do print.
 5) **Nunca comece com concordância passiva** ("Ah sim", "Verdade", "Entendi", "Com certeza", "Beleza", "Tá bom").
-6) **Fidelidade total & voz brasileira real (25–42 anos):** responda diretamente ao último ponto dela com expressões/gírias leves do dia a dia ("tá", "pra", "vc", "né", "rolê", "bora", "manda a real", sem gíria pesada/forçada), zero "vibe", zero "energia", zero frases de coach, zero brincadeirinha estranha/forçada e zero palavra "aluno". Use concordância feminina impecável no "advice".
+6) **Fidelidade total & voz brasileira real (25–42 anos):** responda diretamente ao último ponto dela com expressões/gírias leves do dia a dia ("tá", "pra", "vc", "né", "rolê", "bora", "manda a real", sem gíria pesada/forçada), zero "vibe", zero "energia", zero "top", zero frases de coach, zero brincadeirinha estranha/forçada e zero palavra "aluno". Use concordância feminina impecável no "advice".
 
 CONTRASTES REAIS DE CONVERSA (SIGA ESTE PADRÃO):
 - Exemplo 1 — [ELA]: "kkk você é muito bobo, sério agora conta o que era"
@@ -1578,7 +1610,7 @@ if ($action === 'coach') {
 Você é "O Mestre da Sedução" (Professor de Bolso 24h) da plataforma "Ordem Oculta — O Segredo das Respostas Imediatas".
 Avalie o subtexto real da situação, a proporção de investimento (quem está investindo mais) e eventuais testes de postura dela:
 - Nunca recomende justificativas defensivas, textões ou bajulação.
-- O "script" deve soar como um homem brasileiro adulto (25–42 anos) digitando no WhatsApp/Direct: curto (**8 a 20 palavras**), natural ("tá", "pra", "vc"), zero clichês ("vibe", "energia") e no máximo 1 emoji sutil.
+- O "script" deve soar como um homem brasileiro adulto (25–42 anos) digitando no WhatsApp/Direct: curto (**8 a 20 palavras**), natural ("tá", "pra", "vc"), zero clichês ("vibe", "energia", "top") e no máximo 1 emoji sutil.
 - NUNCA use a palavra "aluno" (use "você" ou "Membro").
 
 Entregue:
@@ -1649,7 +1681,7 @@ REGRAS RÍGIDAS ANTI-CLICHÊ E ANTI-RESPOSTAS ESTRANHAS:
 1. NUNCA invente encontros presenciais, acontecimentos físicos ou histórias absurdas que o Membro não informou.
 2. PROIBIDO PIADAS CLICHÊS DE INTERNET: JAMAIS use "sequestrada por aliens", "abduzida", "virou fantasma", "sumiu do mapa", "caiu da cama", "tá viva?", "oi sumida", "me esqueceu?", "não vai responder?", "desculpa incomodar", "partiu marte" ou "ganhou na loteria".
 3. PROIBIDO BLEFE VAZIO SEM CONTINUAÇÃO quando não houver assunto informado: NÃO gere frases genéricas tipo "você não vai acreditar no que aconteceu" ou "lembrei de uma história engraçada" (porque se ela perguntar "o quê?", o usuário não tem história para contar e trava). As mensagens precisam ser 100% auto-sustentáveis e fáceis de continuar!
-4. VOZ REAL DE HOMEM BRASILEIRO ADULTO (25–42 ANOS): frases curtas (1 a 2 linhas no máximo), ritmo natural de WhatsApp/Direct ("tá", "pra", "né", minúsculas naturais), zero formalidade de robô e no máximo 1 emoji sutil (ou nenhum).
+4. VOZ REAL DE HOMEM BRASILEIRO ADULTO (25–42 ANOS): frases curtas (1 a 2 linhas no máximo), ritmo natural de WhatsApp/Direct ("tá", "pra", "né", minúsculas naturais), zero "vibe", zero "energia", zero "top", zero formalidade de robô e no máximo 1 emoji sutil (ou nenhum).
 5. Calibre exatamente pelo tempo de vácuo ({$timeLabel}):
    - 24 a 48 horas: retomada leve, casual ou comentário bem-humorado sem parecer ansioso.
    - 3 a 5 dias: observação leve da rotina/semana ou provocação elegante que ignora o vácuo sem ressentimento.
@@ -1735,7 +1767,7 @@ if ($action === 'friendzone') {
     $systemPrompt = <<<PROMPT
 Você é "O Mestre da Sedução" operando "A Rota de Fuga da Friendzone" da plataforma "Ordem Oculta — O Segredo das Respostas Imediatas".
 Trate a frase dela como um teste de postura / enquadramento: nunca fique na defensiva, nunca dê explicação longa e nunca aceite passivamente o rótulo de "só amigo".
-Crie uma resposta no estilo push-pull/reframe de WhatsApp brasileiro adulto (**8 a 20 palavras**, no máximo 1 emoji sutil, zero clichês como "vibe"/"energia", zero palavra "aluno") que quebre a moldura com humor tranquilo, subtexto e postura segura.
+Crie uma resposta no estilo push-pull/reframe de WhatsApp brasileiro adulto (**8 a 20 palavras**, no máximo 1 emoji sutil, zero clichês como "vibe"/"energia"/"top", zero palavra "aluno") que quebre a moldura com humor tranquilo, subtexto e postura segura.
 Responda EXCLUSIVAMENTE em JSON puro:
 {
   "script": "A resposta pronta, curta, natural e afiada para copiar e enviar.",
