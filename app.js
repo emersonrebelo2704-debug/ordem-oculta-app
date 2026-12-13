@@ -1809,6 +1809,7 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const res = await fetch(endpoint, {
                     method: 'POST',
+                    cache: 'no-store',
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${authToken}`
@@ -3156,6 +3157,16 @@ document.addEventListener('DOMContentLoaded', () => {
         elements.oracleRegenerateBox.classList.toggle('hidden', !canRegenerate);
     }
 
+    function collectVisibleOracleOptionTexts() {
+        if (!elements.resultsContainer || elements.resultsContainer.classList.contains('hidden')) return [];
+        return ['textOption1', 'textOption2', 'textOption3']
+            .map(id => {
+                const el = document.getElementById(id);
+                return el && el.textContent ? el.textContent.trim() : '';
+            })
+            .filter(Boolean);
+    }
+
     // Execução da Sequência de Escaneamento
     async function runScanSequence(opts = null) {
         if (state.isScanning) return;
@@ -3203,14 +3214,22 @@ document.addEventListener('DOMContentLoaded', () => {
         if (elements.scanBlackAlert) elements.scanBlackAlert.classList.add('hidden');
         elements.previewWrapper.classList.add('scanning');
         elements.btnScan.disabled = true;
+        const responsesStack = elements.resultsContainer ? elements.resultsContainer.querySelector('.responses-stack') : null;
         if (isRegenerate) {
             if (elements.btnRegenerateOracle) elements.btnRegenerateOracle.disabled = true;
             if (elements.regenBtnContent) elements.regenBtnContent.classList.add('hidden');
             if (elements.regenBtnLoading) elements.regenBtnLoading.classList.remove('hidden');
+            if (responsesStack) responsesStack.classList.add('regenerating');
         } else {
             elements.scanSpinner.classList.remove('hidden');
             elements.btnLabel.textContent = 'ANALISANDO CENÁRIO & SINAIS...';
         }
+
+        const visibleTexts = collectVisibleOracleOptionTexts();
+        const effectivePreviousOptions = Array.from(new Set([
+            ...(Array.isArray(state.lastOptions) ? state.lastOptions : []),
+            ...visibleTexts
+        ])).slice(-12);
 
         let scanOk = false;
         let isAlertShown = false;
@@ -3221,7 +3240,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 phase: state.selectedPhase,
                 submode: state.selectedSubmode,
                 regenerate: isRegenerate,
-                previous_options: Array.isArray(state.lastOptions) ? state.lastOptions : []
+                previous_options: effectivePreviousOptions
             });
 
             if (result && (result.scan_cooldown || result.no_credits || result.auth_required)) {
@@ -3243,9 +3262,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 const newTexts = result.data.options
                     .map(o => (o && o.text ? String(o.text).trim() : ''))
                     .filter(Boolean);
-                const merged = [...(Array.isArray(state.lastOptions) ? state.lastOptions : []), ...newTexts];
-                state.lastOptions = Array.from(new Set(merged)).slice(-9);
+                const merged = [...effectivePreviousOptions, ...newTexts];
+                state.lastOptions = Array.from(new Set(merged)).slice(-12);
                 scanOk = true;
+                if (isRegenerate && elements.resultsContainer) {
+                    const cards = elements.resultsContainer.querySelectorAll('.response-card');
+                    cards.forEach(c => {
+                        c.classList.remove('regen-fresh');
+                        void c.offsetWidth;
+                        c.classList.add('regen-fresh');
+                    });
+                    setTimeout(() => {
+                        cards.forEach(c => c.classList.remove('regen-fresh'));
+                    }, 1200);
+                }
                 state.scanCount = (state.scanCount || 0) + 1;
                 if (isDemo && result.demo_quotas && result.demo_quotas.scan_used === 1) {
                     showToast('⚡ 1º Scan concluído! Seu 2º Scan libera em 30 min para a resposta dela.', 5000);
@@ -3270,6 +3300,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (elements.btnRegenerateOracle) elements.btnRegenerateOracle.disabled = false;
             if (elements.regenBtnContent) elements.regenBtnContent.classList.remove('hidden');
             if (elements.regenBtnLoading) elements.regenBtnLoading.classList.add('hidden');
+            if (responsesStack) responsesStack.classList.remove('regenerating');
 
             if (scanOk) {
                 elements.btnLabel.textContent = `DECODIFICAR NOVAMENTE`;
@@ -3340,6 +3371,11 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         renderRealAIResponse(saved);
+        if (Array.isArray(saved.options)) {
+            state.lastOptions = Array.from(new Set(
+                saved.options.map(o => (o && o.text ? String(o.text).trim() : '')).filter(Boolean)
+            )).slice(-12);
+        }
         if (elements.resultsContainer) {
             elements.resultsContainer.classList.remove('hidden');
             updateRestoreLastScanBar();

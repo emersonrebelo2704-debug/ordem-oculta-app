@@ -632,6 +632,73 @@ function sanitizeAiReplyPayload(array $data): array {
     return $data;
 }
 
+function normalizeOptionTextForCompare(string $text): string {
+    $lower = function_exists('mb_strtolower') ? mb_strtolower($text, 'UTF-8') : strtolower($text);
+    $noAccents = strtr($lower, [
+        'á' => 'a', 'à' => 'a', 'â' => 'a', 'ã' => 'a', 'ä' => 'a',
+        'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e',
+        'í' => 'i', 'ì' => 'i', 'î' => 'i', 'ï' => 'i',
+        'ó' => 'o', 'ò' => 'o', 'ô' => 'o', 'õ' => 'o', 'ö' => 'o',
+        'ú' => 'u', 'ù' => 'u', 'û' => 'u', 'ü' => 'u',
+        'ç' => 'c', 'ñ' => 'n'
+    ]);
+    $noPunct = preg_replace('/[^\p{L}\p{N}\s]/u', ' ', $noAccents);
+    $collapsed = preg_replace('/\s+/u', ' ', (string)$noPunct);
+    return trim((string)$collapsed);
+}
+
+function areOptionsTooSimilarToPrevious(array $newOptions, array $previousOptions): bool {
+    if (empty($newOptions) || empty($previousOptions)) {
+        return false;
+    }
+
+    $normPrev = [];
+    foreach ($previousOptions as $prev) {
+        if (!is_string($prev)) {
+            continue;
+        }
+        $np = normalizeOptionTextForCompare($prev);
+        if ($np !== '') {
+            $normPrev[] = $np;
+        }
+    }
+    if (empty($normPrev)) {
+        return false;
+    }
+
+    $similarCount = 0;
+    foreach ($newOptions as $opt) {
+        if (!is_array($opt) || empty($opt['text']) || !is_string($opt['text'])) {
+            continue;
+        }
+        $nNew = normalizeOptionTextForCompare($opt['text']);
+        if ($nNew === '') {
+            continue;
+        }
+
+        $maxPct = 0.0;
+        foreach ($normPrev as $np) {
+            if ($nNew === $np) {
+                return true;
+            }
+            $pct = 0.0;
+            similar_text($nNew, $np, $pct);
+            if ($pct > $maxPct) {
+                $maxPct = $pct;
+            }
+        }
+
+        if ($maxPct >= 78.0) {
+            return true;
+        }
+        if ($maxPct >= 62.0) {
+            $similarCount++;
+        }
+    }
+
+    return $similarCount >= 2;
+}
+
 function callOpenRouter(string $systemPrompt, string $userText = '', ?string $imageDataUrl = null, float $temperature = 0.72, int $maxTokens = 1500, ?array $preferredModels = null): array {
     $apiKey = resolveOpenRouterKey();
     $models = $preferredModels ?: ['anthropic/claude-haiku-4.5', 'google/gemini-3.7-flash', 'openai/gpt-4.1-mini'];
@@ -822,7 +889,7 @@ $action = $_GET['action'] ?? ($body['action'] ?? '');
  *    no ritmo exato da conversa.
  */
 
-function runPhotoStoryMasterAI(string $image, string $phase, array $previousOptions = []): array {
+function runPhotoStoryMasterAI(string $image, string $phase, array $previousOptions = [], bool $isRegenerate = false, bool $strictRetry = false): array {
     $phaseInstruction = ($phase !== 'auto' && $phase !== '')
         ? "O Membro da Ordem selecionou a fase '{$phase}'. Calibre as 3 respostas para essa fase mantendo conexão total com a foto."
         : "Use 'invasao' (Fase I: A Abordagem Magnética) como padrão para fotos/stories, ou ajuste conforme o contexto claro da imagem.";
@@ -852,7 +919,7 @@ Antes de escrever, faça em silêncio a leitura em 4 camadas da foto:
 • **FÓRMULA PRINCIPAL DA ORDEM OCULTA:**
   **[Detalhe real do cenário/visual] ➔ [Elogio discreto natural] ➔ [Sacada inteligente ou gancho sobre o que ela vai fazer / intenção implícita]**
 • **VOZ E LINGUAGEM 100% BRASILEIRA:** 1 a 2 linhas curtas (~10 a 22 palavras), português brasileiro falado e legítimo de Direct/WhatsApp ("tá", "pra", "vc", "rolê", "combinou demais", "vai ter história pra contar hoje à noite"), zero formalidade e no máximo 1 emoji sutil (ou nenhum). Toda frase tem que ser fácil de sustentar se ela responder.
-  • **GÍRIAS BÁSICAS E EXPRESSÕES LEVES DO DIA A DIA (SEM EXAGERO):** Dê o tempero natural do português falado no Brasil usando com leveza expressões cotidianas que todo brasileiro usa no Direct/WhatsApp ("tá", "pra", "né", "demais", "rolê", "qual é a boa", "ficou massa", "manda a real", "confessa aí", "fala sério", "bora", "daquelas que fica pra história"). NÃO force gíria pesada ou caricata (proibido "mano", "parça", "tá ligado", "topzera", "chavoso", "brabo demais"). A pegada é natural, leve, adulta e brasileira — nunca robótica nem exagerada.
+  • **GÍRIAS BÁSICAS E EXPRESSÕES LEVES DO DIA A DIA (SEM EXAGERO):** Dê o tempero natural do português falado no Brasil usando com leveza expressões cotidianas que todo brasileiro usa no Direct/WhatsApp ("tá", "pra", "né", "demais", "rolê", "qual é a boa", "ficou massa", "manda a real", "confessa aí", "fala sério", "bora"). NÃO force gíria pesada ou caricata (proibido "mano", "parça", "tá ligado", "topzera", "chavoso", "brabo demais"). A pegada é natural, leve, adulta e brasileira — nunca robótica nem exagerada.
   • **BANA FRASES COM CARA DE TRADUÇÃO DO INGLÊS:** NUNCA escreva construções artificiais como *"aposto que você tá com história pra contar"*, *"curtindo a própria companhia"*, *"que momento lindo"* ou *"versão sofisticada de..."*. Fale exatamente como um brasileiro de 25–40 anos escreve no Direct/WhatsApp (*"aposto que você vai ter história pra contar hoje à noite"*, *"qual é a boa de hoje?"*, *"vai estrear esse look onde?"*).
 
 • **REGRA DA MÚSICA & DIVERSIDADE ENTRE AS 3 OPÇÕES (OBRIGATÓRIA):**
@@ -897,7 +964,7 @@ Antes de escrever, faça em silêncio a leitura em 4 camadas da foto:
 ═══════════════════════════════════════════════════════════════════════
 • Opção 1 — badge "Elogio Discreto & Intenção": pega 1 detalhe real do visual ou cenário, faz um elogio discreto e elegante e já puxa o que ela vai fazer ou deixar de fazer (deixando intenção implícita no ar: *"onde será que ela vai? será que ele quer ir junto?"*). Se o Story tiver música, SOMENTE esta opção (no máximo 1 das 3) pode mencionar *"essa música boa"*, sem nunca citar nome do cantor/faixa.
 • Opção 2 — badge "Sacada Inteligente": comentário criativo, espirituoso e culto na medida ancorado em OUTRO detalhe visual real da foto (SEM falar da música!), que arranca sorriso na hora.
-• Opção 3 — badge "Leitura Fria & Tensão": leitura perspicaz do momento/comportamento dela na cena (focada no look, expressão ou planos da noite, SEM falar da música!), no estilo *"toda produzida no espelho... aposto que a noite hoje é daquelas que fica pra história"* ou *"a cara de quem disse... acerto ou passo perto?"*.
+• Opção 3 — badge "Leitura Fria & Tensão": leitura perspicaz do momento/comportamento dela na cena (focada no look, expressão ou planos da noite, SEM falar da música!), no estilo *"toda produzida assim... fala sério, qual é o destino hoje?"* ou *"a cara de quem disse... acerto ou passo perto?"*.
 • PARECER DO EXPERT ("advice"): o campo "Próximo passo" deve SEMPRE conduzir para química, humor adulto ou convite presencial (JAMAIS perguntas bobas de loja). Use concordância feminina impecável ("Ela vai se sentir vista/elogiada") e ZERO palavras proibidas.
 • **CHECKLIST OBRIGATÓRIO ANTES DE ENTREGAR O JSON:**
   1) Português brasileiro falado com gírias leves e naturais do dia a dia (leia mentalmente em voz alta — se parecer traduzido ou robótico, reescreva);
@@ -934,15 +1001,25 @@ Responda EXCLUSIVAMENTE em JSON puro:
 PROMPT;
 
     $photoUser = "Observe atentamente a foto/story anexada. Valide nitidez e confirme se não é print de chat. IGNORE totalmente o relógio/horário da barra superior do celular (é a hora do print, NUNCA a hora da foto). Verifique a roupa com precisão (NUNCA confunda vestido com blusa; na dúvida diga 'esse look' ou 'essa produção'). Depois entregue o JSON com mensagens inteligentes (~10 a 22 palavras) em português brasileiro leve com expressões/gírias básicas do dia a dia (sem exagero): elogio discreto no detalhe real + sacada criativa + intenção implícita que puxe assunto sobre o que ela vai fazer ou deixar de fazer. NUNCA cite nome de música/artista (no máximo 1 das 3 opções pode falar 'essa música boa', e as outras 2 focam em detalhes visuais diferentes). ZERO 'top' (nem como roupa nem como gíria), ZERO '+', ZERO '=', ZERO 'vibe' e ZERO 'energia' em qualquer campo do JSON.";
-    if (!empty($previousOptions)) {
-        $prevList = implode("\n- ", $previousOptions);
-        $photoUser .= "\n\nO Membro pediu NOVAS OPÇÕES porque não gostou das anteriores. NÃO repita nem parafraseie estas mensagens anteriores — gere 3 ângulos realmente diferentes mantendo o elogio discreto e 100% de fidelidade ao que está visível na mesma foto:\n- {$prevList}";
+    if (!empty($previousOptions) || $isRegenerate) {
+        $regenNotice = $strictRetry
+            ? "\n\nATENÇÃO CRÍTICA: sua tentativa anterior repetiu frases ou estruturas já enviadas ao usuário. Reescreva 100% DO ZERO com estruturas, aberturas e perguntas COMPLETAMENTE NOVAS."
+            : "\n\nO Membro pagou 1 token para receber 3 RESPOSTAS INÉDITAS porque quer ângulos realmente novos.";
+        $regenRules = "\nPROIBIÇÃO ABSOLUTA NA REGENERAÇÃO:\n"
+            . "- NÃO repita nem parafraseie nenhuma frase anterior trocando apenas 2 ou 3 palavras.\n"
+            . "- NÃO reutilize as mesmas aberturas, nem repita o mesmo gancho/pergunta final (ex.: se antes usou 'ainda dá tempo...', 'qual é a boa...', 'testando o look...' ou 'fica pra história...', NÃO use essas estruturas de novo!).\n"
+            . "- Explore 3 ângulos criativos totalmente frescos e distintos (ex.: provocação bem-humorada sobre outro detalhe da foto, analogia/observação inteligente inesperada e pergunta de curiosidade ousada e natural), mantendo 100% de fidelidade visual à mesma foto.";
+        $prevBlock = !empty($previousOptions)
+            ? "\n\nMENSAGENS ANTERIORES PROIBIDAS DE REPETIR/PARAFRASEAR:\n- " . implode("\n- ", $previousOptions)
+            : '';
+        $photoUser .= $regenNotice . $regenRules . $prevBlock;
     }
 
-    return callOpenRouter($photoSystem, $photoUser, $image, 0.80, 2000);
+    $temp = $strictRetry ? 1.0 : (($isRegenerate || !empty($previousOptions)) ? 0.95 : 0.80);
+    return callOpenRouter($photoSystem, $photoUser, $image, $temp, 2000);
 }
 
-function runChatConversationMasterAI(string $image, string $phase, array $previousOptions = []): array {
+function runChatConversationMasterAI(string $image, string $phase, array $previousOptions = [], bool $isRegenerate = false, bool $strictRetry = false): array {
     $phaseInstruction = ($phase !== 'auto' && $phase !== '')
         ? "O Membro da Ordem selecionou especificamente a fase '{$phase}'. Calibre as 3 respostas para cumprir o objetivo dessa fase, mantendo 100% de conexão com o texto literal lido no print."
         : "Classifique automaticamente a fase ideal ('conducao' para Fase II: A Condução & Tensão, 'extracao' para Fase III: A Transição pro WhatsApp, ou 'fechamento' para Fase IV: O Convite a Dois).";
@@ -1022,12 +1099,21 @@ Responda EXCLUSIVAMENTE em JSON puro:
 PROMPT;
 
     $chatUser = "Leia literalmente o print da conversa anexado (balões à esquerda = [ELA], direita = [ELE]). Se qualquer parte essencial do texto estiver ilegível, marque legivel=false em vez de deduzir. Se estiver legível, transcreva exatamente em leitura_exata e gere 3 respostas curtas (6 a 18 palavras), inteligentes e calibradas ao subtexto dela.";
-    if (!empty($previousOptions)) {
-        $prevList = implode("\n- ", $previousOptions);
-        $chatUser .= "\n\nO Membro pediu NOVAS OPÇÕES porque não gostou das anteriores. Mantenha EXATAMENTE a mesma transcrição literal do print (sem inventar nem deduzir nada novo) e crie 3 respostas com ângulos totalmente diferentes destas anteriores:\n- {$prevList}";
+    if (!empty($previousOptions) || $isRegenerate) {
+        $regenNotice = $strictRetry
+            ? "\n\nATENÇÃO CRÍTICA: sua tentativa anterior repetiu frases ou estruturas já enviadas. Mantenha a transcrição literal exata do print, mas reescreva as 3 respostas 100% DO ZERO com abordagens completamente diferentes."
+            : "\n\nO Membro pagou 1 token para receber 3 RESPOSTAS INÉDITAS sobre essa mesma conversa.";
+        $regenRules = "\nPROIBIÇÃO ABSOLUTA NA REGENERAÇÃO:\n"
+            . "- Mantenha EXATAMENTE a mesma transcrição literal do print (sem inventar nem deduzir nada novo).\n"
+            . "- NÃO repita, não parafraseie e NÃO reutilize as mesmas aberturas, ganchos ou perguntas finais das mensagens anteriores — crie 3 ângulos táticos totalmente novos.";
+        $prevBlock = !empty($previousOptions)
+            ? "\n\nMENSAGENS ANTERIORES PROIBIDAS DE REPETIR/PARAFRASEAR:\n- " . implode("\n- ", $previousOptions)
+            : '';
+        $chatUser .= $regenNotice . $regenRules . $prevBlock;
     }
 
-    return callOpenRouter($chatSystem, $chatUser, $image, 0.70, 2000);
+    $temp = $strictRetry ? 0.95 : (($isRegenerate || !empty($previousOptions)) ? 0.88 : 0.70);
+    return callOpenRouter($chatSystem, $chatUser, $image, $temp, 2000);
 }
 
 if ($action === 'auth-session') {
@@ -1462,7 +1548,7 @@ if ($action === 'scan') {
     $phase = $body['phase'] ?? 'auto';
     $submode = (strtolower(trim((string)($body['submode'] ?? 'story'))) === 'chat') ? 'chat' : 'story';
     $previousOptions = is_array($body['previous_options'] ?? null)
-        ? array_slice(array_values(array_filter(array_map('trim', array_map('strval', $body['previous_options'])))), 0, 9)
+        ? array_slice(array_values(array_filter(array_map('trim', array_map('strval', $body['previous_options'])))), 0, 12)
         : [];
 
     if (empty($image)) {
@@ -1487,15 +1573,18 @@ if ($action === 'scan') {
     }
 
     // MOTOR COM VISÃO DIRETA (100% SEPARADOS: Conversa/DM vs Foto/Story)
+    $actualMotor = $submode;
     if ($submode === 'chat') {
-        $result = runChatConversationMasterAI($image, $phase, $previousOptions);
+        $result = runChatConversationMasterAI($image, $phase, $previousOptions, $isRegenerate, false);
         if ($result['success'] && !empty($result['data']['is_actually_story']) && (!isset($result['data']['legivel']) || $result['data']['legivel'] !== false)) {
-            $result = runPhotoStoryMasterAI($image, $phase, $previousOptions);
+            $actualMotor = 'story';
+            $result = runPhotoStoryMasterAI($image, $phase, $previousOptions, $isRegenerate, false);
         }
     } else {
-        $result = runPhotoStoryMasterAI($image, $phase, $previousOptions);
+        $result = runPhotoStoryMasterAI($image, $phase, $previousOptions, $isRegenerate, false);
         if ($result['success'] && !empty($result['data']['is_actually_chat']) && (!isset($result['data']['legivel']) || $result['data']['legivel'] !== false)) {
-            $result = runChatConversationMasterAI($image, $phase, $previousOptions);
+            $actualMotor = 'chat';
+            $result = runChatConversationMasterAI($image, $phase, $previousOptions, $isRegenerate, false);
         }
     }
 
@@ -1505,7 +1594,27 @@ if ($action === 'scan') {
         exit;
     }
 
+    $didRetry = false;
     $scanData = $result['data'] ?? [];
+    $isReadable = !isset($scanData['legivel']) || $scanData['legivel'] !== false;
+    if ($isRegenerate && $isReadable && !empty($previousOptions) && areOptionsTooSimilarToPrevious($scanData['options'] ?? [], $previousOptions)) {
+        $rejectedTexts = [];
+        foreach (($scanData['options'] ?? []) as $opt) {
+            if (is_array($opt) && !empty($opt['text']) && is_string($opt['text'])) {
+                $rejectedTexts[] = trim($opt['text']);
+            }
+        }
+        $retryBanned = array_slice(array_values(array_unique(array_merge($previousOptions, $rejectedTexts))), 0, 15);
+        $retryResult = ($actualMotor === 'chat')
+            ? runChatConversationMasterAI($image, $phase, $retryBanned, true, true)
+            : runPhotoStoryMasterAI($image, $phase, $retryBanned, true, true);
+        if (!empty($retryResult['success']) && !empty($retryResult['data']['options']) && (!isset($retryResult['data']['legivel']) || $retryResult['data']['legivel'] !== false)) {
+            $result = $retryResult;
+            $scanData = $result['data'] ?? [];
+            $didRetry = true;
+        }
+    }
+
     if (isset($scanData['legivel']) && $scanData['legivel'] === false) {
         @file_put_contents(__DIR__ . '/.last_scan_debug.json', json_encode([
             'timestamp' => date('c'),
@@ -1535,6 +1644,8 @@ if ($action === 'scan') {
         'submode_requested' => $submode,
         'phase_requested' => $phase,
         'is_regenerate' => $isRegenerate,
+        'previous_options_count' => count($previousOptions),
+        'retried_for_uniqueness' => $didRetry,
         'image_bytes' => strlen($image),
         'detected_submode' => $scanData['intel']['detected_submode'] ?? null,
         'leitura_exata' => $scanData['leitura_exata'] ?? null,
