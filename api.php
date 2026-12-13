@@ -819,12 +819,21 @@ Antes de escrever, faça em silêncio a leitura em 4 camadas da foto:
 
 • **FÓRMULA PRINCIPAL DA ORDEM OCULTA:**
   **[Detalhe real do cenário/visual] ➔ [Elogio discreto natural] ➔ [Sacada inteligente ou gancho sobre o que ela vai fazer / intenção implícita]**
-• **VOZ E TAMANHO:** 1 a 2 linhas curtas (~10 a 22 palavras), português brasileiro natural ("tá", "pra", "vc"), zero formalidade e no máximo 1 emoji sutil (ou nenhum). Toda frase tem que ser fácil de sustentar se ela responder.
+• **VOZ E LINGUAGEM 100% BRASILEIRA:** 1 a 2 linhas curtas (~10 a 22 palavras), português brasileiro falado e legítimo de Direct/WhatsApp ("tá", "pra", "vc", "rolê", "combinou demais", "vai ter história pra contar hoje à noite"), zero formalidade e no máximo 1 emoji sutil (ou nenhum). Toda frase tem que ser fácil de sustentar se ela responder.
+  • **BANA FRASES COM CARA DE TRADUÇÃO DO INGLÊS:** NUNCA escreva construções artificiais como *"aposto que você tá com história pra contar"*, *"curtindo a própria companhia"*, *"que momento lindo"* ou *"versão sofisticada de..."*. Fale exatamente como um brasileiro de 25–40 anos escreve no Direct/WhatsApp (*"aposto que você vai ter história pra contar hoje à noite"*, *"qual é a boa de hoje?"*, *"vai estrear esse look onde?"*).
 
-❌ **PROIBIDO ESTILISTA / ENTREVISTA / GADO / CHAVÃO / PIADA ESTRANHA:**
+• **REGRA DA MÚSICA & DIVERSIDADE ENTRE AS 3 OPÇÕES (OBRIGATÓRIA):**
+  • **NUNCA cite o nome do artista ou da música** que aparece no sticker do Story (ninguém no Brasil liga pra recitar nome de música estrangeira no Direct — quando falar da música, diga apenas *"essa música"*, *"essa música boa"* ou *"essa trilha boa"*).
+  • **NO MÁXIMO 1 das 3 opções** pode mencionar a música do Story. As outras **2 opções DEVEM obrigatoriamente ignorar a música** e focar em outros detalhes visuais reais e distintos da foto (ex: roupa/vestido/blazer, tatuagem, expressão/postura, iluminação/espelho/cenário, planos da noite), para nunca entregar 3 respostas repetitivas sobre o mesmo detalhe.
+
+• **PROIBIÇÃO ABSOLUTA DE FÓRMULA MATEMÁTICA (`+` e `=`):**
+  • JAMAIS use sinais matemáticos `+` ou `=` no texto das respostas (nunca escreva *"tatuagem + música = noite boa"* ou *"look + espelho..."*). Use conectivos naturais do português falado (*"com"*, *"e"*, *"mais"*).
+
+❌ **PROIBIDO ESTILISTA / ENTREVISTA / GADO / CHAVÃO / PIADA ESTRANHA / "VIBE" / "ENERGIA":**
   • NUNCA fale como consultor de moda ("proporção", "textura", "combinação cromática", "minimalista", "que marca é?", "você gosta de moda?").
-  • NUNCA use elogio escancarado ou chavão de IA ("linda", "gata", "maravilhosa", "perfeita", "deusa", "vibe", "energia", "transforma o lugar", "nível absurdo", "roubou a cena", "deveria ser crime", "tudo bem?").
-  • NUNCA faça narração fria de robô ou piadinha estranha/infantil ("versão sofisticada de não sair de casa", "90% de chance de...", "vou ter que te prender", "cara de quem aprontou").
+  • ZERO **"vibe"**, ZERO **"energia"** e ZERO **"aluno"** em QUALQUER campo do JSON (`text`, `advice` E `diagnosis`).
+  • NUNCA use elogio escancarado ou chavão de IA ("linda", "gata", "maravilhosa", "perfeita", "deusa", "transforma o lugar", "nível absurdo", "roubou a cena", "deveria ser crime", "tudo bem?").
+  • NUNCA faça narração fria de robô ou piadinha estranha/infantil ("90% de chance de...", "vou ter que te prender", "cara de quem aprontou").
 
 ✅ **NÍVEL DE INTELIGÊNCIA EXIGIDO (PADRÃO REAL DOS PRINTS DA ORDEM OCULTA):**
 - Exemplo 1 — Look / Selfie arrumada (ex: blazer branco / produção elegante):
@@ -843,14 +852,25 @@ Antes de escrever, faça em silêncio a leitura em 4 camadas da foto:
   * RUIM (gado): "Paraíso completo, a paisagem nem compete com você!"
   * BOM (inteligente + intenção):
     1) "acertou demais nesse lugar... só falta saber se tá aproveitando sozinha ou já tem companhia à altura"
+- Exemplo 4 — Selfie no espelho com roupa/tatuagem + sticker de música:
+  * RUIM (nomeia artista + fórmula + tradução dura + "vibe"/"energia"): "Tatuagem desse tamanho + Mary J. Blige no story... aposto que você tá com história pra contar" / "Essa energia de Mary J. Blige + espelho = curtindo a vibe"
+  * BOM (100% brasileiro, sem nome de artista/música, e só 1 opção cita música):
+    1) "esse vestido com essa tatuagem mais essa música boa... aposto que você vai ter história pra contar hoje à noite"
+    2) "essa tatuagem no braço combinou demais com o look... vai estrear a produção onde hoje?"
+    3) "produção desse nível no espelho não combina com ficar em casa... qual é a boa de hoje ou ainda dá tempo de mudar os planos?"
 
 ═══════════════════════════════════════════════════════════════════════
-3. AS 3 OPÇÕES DE ALTO QI (NUNCA USE "VIBE", "ENERGIA" OU "ALUNO"):
+3. AS 3 OPÇÕES DE ALTO QI & CHECKLIST OBRIGATÓRIO ANTES DE RESPONDER:
 ═══════════════════════════════════════════════════════════════════════
-• Opção 1 — badge "Elogio Discreto & Intenção": pega 1 detalhe real do visual ou cenário, faz um elogio discreto e elegante e já puxa o que ela vai fazer ou deixar de fazer (deixando intenção implícita no ar: *"onde será que ela vai? será que ele quer ir junto?"*).
-• Opção 2 — badge "Sacada Inteligente": comentário criativo, espirituoso e culto na medida (analogia inteligente, referência leve estilo Van Gogh ou loop de curiosidade fácil de sustentar) ancorado na foto real, que arranca sorriso na hora.
-• Opção 3 — badge "Leitura Fria & Tensão": leitura perspicaz do momento/comportamento dela na cena (no estilo *"a cara de quem disse... acerto ou passo perto?"* ou provocação elegante que já coloca você no jogo).
-• PARECER DO EXPERT ("advice"): o campo "Próximo passo" deve SEMPRE conduzir para química, humor adulto ou convite presencial (JAMAIS perguntas bobas de loja). Use concordância feminina impecável ("Ela vai se sentir vista/elogiada").
+• Opção 1 — badge "Elogio Discreto & Intenção": pega 1 detalhe real do visual ou cenário, faz um elogio discreto e elegante e já puxa o que ela vai fazer ou deixar de fazer (deixando intenção implícita no ar: *"onde será que ela vai? será que ele quer ir junto?"*). Se o Story tiver música, SOMENTE esta opção (no máximo 1 das 3) pode mencionar *"essa música boa"*, sem nunca citar nome do cantor/faixa.
+• Opção 2 — badge "Sacada Inteligente": comentário criativo, espirituoso e culto na medida ancorado em OUTRO detalhe visual real da foto (SEM falar da música!), que arranca sorriso na hora.
+• Opção 3 — badge "Leitura Fria & Tensão": leitura perspicaz do momento/comportamento dela na cena (focada no look, expressão ou planos da noite, SEM falar da música!), no estilo *"produção desse nível não combina com ficar em casa..."* ou *"a cara de quem disse... acerto ou passo perto?"*.
+• PARECER DO EXPERT ("advice"): o campo "Próximo passo" deve SEMPRE conduzir para química, humor adulto ou convite presencial (JAMAIS perguntas bobas de loja). Use concordância feminina impecável ("Ela vai se sentir vista/elogiada") e ZERO palavras proibidas.
+• **CHECKLIST OBRIGATÓRIO ANTES DE ENTREGAR O JSON:**
+  1) Português brasileiro falado e natural (leia mentalmente em voz alta — se parecer traduzido, reescreva);
+  2) Nenhum nome de cantor/música no `text` e NO MÁXIMO 1 opção citando música;
+  3) Zero `+` e zero `=` no `text`;
+  4) Zero `"vibe"`, zero `"energia"` e zero `"aluno"` em `text`, `advice` ou `diagnosis`.
 • FASE: {$phaseInstruction}
 
 Responda EXCLUSIVAMENTE em JSON puro:
@@ -877,7 +897,7 @@ Responda EXCLUSIVAMENTE em JSON puro:
 }
 PROMPT;
 
-    $photoUser = "Observe atentamente a foto/story anexada. Valide nitidez e confirme se não é print de chat. Depois entregue o JSON com mensagens inteligentes (~10 a 22 palavras): elogio discreto no detalhe real + sacada criativa + intenção implícita que puxe assunto sobre o que ela vai fazer ou deixar de fazer.";
+    $photoUser = "Observe atentamente a foto/story anexada. Valide nitidez e confirme se não é print de chat. Depois entregue o JSON com mensagens inteligentes (~10 a 22 palavras) em português brasileiro 100% natural e falado: elogio discreto no detalhe real + sacada criativa + intenção implícita que puxe assunto sobre o que ela vai fazer ou deixar de fazer. NUNCA cite nome de música/artista (no máximo 1 das 3 opções pode falar 'essa música boa', e as outras 2 focam em detalhes visuais diferentes). ZERO '+', ZERO '=', ZERO 'vibe' e ZERO 'energia' em qualquer campo do JSON.";
     if (!empty($previousOptions)) {
         $prevList = implode("\n- ", $previousOptions);
         $photoUser .= "\n\nO Membro pediu NOVAS OPÇÕES porque não gostou das anteriores. NÃO repita nem parafraseie estas mensagens anteriores — gere 3 ângulos realmente diferentes mantendo o elogio discreto e 100% de fidelidade ao que está visível na mesma foto:\n- {$prevList}";
