@@ -2990,16 +2990,25 @@ document.addEventListener('DOMContentLoaded', () => {
                         const compressed = canvas.toDataURL('image/jpeg', quality);
                         // Valida se o canvas gerou dado válido (mais de 200 caracteres de base64)
                         if (compressed && compressed.length > 200) {
-                            // Verificação proativa de tela preta por bloqueio de captura mobile
+                            // Verificação proativa de tela preta ou em branco (bloqueio anti-print / formato incompatível)
                             try {
-                                const pts = [
+                                const gridCoords = [0.2, 0.5, 0.8];
+                                const gridPts = [];
+                                for (const gx of gridCoords) {
+                                    for (const gy of gridCoords) {
+                                        gridPts.push(ctx.getImageData(Math.floor(width * gx), Math.floor(height * gy), 1, 1).data);
+                                    }
+                                }
+                                const isBlack = [
                                     ctx.getImageData(Math.floor(width * 0.5), Math.floor(height * 0.5), 1, 1).data,
                                     ctx.getImageData(Math.floor(width * 0.25), Math.floor(height * 0.25), 1, 1).data,
                                     ctx.getImageData(Math.floor(width * 0.75), Math.floor(height * 0.75), 1, 1).data
-                                ];
-                                const isBlack = pts.every(p => p[0] < 12 && p[1] < 12 && p[2] < 12);
+                                ].every(p => p[0] < 12 && p[1] < 12 && p[2] < 12);
+                                const isSolidWhite = gridPts.every(p => p[0] >= 252 && p[1] >= 252 && p[2] >= 252);
                                 if (isBlack) {
                                     showToast('⚠️ Atenção: Este print veio todo preto (bloqueio de privacidade do celular/Instagram). Dica: no Story, segure a tela com um dedo e tire o print com os botões físicos.', 7000);
+                                } else if (isSolidWhite) {
+                                    showToast('⚠️ Essa imagem ficou em branco (comum em fotos protegidas do Instagram/WhatsApp ou formato incompatível do celular). Dica: abra a foto na tela, segure o dedo para pausar e tire um print pelos botões do celular!', 8000);
                                 }
                             } catch (eScan) {}
                             resolve(compressed);
@@ -3077,23 +3086,25 @@ document.addEventListener('DOMContentLoaded', () => {
         const listEl = document.getElementById('scanAlertList');
 
         if (mode === 'black') {
-            if (titleEl) titleEl.textContent = 'Captura Bloqueada ou Escura (Tela Preta)';
-            if (descEl) descEl.textContent = 'O celular ou o Instagram protegeu o Story com uma tela preta anti-print. Para não chutar respostas no escuro, a leitura foi pausada.';
+            if (titleEl) titleEl.textContent = 'Captura Bloqueada, Preta ou em Branco';
+            if (descEl) descEl.textContent = 'O celular, o Instagram ou o WhatsApp bloqueou a imagem por proteção de privacidade (deixando a foto preta ou em branco). Para não chutar respostas no escuro, a leitura foi pausada.';
             if (listEl) {
                 listEl.innerHTML = `
-                    <li><strong>No Story do Instagram:</strong> Segure o dedo na imagem para pausar o Story e tire o print pelos botões físicos do celular.</li>
-                    <li><strong>Pela Multitarefa:</strong> Ou abra a visão de aplicativos recentes do celular e tire o print por lá.</li>
-                    <li><strong>Carregue novamente:</strong> Envie o novo print visível aqui.</li>
+                    <li><strong>Por que ficou preta ou em branco?</strong> Apps como Instagram e WhatsApp aplicam proteção anti-print em alguns Stories e fotos, e certos formatos salvos no celular (como HEIC) podem carregar em branco.</li>
+                    <li><strong>Como resolver no Story ou foto:</strong> Segure o dedo na imagem para pausar e limpar os ícones da tela e tire um <strong>print novo pelos botões físicos do celular</strong>.</li>
+                    <li><strong>Se veio da galeria:</strong> Abra a foto em tela cheia na galeria, tire um print dela e envie esse print aqui.</li>
                 `;
             }
         } else {
             if (titleEl) titleEl.textContent = 'Não Foi Possível Ler a Imagem com Nitidez';
-            if (descEl) descEl.textContent = (customReason || 'O texto na imagem está borrado, cortado ou não está bem visível.') + ' Em vez de tentar adivinhar e dar uma resposta fora de contexto, recomendamos enviar um print mais nítido.';
+            if (descEl) descEl.textContent = (customReason || 'A imagem chegou borrada, cortada ou em branco.') + ' Isso costuma acontecer quando o Instagram/WhatsApp bloqueia a captura por privacidade, a foto ainda não terminou de carregar ou o formato salvo no celular ficou em branco. Para não adivinhar errado, o Mestre pausou a leitura.';
             if (listEl) {
+                const extraTip = customRec ? `<li><strong>Detalhe desta imagem:</strong> ${escapeHtml(customRec)}</li>` : '';
                 listEl.innerHTML = `
-                    <li><strong>Recomendação:</strong> ${escapeHtml(customRec || 'Segure a imagem na tela e tire um novo print bem visível.')}</li>
+                    ${extraTip}
+                    <li><strong>Por que segurar a foto e tirar print?</strong> Segurar o dedo na tela pausa o Story, tira os ícones da frente e garante que o print salve uma imagem comum (sem ficar em branco ou borrada).</li>
+                    <li><strong>Se a foto da galeria ficou em branco:</strong> Abra a foto em tela cheia na sua galeria, tire um <strong>print pelos botões do celular</strong> e envie esse print aqui.</li>
                     <li><strong>Para Conversas (DM / WhatsApp):</strong> Deixe as últimas mensagens bem visíveis, nítidas e sem cortes na tela antes de tirar o print.</li>
-                    <li><strong>Para Fotos ou Stories:</strong> Segure o dedo na imagem para focar sem ícones na frente e tire um novo print.</li>
                 `;
             }
         }
