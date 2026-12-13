@@ -888,7 +888,7 @@ Antes de escrever, faça em silêncio a leitura em 4 camadas da foto:
 - Exemplo 4 — Selfie no espelho com roupa/tatuagem + sticker de música:
   * RUIM (nomeia artista + fórmula + tradução dura + "vibe"/"energia"): "Tatuagem desse tamanho + Mary J. Blige no story... aposto que você tá com história pra contar" / "Essa energia de Mary J. Blige + espelho = curtindo a vibe"
   * BOM (100% brasileiro, com gírias leves do dia a dia, sem nome de artista/música, e só 1 opção cita música):
-    1) "esse vestido com essa tatuagem mais essa música boa... aposto que a noite hoje é daquelas que fica pra história, ou tá só começando?"
+    1) "esse vestido com essa tatuagem mais essa música boa... aposto que hoje vai render história, ou tá só testando o look em casa?"
     2) "essa tatuagem com essa corrente combinou demais... qual é o rolê de hoje ou ainda dá tempo de te chamar pra algo melhor?"
     3) "toda produzida no espelho... fala sério, produção desse nível não combina com ficar em casa, qual é a boa?"
 
@@ -905,7 +905,8 @@ Antes de escrever, faça em silêncio a leitura em 4 camadas da foto:
   3) Zero `+` e zero `=` no `text`;
   4) Zero `"vibe"`, zero `"energia"`, zero `"top"` e zero `"aluno"` em `text`, `advice` ou `diagnosis`;
   5) IGNOROU completamente o relógio da barra superior do celular (hora do print ≠ hora da foto);
-  6) Verificou a roupa com precisão (jamais chamou vestido de blusa; na dúvida usou "look" ou "produção").
+  6) Verificou a roupa com precisão (jamais chamou vestido de blusa; na dúvida usou "look" ou "produção");
+  7) Clareza imediata: toda pergunta ou contraste com "ou" precisa fazer sentido lógico na primeira leitura (opções realmente opostas/claras, sem frase confusa ou que dê nó na cabeça).
 • FASE: {$phaseInstruction}
 
 Responda EXCLUSIVAMENTE em JSON puro:
