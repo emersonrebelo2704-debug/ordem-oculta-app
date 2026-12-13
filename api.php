@@ -1768,9 +1768,11 @@ if ($action === 'desfibrilador') {
     $isDemo = isDemoMember($member);
     if ($isDemo) {
         checkDemoToolAccess($member, 'desfibrilador');
+    } else {
+        ensureMemberHasCredits($member, 1);
     }
 
-    $timeWindow = trim((string)($body['timeWindow'] ?? '3dias'));
+    $timeWindow = trim((string)($body['timeWindow'] ?? '24h'));
     $timeMap = [
         '24h' => '24 a 48 horas',
         '3dias' => '3 a 5 dias',
@@ -1778,57 +1780,188 @@ if ($action === 'desfibrilador') {
         '1mes' => '1 mês ou mais'
     ];
     $timeLabel = $timeMap[$timeWindow] ?? $timeWindow;
+
+    $vacuumType = trim((string)($body['vacuumType'] ?? 'visualizou'));
+    $typeMap = [
+        'visualizou' => 'Visualizou e não respondeu',
+        'nao_abriu' => 'Nem abriu / não visualizou',
+        'seco' => 'Respondeu seco e sumiu'
+    ];
+    $typeLabel = $typeMap[$vacuumType] ?? 'Visualizou e não respondeu';
+
+    $lastMoment = trim((string)($body['lastMoment'] ?? 'papo_bom'));
+    $momentMap = [
+        'papo_bom' => 'Papo fluindo normalmente',
+        'convite' => 'Logo depois de um convite ou tentativa de encontro',
+        'flerte' => 'Depois de um flerte ou elogio',
+        'pergunta' => 'Depois de uma pergunta minha que ficou sem resposta'
+    ];
+    $momentLabel = $momentMap[$lastMoment] ?? 'Papo fluindo normalmente';
+
     $topic = trim((string)($body['topic'] ?? ''));
     $topicContext = $topic !== ''
         ? $topic
-        : 'Nenhum assunto específico informado (vácuo geral em conversa de WhatsApp / Direct do Instagram).';
+        : 'Nenhum detalhe extra digitado pelo Membro (use os parâmetros selecionados acima e eventual print anexado).';
+
+    $image = trim((string)($body['image'] ?? ''));
+    if ($image !== '') {
+        if (strpos($image, 'data:image/') !== 0) {
+            $image = 'data:image/jpeg;base64,' . $image;
+        }
+        if (isSolidBlackBase64($image)) {
+            http_response_code(422);
+            echo json_encode([
+                'success' => false,
+                'is_black_image' => true,
+                'error' => 'A captura recebida veio como uma tela preta vazia (bloqueada pelo celular por proteção de privacidade).',
+                'tip' => 'Tire um novo print com a conversa bem nítida na tela, ou apenas descreva a conversa no campo de texto.'
+            ], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+    }
+
+    $isRegenerate = !empty($body['regenerate']) || !empty($body['is_regenerate']);
+    $previousOptions = is_array($body['previous_options'] ?? null)
+        ? array_slice(array_values(array_filter(array_map('trim', array_map('strval', $body['previous_options'])))), 0, 12)
+        : [];
+
+    $imageInstruction = $image !== ''
+        ? "- PRINT DA CONVERSA ANEXADO: Leia literalmente os balões visíveis (balões à ESQUERDA = [ELA], balões à DIREITA = [ELE]). IGNORE sempre o relógio da barra superior do celular (é a hora do print, não a hora real da conversa). Se o texto essencial do print estiver borrado ou ilegível a ponto de impedir a leitura segura, defina \"legivel\": false, preencha \"motivo_ilegivel\" + \"recomendacao\" e deixe \"options\": []. NUNCA deduza palavras ilegíveis!"
+        : "- Sem print anexado: trabalhe 100% com o diagnóstico informado abaixo (sem inventar mensagens falsas que o Membro não disse). Defina sempre \"legivel\": true.";
+
+    $buildDesfUserText = static function (bool $strictRetry, array $bannedList) use ($timeLabel, $typeLabel, $momentLabel, $topicContext, $image, $isRegenerate): string {
+        $text = "CENÁRIO DO VÁCUO:\n"
+            . "- Tempo sem resposta: {$timeLabel}\n"
+            . "- Tipo de vácuo: {$typeLabel}\n"
+            . "- Onde a conversa parou: {$momentLabel}\n"
+            . "- Relato adicional do Membro: \"{$topicContext}\"\n"
+            . ($image !== '' ? "- Print da conversa anexado junto a este pedido.\n" : "")
+            . "\nGere o Radar do Vácuo (validação emocional real + erro fatal que 90% cometem), as 3 mensagens curtas de reativação (com motivo e encorajamento) e o Plano de Guerra Pós-Envio (timing, o que fazer se ela responder e plano B se não responder).";
+
+        if ($isRegenerate || !empty($bannedList)) {
+            $regenHeader = $strictRetry
+                ? "\n\nATENÇÃO CRÍTICA: sua tentativa anterior repetiu frases ou estruturas já enviadas ao Membro. Reescreva 100% DO ZERO com aberturas, ganchos e ângulos COMPLETAMENTE NOVOS."
+                : "\n\nO Membro pagou 1 token para receber 3 MENSAGENS INÉDITAS para esse mesmo vácuo.";
+            $text .= $regenHeader
+                . "\n- NÃO repita nem parafraseie mensagens anteriores trocando poucas palavras."
+                . "\n- Crie 3 ângulos totalmente novos, mantendo o português brasileiro natural e direto.";
+            if (!empty($bannedList)) {
+                $text .= "\n\nMENSAGENS ANTERIORES PROIBIDAS DE REPETIR:\n- " . implode("\n- ", $bannedList);
+            }
+        }
+        return $text;
+    };
 
     $systemPrompt = <<<PROMPT
-Você é "O Mestre da Sedução" operando "O Desfibrilador (Anti-Vácuo)" da plataforma "Ordem Oculta — O Segredo das Respostas Imediatas".
+Você é "O Mestre da Sedução" operando "O Desfibrilador 2.0 (Protocolo Anti-Vácuo)" da plataforma "Ordem Oculta — O Segredo das Respostas Imediatas".
 
 CONTEXTO OBRIGATÓRIO DO CENÁRIO:
-- Toda solicitação nesta ferramenta é SEMPRE uma conversa por mensagem de texto NO CELULAR (WhatsApp, Direct do Instagram, Tinder ou outra rede social) onde a mulher visualizou ou parou de responder (deixou o Membro no vácuo) há {$timeLabel}.
-- A mensagem gerada será copiada e colada diretamente no WhatsApp ou no Direct do Instagram.
+- Toda solicitação nesta ferramenta é SEMPRE uma conversa por mensagem de texto NO CELULAR (WhatsApp, Direct do Instagram, Tinder ou outra rede social) onde a mulher parou de responder há {$timeLabel}.
+- Dados selecionados pelo Membro: Tipo de vácuo = "{$typeLabel}" | Onde parou = "{$momentLabel}".
+{$imageInstruction}
 
 REGRAS RÍGIDAS ANTI-CLICHÊ E ANTI-RESPOSTAS ESTRANHAS:
 1. NUNCA invente encontros presenciais, acontecimentos físicos ou histórias absurdas que o Membro não informou.
 2. PROIBIDO PIADAS CLICHÊS DE INTERNET: JAMAIS use "sequestrada por aliens", "abduzida", "virou fantasma", "sumiu do mapa", "caiu da cama", "tá viva?", "oi sumida", "me esqueceu?", "não vai responder?", "desculpa incomodar", "partiu marte" ou "ganhou na loteria".
-3. PROIBIDO BLEFE VAZIO SEM CONTINUAÇÃO quando não houver assunto informado: NÃO gere frases genéricas tipo "você não vai acreditar no que aconteceu" ou "lembrei de uma história engraçada" (porque se ela perguntar "o quê?", o usuário não tem história para contar e trava). As mensagens precisam ser 100% auto-sustentáveis e fáceis de continuar!
-4. VOZ REAL DE HOMEM BRASILEIRO ADULTO (25–42 ANOS): frases curtas (1 a 2 linhas no máximo), ritmo natural de WhatsApp/Direct ("tá", "pra", "né", minúsculas naturais), zero "vibe", zero "energia", zero "top", zero formalidade de robô e no máximo 1 emoji sutil (ou nenhum).
-5. Calibre exatamente pelo tempo de vácuo ({$timeLabel}):
+3. PROIBIDO BLEFE VAZIO SEM CONTINUAÇÃO quando não houver assunto informado: NÃO gere frases genéricas tipo "você não vai acreditar no que aconteceu" ou "lembrei de uma história engraçada" (porque se ela perguntar "o quê?", o usuário trava). As mensagens precisam ser 100% auto-sustentáveis e fáceis de continuar!
+4. VOZ REAL DE HOMEM BRASILEIRO ADULTO (25–42 ANOS): mensagens curtas (1 a 2 linhas no máximo), português brasileiro natural de WhatsApp/Direct ("tá", "pra", "vc", "né", "rolê", minúsculas naturais), ZERO "vibe", ZERO "energia", ZERO "top", zero formalidade de robô e no máximo 1 emoji sutil (ou nenhum).
+5. CALIBRAGEM POR TIPO, MOMENTO E TEMPO ({$timeLabel}):
    - 24 a 48 horas: retomada leve, casual ou comentário bem-humorado sem parecer ansioso.
    - 3 a 5 dias: observação leve da rotina/semana ou provocação elegante que ignora o vácuo sem ressentimento.
    - 1 a 2 semanas: lembrança espontânea despreocupada ou retomada limpa do papo que reabre a porta com naturalidade.
    - 1 mês ou mais: reabertura limpa e adulta de quem seguiu a vida e lembrou de passar por ali, sem mágoa nem cobrança.
-6. Se o Membro informou um contexto/assunto ("{$topicContext}"), conecte a mensagem organicamente a esse tema; se não informou assunto específico, crie 3 mensagens diferentes, leves e universais perfeitas para WhatsApp/Direct.
-7. NUNCA use a palavra "aluno" nas explicações (use "você" ou "Membro") e NÃO repita textos de instrução no campo "reason".
+   - Se parou após um convite/pergunta, NUNCA cobre resposta nem repita o mesmo convite; dê um passo lateral leve e com postura.
+6. VALIDAÇÃO + ENCORAJAMENTO + PLANO COMPLETO:
+   - "radar.validation": acolha o Membro com firmeza masculina — explique o motivo psicológico real mais provável do silêncio (ex.: corre-corre, excesso de mensagens, hesitação momentânea ou teste de postura) sem culpá-lo nem deixar ansioso.
+   - "radar.fatal_error": mostre o erro exato que 90% dos caras cometem nessa situação (cobrar, mandar textão, justificar ou mandar outro "oi tudo bem?").
+   - "encouragement" (em cada uma das 3 opções): 1 frase curta e firme dando confiança pro Membro enviar sem medo e sem ansiedade.
+   - "battle_plan.timing": melhor horário/janela pra enviar.
+   - "battle_plan.if_replies": orientação prática exata de como agir assim que ela responder (não responder em 2 segundos, espelhar tamanho, sem cobrar o sumiço, e lembrar que ele pode jogar a resposta dela direto pro Mestre conduzir a conversa).
+   - "battle_plan.if_no_reply": Plano B limpo de alto valor se ela não responder em 48h (nada de insistir; preservar dignidade e focar em novas conversas no Oráculo).
+7. NUNCA use a palavra "aluno" em nenhum campo (use "você" ou "Membro") e NÃO repita instruções literais.
 
 Responda EXCLUSIVAMENTE em JSON puro:
 {
+  "legivel": true,
+  "motivo_ilegivel": "",
+  "recomendacao": "",
+  "radar": {
+    "chance_percent": "84%",
+    "chance_label": "Alta chance de retorno",
+    "validation": "...",
+    "fatal_error": "..."
+  },
   "options": [
-    { "badge": "Lembrança Espontânea", "rate": "95% de Resposta", "text": "...", "reason": "💡 Explique em 1 a 2 frases diretas por que funciona no WhatsApp/Direct e qual reação provoca, sem repetir rótulos." },
-    { "badge": "Gatilho de Curiosidade", "rate": "91% de Resposta", "text": "...", "reason": "💡 Explique em 1 a 2 frases diretas por que funciona no WhatsApp/Direct e qual reação provoca, sem repetir rótulos." },
-    { "badge": "Desqualificação com Humor", "rate": "88% de Resposta", "text": "...", "reason": "💡 Explique em 1 a 2 frases diretas por que funciona no WhatsApp/Direct e qual reação provoca, sem repetir rótulos." }
-  ]
+    { "badge": "Retomada Leve", "rate": "94% de Resposta", "text": "...", "reason": "...", "encouragement": "..." },
+    { "badge": "Curiosidade Natural", "rate": "90% de Resposta", "text": "...", "reason": "...", "encouragement": "..." },
+    { "badge": "Quebra de Tensão", "rate": "87% de Resposta", "text": "...", "reason": "...", "encouragement": "..." }
+  ],
+  "battle_plan": {
+    "timing": "...",
+    "if_replies": "...",
+    "if_no_reply": "..."
+  }
 }
 PROMPT;
 
-    $userText = "Gere as 3 mensagens curtas de WhatsApp/Direct para recuperar uma conversa parada no vácuo há {$timeLabel}. Contexto/assunto informado: \"{$topicContext}\".";
-    $result = callOpenRouter($systemPrompt, $userText, null, 0.72, 1800);
+    $imagePayload = $image !== '' ? $image : null;
+    $temp = ($isRegenerate || !empty($previousOptions)) ? 0.95 : 0.75;
+    $result = callOpenRouter($systemPrompt, $buildDesfUserText(false, $previousOptions), $imagePayload, $temp, 2200);
+
     if (!$result['success']) {
         http_response_code(500);
-    } else {
-        if ($isDemo) {
-            $q = recordDemoToolUse($member['email'], 'desfibrilador');
-            $result['demo_quotas'] = $q;
-            $result['credits'] = [
-                'ok' => true,
-                'creditos_plano' => $q['total_remaining'] ?? 0,
-                'creditos_avulsos' => 0,
-                'total' => $q['total_remaining'] ?? 0
-            ];
+        echo json_encode($result, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $didRetry = false;
+    $desfData = $result['data'] ?? [];
+    $isReadable = !isset($desfData['legivel']) || $desfData['legivel'] !== false;
+    if ($isRegenerate && $isReadable && !empty($previousOptions) && areOptionsTooSimilarToPrevious($desfData['options'] ?? [], $previousOptions)) {
+        $rejectedTexts = [];
+        foreach (($desfData['options'] ?? []) as $opt) {
+            if (is_array($opt) && !empty($opt['text']) && is_string($opt['text'])) {
+                $rejectedTexts[] = trim($opt['text']);
+            }
+        }
+        $retryBanned = array_slice(array_values(array_unique(array_merge($previousOptions, $rejectedTexts))), 0, 15);
+        $retryResult = callOpenRouter($systemPrompt, $buildDesfUserText(true, $retryBanned), $imagePayload, 1.0, 2200);
+        if (!empty($retryResult['success']) && !empty($retryResult['data']['options']) && (!isset($retryResult['data']['legivel']) || $retryResult['data']['legivel'] !== false)) {
+            $result = $retryResult;
+            $desfData = $result['data'] ?? [];
+            $didRetry = true;
         }
     }
+
+    if (isset($desfData['legivel']) && $desfData['legivel'] === false) {
+        echo json_encode([
+            'success' => false,
+            'is_unreadable_image' => true,
+            'reason' => !empty($desfData['motivo_ilegivel']) ? $desfData['motivo_ilegivel'] : 'Não foi possível ler com nitidez as mensagens desse print.',
+            'recommendation' => !empty($desfData['recomendacao']) ? $desfData['recomendacao'] : 'Envie um print mais nítido da conversa ou descreva a situação no campo de texto.'
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($isDemo) {
+        $q = recordDemoToolUse($member['email'], 'desfibrilador');
+        $result['demo_quotas'] = $q;
+        $result['credits'] = [
+            'ok' => true,
+            'creditos_plano' => $q['total_remaining'] ?? 0,
+            'creditos_avulsos' => 0,
+            'total' => $q['total_remaining'] ?? 0
+        ];
+    } else {
+        $creditRes = consumeMemberCredit($member['email'], 1);
+        if (!empty($creditRes['ok'])) {
+            $result['credits'] = $creditRes;
+        }
+        if ($isRegenerate) {
+            $result['regenerated'] = true;
+        }
+    }
+
     echo json_encode($result, JSON_UNESCAPED_UNICODE);
     exit;
 }

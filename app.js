@@ -2320,17 +2320,46 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Setup d'O Desfibrilador (Recuperação de Vácuo & Ghosting)
+    // Setup d'O Desfibrilador 2.0 (Protocolo Anti-Vácuo & Ghosting)
     function setupDesfibrilador() {
         const timeBtns = document.querySelectorAll('.desf-time-btn');
+        const typeBtns = document.querySelectorAll('.desf-type-btn');
+        const lastBtns = document.querySelectorAll('.desf-last-btn');
         const topicInput = document.getElementById('desfTopicInput');
+        const fileInput = document.getElementById('desfFileInput');
+        const printTrigger = document.getElementById('desfPrintTrigger');
+        const printPreviewRow = document.getElementById('desfPrintPreviewRow');
+        const printThumb = document.getElementById('desfPrintThumb');
+        const btnClearPrint = document.getElementById('btnClearDesfPrint');
         const btnShock = document.getElementById('btnActivateShock');
         const resultsContainer = document.getElementById('desfResultsContainer');
-        const text1 = document.getElementById('desfText1');
-        const text2 = document.getElementById('desfText2');
-        const text3 = document.getElementById('desfText3');
+        const radarCard = document.getElementById('desfRadarCard');
+        const chancePill = document.getElementById('desfChancePill');
+        const validationText = document.getElementById('desfValidationText');
+        const fatalErrorText = document.getElementById('desfFatalErrorText');
+        const optionsStack = resultsContainer ? resultsContainer.querySelector('.desf-options-stack') : null;
+        const regenBox = document.getElementById('desfRegenerateBox');
+        const btnRegen = document.getElementById('btnRegenerateDesf');
+        const regenContent = document.getElementById('desfRegenContent');
+        const regenLoading = document.getElementById('desfRegenLoading');
+        const timingText = document.getElementById('desfTimingText');
+        const ifRepliesText = document.getElementById('desfIfRepliesText');
+        const ifNoReplyText = document.getElementById('desfIfNoReplyText');
+        const btnSendToMaster = document.getElementById('btnDesfSendToMaster');
 
         let selectedTime = '24h';
+        let selectedType = 'visualizou';
+        let selectedLast = 'papo_bom';
+        let selectedPrintBase64 = null;
+        let lastDesfOptions = [];
+        let isRunning = false;
+
+        const timeLabelMap = {
+            '24h': '24 a 48 horas',
+            '3dias': '3 a 5 dias',
+            '1semana': '1 a 2 semanas',
+            '1mes': '1 mês ou mais'
+        };
 
         timeBtns.forEach(btn => {
             btn.addEventListener('click', () => {
@@ -2341,65 +2370,251 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        if (btnShock) {
-            btnShock.addEventListener('click', async () => {
-                const isDemo = localStorage.getItem('ordem_is_demo') === '1';
-                const dq = getStoredDemoQuotas();
-                if (isDemo && dq && typeof dq.desfibrilador_remaining === 'number' && dq.desfibrilador_remaining <= 0) {
-                    openGlobalPaywallModal({
-                        isDemo: true,
-                        tool: 'desfibrilador',
-                        customDesc: 'Você concluiu seu teste gratuito no Desfibrilador. Escolha seu plano oficial abaixo para gerar gatilhos anti-vácuo ilimitados.'
-                    });
+        typeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                triggerHaptic();
+                typeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedType = btn.dataset.type;
+            });
+        });
+
+        lastBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                triggerHaptic();
+                lastBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedLast = btn.dataset.last;
+            });
+        });
+
+        function clearDesfPrint() {
+            selectedPrintBase64 = null;
+            if (fileInput) fileInput.value = '';
+            if (printThumb) printThumb.src = '';
+            if (printPreviewRow) printPreviewRow.classList.add('hidden');
+            if (printTrigger) printTrigger.classList.remove('hidden');
+        }
+
+        if (printTrigger && fileInput) {
+            printTrigger.addEventListener('click', () => {
+                triggerHaptic();
+                fileInput.click();
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                if (!file.type.startsWith('image/') && !file.name.match(/\.(jpg|jpeg|png|webp|heic|bmp|gif)$/i)) {
+                    showToast('Envie apenas arquivos de imagem (print da conversa).');
                     return;
                 }
+                const reader = new FileReader();
+                reader.onload = async (ev) => {
+                    const rawDataUrl = ev.target.result;
+                    if (printThumb) printThumb.src = rawDataUrl;
+                    selectedPrintBase64 = await compressPrintDataUrl(rawDataUrl, 1280, 0.86, file);
+                    if (printTrigger) printTrigger.classList.add('hidden');
+                    if (printPreviewRow) printPreviewRow.classList.remove('hidden');
+                    showToast('📸 Print da conversa anexado!');
+                };
+                reader.readAsDataURL(file);
+            });
+        }
 
-                triggerHaptic(40);
+        if (btnClearPrint) {
+            btnClearPrint.addEventListener('click', () => {
+                triggerHaptic();
+                clearDesfPrint();
+            });
+        }
+
+        function collectVisibleDesfTexts() {
+            if (!resultsContainer || resultsContainer.classList.contains('hidden')) return [];
+            return ['desfText1', 'desfText2', 'desfText3']
+                .map(id => {
+                    const el = document.getElementById(id);
+                    return el && el.textContent ? el.textContent.trim() : '';
+                })
+                .filter(Boolean);
+        }
+
+        function renderDesfCard(idx, opt) {
+            const num = idx + 1;
+            const iconMap = ['fa-feather', 'fa-eye', 'fa-crown'];
+            const badgeEl = document.getElementById(`desfBadge${num}`);
+            const rateEl = document.getElementById(`desfRate${num}`);
+            const textEl = document.getElementById(`desfText${num}`);
+            const reasonEl = document.getElementById(`desfReason${num}`);
+            const encEl = document.getElementById(`desfEncourage${num}`);
+
+            if (badgeEl && opt.badge) {
+                badgeEl.innerHTML = '';
+                const ic = document.createElement('i');
+                ic.className = `fa-solid ${iconMap[idx] || 'fa-bolt'}`;
+                badgeEl.appendChild(ic);
+                badgeEl.appendChild(document.createTextNode(' ' + opt.badge));
+            }
+            if (rateEl && opt.rate) rateEl.textContent = opt.rate;
+            if (textEl) textEl.textContent = opt.text || '';
+            if (reasonEl) reasonEl.textContent = opt.reason || '';
+            if (encEl) encEl.textContent = opt.encouragement || 'Mande com postura leve e zero cobrança.';
+        }
+
+        async function executeDesfibrilador(isRegenerate = false) {
+            if (isRunning) return;
+
+            const isDemo = localStorage.getItem('ordem_is_demo') === '1';
+            const dq = getStoredDemoQuotas();
+            if (isDemo && dq && typeof dq.desfibrilador_remaining === 'number' && dq.desfibrilador_remaining <= 0) {
+                openGlobalPaywallModal({
+                    isDemo: true,
+                    tool: 'desfibrilador',
+                    customDesc: 'Você concluiu seu teste gratuito no Desfibrilador. Escolha seu plano oficial abaixo para gerar gatilhos anti-vácuo ilimitados.'
+                });
+                return;
+            }
+            if (!isDemo && getGlobalCredits() < 1) {
+                openGlobalPaywallModal({
+                    isDemo: false,
+                    tool: 'desfibrilador',
+                    customDesc: 'Seus tokens acabaram. Recarregue no Arsenal para continuar usando O Desfibrilador (1 token por ação).'
+                });
+                return;
+            }
+
+            isRunning = true;
+            triggerHaptic(40);
+
+            if (btnShock) {
                 btnShock.disabled = true;
-                btnShock.innerHTML = '<i class="fa-solid fa-bolt fa-fade"></i><span>FORMULANDO CHOQUE TÁTICO...</span>';
+                if (!isRegenerate) {
+                    btnShock.innerHTML = '<i class="fa-solid fa-bolt fa-fade"></i><span>ANALISANDO VÁCUO & MONTANDO PLANO...</span>';
+                }
+            }
+            if (isRegenerate) {
+                if (btnRegen) btnRegen.disabled = true;
+                if (regenContent) regenContent.classList.add('hidden');
+                if (regenLoading) regenLoading.classList.remove('hidden');
+                if (optionsStack) optionsStack.classList.add('regenerating');
+            }
+
+            const topic = topicInput ? topicInput.value.trim() : '';
+            const visibleTexts = collectVisibleDesfTexts();
+            const effectivePrev = Array.from(new Set([...lastDesfOptions, ...visibleTexts])).slice(-12);
+
+            try {
+                const result = await callOrdemEndpoint('desfibrilador', {
+                    timeWindow: selectedTime,
+                    vacuumType: selectedType,
+                    lastMoment: selectedLast,
+                    topic: topic,
+                    image: selectedPrintBase64 || '',
+                    regenerate: isRegenerate,
+                    previous_options: isRegenerate ? effectivePrev : []
+                });
+
+                if (result && result.is_black_image) {
+                    showToast('⚠️ ' + (result.error || 'O print enviado veio todo preto. Envie um print nítido ou explique em texto.'), 7000);
+                } else if (result && result.is_unreadable_image) {
+                    showToast('⚠️ ' + (result.reason || 'Print pouco legível. Tente um print mais nítido ou explique em texto.'), 7000);
+                } else if (result && result.success && result.data && Array.isArray(result.data.options) && result.data.options.length > 0) {
+                    const d = result.data;
+                    const opts = d.options;
+
+                    if (d.radar) {
+                        if (chancePill) {
+                            const pct = d.radar.chance_percent ? d.radar.chance_percent : '';
+                            const lbl = d.radar.chance_label ? d.radar.chance_label : 'Chance de retorno';
+                            chancePill.textContent = pct ? `${pct} · ${lbl}` : lbl;
+                        }
+                        if (validationText && d.radar.validation) validationText.textContent = d.radar.validation;
+                        if (fatalErrorText && d.radar.fatal_error) fatalErrorText.textContent = d.radar.fatal_error;
+                    }
+
+                    opts.slice(0, 3).forEach((opt, idx) => renderDesfCard(idx, opt));
+
+                    if (d.battle_plan) {
+                        if (timingText && d.battle_plan.timing) timingText.textContent = d.battle_plan.timing;
+                        if (ifRepliesText && d.battle_plan.if_replies) ifRepliesText.textContent = d.battle_plan.if_replies;
+                        if (ifNoReplyText && d.battle_plan.if_no_reply) ifNoReplyText.textContent = d.battle_plan.if_no_reply;
+                    }
+
+                    const newTexts = opts.map(o => (o && o.text ? String(o.text).trim() : '')).filter(Boolean);
+                    lastDesfOptions = Array.from(new Set([...effectivePrev, ...newTexts])).slice(-12);
+
+                    if (isRegenerate && optionsStack) {
+                        const cards = optionsStack.querySelectorAll('.desf-option-card');
+                        cards.forEach(c => {
+                            c.classList.remove('regen-fresh');
+                            void c.offsetWidth;
+                            c.classList.add('regen-fresh');
+                        });
+                        setTimeout(() => cards.forEach(c => c.classList.remove('regen-fresh')), 1200);
+                    }
+
+                    if (window.saveActivityHistory && opts[0]) {
+                        window.saveActivityHistory('O DESFIBRILADOR', `Vácuo de ${selectedTime}${topic ? ' · ' + topic : ''}`, opts[0].text, 'view-desfibrilador');
+                    }
+                    if (resultsContainer) {
+                        resultsContainer.classList.remove('hidden');
+                        if (regenBox) regenBox.classList.remove('hidden');
+                        const targetScroll = isRegenerate && optionsStack ? optionsStack : (radarCard || resultsContainer);
+                        targetScroll.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                    if (isRegenerate) {
+                        showToast(isDemo ? '✨ 3 novas mensagens geradas!' : '✨ 3 novas mensagens anti-vácuo (-1 token)!');
+                    } else {
+                        showToast(isDemo ? '⚡ Protocolo Anti-Vácuo gerado!' : '⚡ Protocolo Anti-Vácuo gerado (-1 token)!');
+                    }
+                } else if (result && !result.no_credits && !result.auth_required) {
+                    showToast(result.error || 'Não foi possível gerar agora. Tente novamente.');
+                }
+            } catch (err) {
+                showToast('Falha de conexão. Tente novamente.');
+            } finally {
+                isRunning = false;
+                if (btnShock) {
+                    btnShock.disabled = false;
+                    btnShock.innerHTML = '<i class="fa-solid fa-bolt"></i><span>GERAR PROTOCOLO ANTI-VÁCUO</span><span class="desf-btn-cost-pill"><i class="fa-solid fa-bolt"></i> 1 token</span>';
+                }
+                if (btnRegen) btnRegen.disabled = false;
+                if (regenContent) regenContent.classList.remove('hidden');
+                if (regenLoading) regenLoading.classList.add('hidden');
+                if (optionsStack) optionsStack.classList.remove('regenerating');
+            }
+        }
+
+        if (btnShock) {
+            btnShock.addEventListener('click', () => executeDesfibrilador(false));
+        }
+
+        if (btnRegen) {
+            btnRegen.addEventListener('click', () => executeDesfibrilador(true));
+        }
+
+        if (btnSendToMaster) {
+            btnSendToMaster.addEventListener('click', () => {
+                triggerHaptic(25);
+                const openCoachTrigger = document.querySelector('[data-action="open-coach"]');
+                if (openCoachTrigger) openCoachTrigger.click();
 
                 const topic = topicInput ? topicInput.value.trim() : '';
+                const timeDesc = timeLabelMap[selectedTime] || selectedTime;
+                const prefill = `Usei o Desfibrilador após um vácuo de ${timeDesc}${topic ? ' (' + topic + ')' : ''} e mandei a mensagem de reativação. Ela acabou de responder dizendo: "`;
 
-                try {
-                    const result = await callOrdemEndpoint('desfibrilador', {
-                        timeWindow: selectedTime,
-                        topic: topic
-                    });
-
-                    if (result.success && result.data && result.data.options) {
-                        const opts = result.data.options;
-                        if (opts[0]) {
-                            text1.textContent = opts[0].text;
-                            const reason1 = document.querySelector('.desf-option-card:nth-child(1) .desf-reason');
-                            if (reason1) reason1.textContent = opts[0].reason || '';
-                        }
-                        if (opts[1]) {
-                            text2.textContent = opts[1].text;
-                            const reason2 = document.querySelector('.desf-option-card:nth-child(2) .desf-reason');
-                            if (reason2) reason2.textContent = opts[1].reason || '';
-                        }
-                        if (opts[2]) {
-                            text3.textContent = opts[2].text;
-                            const reason3 = document.querySelector('.desf-option-card:nth-child(3) .desf-reason');
-                            if (reason3) reason3.textContent = opts[2].reason || '';
-                        }
-                        if (window.saveActivityHistory && opts[0]) {
-                            window.saveActivityHistory('O DESFIBRILADOR', `Vácuo de ${selectedTime}${topic ? ' · ' + topic : ''}`, opts[0].text, 'view-desfibrilador');
-                        }
-                        if (resultsContainer) {
-                            resultsContainer.classList.remove('hidden');
-                            resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }
-                        showToast('⚡ Gatilhos de ressuscitação gerados!');
-                    } else if (!result.no_credits && !result.auth_required) {
-                        showToast(result.error || 'Não foi possível gerar agora. Tente novamente.');
+                setTimeout(() => {
+                    const coachRespCont = document.getElementById('coachResponseContainer');
+                    const isThreadOpen = coachRespCont && !coachRespCont.classList.contains('hidden');
+                    const targetInput = document.getElementById(isThreadOpen ? 'coachFollowupInput' : 'coachSituationInput');
+                    if (targetInput) {
+                        targetInput.value = prefill;
+                        targetInput.focus();
+                        targetInput.setSelectionRange(prefill.length, prefill.length);
+                        targetInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     }
-                } catch (err) {
-                    showToast('Falha de conexão. Tente novamente.');
-                } finally {
-                    btnShock.disabled = false;
-                    btnShock.innerHTML = '<i class="fa-solid fa-bolt"></i><span>APLICAR CHOQUE TÁTICO</span>';
-                }
+                    showToast('♟️ Cole a resposta dela no final para o Mestre conduzir!');
+                }, 80);
             });
         }
 
@@ -2408,7 +2623,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const targetId = btn.dataset.copyFrom;
                 const el = document.getElementById(targetId);
                 if (el) {
-                    navigator.clipboard.writeText(el.textContent.replace(/"/g, ''));
+                    navigator.clipboard.writeText(el.textContent.replace(/^"|"$/g, ''));
                     showToast('Mensagem copiada!');
                 }
             });

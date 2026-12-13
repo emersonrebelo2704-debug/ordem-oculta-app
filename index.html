@@ -113,7 +113,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <link rel="stylesheet" href="style.css?v=50.0">
+    <link rel="stylesheet" href="style.css?v=51.0">
 </head>
 <body>
     <!-- ====================================================================
@@ -951,90 +951,213 @@
                     <p class="section-desc">O silêncio dela não é um "não". Na maioria das vezes, a conversa só esfriou. O Mestre cria mensagens de curiosidade que <strong>reacendem o interesse</strong> sem cobrar, sem implorar e sem mostrar que você ficou esperando.</p>
                 </div>
 
-                <!-- Input Parameters -->
+                <!-- Input Parameters (Desfibrilador 2.0) -->
                 <div class="desfibrilador-form-card">
                     <!-- Step 1: Tempo de Vácuo -->
                     <div class="form-group-desf">
-                        <label class="desf-label"><i class="fa-regular fa-clock"></i> HÁ QUANTO TEMPO ELA PAROU DE RESPONDER?</label>
+                        <label class="desf-label"><i class="fa-regular fa-clock"></i> 1. HÁ QUANTO TEMPO ELA PAROU DE RESPONDER?</label>
                         <div class="desf-time-selector">
-                            <button class="desf-time-btn active" data-time="24h">24 a 48h</button>
-                            <button class="desf-time-btn" data-time="3dias">3 a 5 dias</button>
-                            <button class="desf-time-btn" data-time="1semana">1 a 2 semanas</button>
-                            <button class="desf-time-btn" data-time="1mes">1 mês ou mais</button>
+                            <button type="button" class="desf-time-btn active" data-time="24h">24 a 48h</button>
+                            <button type="button" class="desf-time-btn" data-time="3dias">3 a 5 dias</button>
+                            <button type="button" class="desf-time-btn" data-time="1semana">1 a 2 semanas</button>
+                            <button type="button" class="desf-time-btn" data-time="1mes">1 mês ou mais</button>
                         </div>
                     </div>
 
-                    <!-- Step 2: Último Assunto / Contexto -->
+                    <!-- Step 2: Tipo de Vácuo -->
                     <div class="form-group-desf">
-                        <label class="desf-label" for="desfTopicInput"><i class="fa-regular fa-comment-dots"></i> CONTEXTO DO VÁCUO NO WHATSAPP / DIRECT (OPCIONAL)</label>
-                        <input type="text" id="desfTopicInput" class="desf-text-input" placeholder="Ex: Estávamos falando de viagem no WhatsApp, ou sumiu do nada no Direct">
+                        <label class="desf-label"><i class="fa-solid fa-eye-slash"></i> 2. COMO FOI O VÁCUO?</label>
+                        <div class="desf-chip-grid desf-chip-grid-3">
+                            <button type="button" class="desf-chip-btn desf-type-btn active" data-type="visualizou">Visualizou e sumiu</button>
+                            <button type="button" class="desf-chip-btn desf-type-btn" data-type="nao_abriu">Nem abriu / visualizou</button>
+                            <button type="button" class="desf-chip-btn desf-type-btn" data-type="seco">Respondeu seco</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Onde parou -->
+                    <div class="form-group-desf">
+                        <label class="desf-label"><i class="fa-solid fa-location-crosshairs"></i> 3. ONDE A CONVERSA PAROU?</label>
+                        <div class="desf-chip-grid desf-chip-grid-2">
+                            <button type="button" class="desf-chip-btn desf-last-btn active" data-last="papo_bom">Papo tava fluindo</button>
+                            <button type="button" class="desf-chip-btn desf-last-btn" data-last="convite">Depois de um convite</button>
+                            <button type="button" class="desf-chip-btn desf-last-btn" data-last="flerte">Depois de flerte / elogio</button>
+                            <button type="button" class="desf-chip-btn desf-last-btn" data-last="pergunta">Depois de uma pergunta</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Explicar a conversa ou anexar print (opcional) -->
+                    <div class="form-group-desf">
+                        <label class="desf-label" for="desfTopicInput"><i class="fa-regular fa-comment-dots"></i> 4. EXPLIQUE A CONVERSA OU MANDE O PRINT (OPCIONAL)</label>
+                        <textarea id="desfTopicInput" class="desf-text-input desf-textarea" rows="3" placeholder="Ex: Estávamos falando de viagem no WhatsApp e eu chamei pra um café sexta, ela visualizou e não respondeu..."></textarea>
+
+                        <div class="desf-print-strip">
+                            <input type="file" id="desfFileInput" accept="image/*" hidden>
+                            <button type="button" class="desf-print-btn" id="desfPrintTrigger">
+                                <i class="fa-solid fa-camera"></i>
+                                <span>Anexar print da conversa (opcional)</span>
+                            </button>
+                            <div class="desf-print-preview-row hidden" id="desfPrintPreviewRow">
+                                <img id="desfPrintThumb" class="desf-print-thumb" alt="Print da conversa">
+                                <span class="desf-print-badge"><i class="fa-solid fa-check-circle"></i> Print pronto para leitura</span>
+                                <button type="button" class="desf-print-clear" id="btnClearDesfPrint" title="Remover print">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="desf-credits-row">
+                        <span><i class="fa-solid fa-bolt"></i> Cada ação consome <strong>1 token</strong></span>
+                        <span>Restam: <strong class="credits-count-live">--</strong></span>
                     </div>
 
                     <!-- Botão de Choque -->
-                    <button class="btn-activate-shock" id="btnActivateShock">
+                    <button type="button" class="btn-activate-shock" id="btnActivateShock">
                         <i class="fa-solid fa-bolt"></i>
-                        <span>APLICAR CHOQUE TÁTICO</span>
+                        <span>GERAR PROTOCOLO ANTI-VÁCUO</span>
+                        <span class="desf-btn-cost-pill"><i class="fa-solid fa-bolt"></i> 1 token</span>
                     </button>
                 </div>
 
-                <!-- Results Shock Box -->
+                <!-- Results Shock Box (Desfibrilador 2.0) -->
                 <div class="desfibrilador-results-container hidden" id="desfResultsContainer">
+                    <!-- Radar do Vácuo: Validação + Erro Fatal -->
+                    <div class="desf-radar-card" id="desfRadarCard">
+                        <div class="desf-radar-header">
+                            <div class="shock-indicator">
+                                <span class="shock-dot"></span>
+                                <strong>RADAR DO VÁCUO</strong>
+                            </div>
+                            <span class="desf-chance-pill" id="desfChancePill">84% · Alta chance de retorno</span>
+                        </div>
+                        <div class="desf-validation-box">
+                            <span class="desf-radar-kicker"><i class="fa-solid fa-brain"></i> O que realmente aconteceu:</span>
+                            <p id="desfValidationText">Analisando o subtexto desse silêncio...</p>
+                        </div>
+                        <div class="desf-fatal-error-box">
+                            <span class="desf-radar-kicker desf-kicker-danger"><i class="fa-solid fa-triangle-exclamation"></i> Erro que 90% cometem agora:</span>
+                            <p id="desfFatalErrorText">Evite cobrar resposta ou mandar textão se justificando.</p>
+                        </div>
+                    </div>
+
                     <div class="desf-results-header">
                         <div class="shock-indicator">
                             <span class="shock-dot"></span>
-                            <strong>3 GATILHOS DE RESSUSCITAÇÃO GERADOS</strong>
+                            <strong>3 MENSAGENS CALIBRADAS PARA REATIVAR</strong>
                         </div>
                     </div>
 
                     <div class="desf-options-stack">
-                        <!-- Option 1: Curiosidade Extrema -->
+                        <!-- Option 1 -->
                         <div class="desf-option-card">
                             <div class="desf-card-header">
-                                <span class="desf-tag tag-curiosity"><i class="fa-solid fa-eye"></i> Curiosidade Extrema</span>
-                                <span class="desf-rate">Taxa de Resposta: 94%</span>
+                                <span class="desf-tag tag-curiosity" id="desfBadge1"><i class="fa-solid fa-feather"></i> Retomada Leve</span>
+                                <span class="desf-rate" id="desfRate1">94% de Resposta</span>
                             </div>
-                            <p class="desf-text" id="desfText1">"Você não vai acreditar em quem eu acabei de ver e que me fez lembrar exatamente de você."</p>
+                            <p class="desf-text" id="desfText1">...</p>
+                            <div class="desf-reason-wrap">
+                                <span class="desf-reason-label"><i class="fa-solid fa-lightbulb"></i> Por que funciona:</span>
+                                <span class="desf-reason" id="desfReason1">...</span>
+                            </div>
+                            <div class="desf-encourage-line">
+                                <i class="fa-solid fa-fire"></i>
+                                <span id="desfEncourage1">Mande com postura leve e zero cobrança.</span>
+                            </div>
                             <div class="desf-card-footer">
-                                <span class="desf-reason">Gera lacuna obsessiva na mente dela. Impossível ignorar.</span>
-                                <button class="btn-copy-small" data-copy-from="desfText1"><i class="fa-regular fa-copy"></i> Copiar</button>
+                                <button type="button" class="btn-copy-small" data-copy-from="desfText1"><i class="fa-regular fa-copy"></i> Copiar Mensagem</button>
                             </div>
                         </div>
 
-                        <!-- Option 2: Falso Engano Elegante -->
+                        <!-- Option 2 -->
                         <div class="desf-option-card">
                             <div class="desf-card-header">
-                                <span class="desf-tag tag-misdirect"><i class="fa-solid fa-shuffle"></i> Falso Engano Estratégico</span>
-                                <span class="desf-rate">Taxa de Resposta: 89%</span>
+                                <span class="desf-tag tag-misdirect" id="desfBadge2"><i class="fa-solid fa-eye"></i> Curiosidade Natural</span>
+                                <span class="desf-rate" id="desfRate2">90% de Resposta</span>
                             </div>
-                            <p class="desf-text" id="desfText2">"Achei seu conselho ótimo, acabei fechando exatamente aquele lugar. Deu super certo."</p>
+                            <p class="desf-text" id="desfText2">...</p>
+                            <div class="desf-reason-wrap">
+                                <span class="desf-reason-label"><i class="fa-solid fa-lightbulb"></i> Por que funciona:</span>
+                                <span class="desf-reason" id="desfReason2">...</span>
+                            </div>
+                            <div class="desf-encourage-line">
+                                <i class="fa-solid fa-fire"></i>
+                                <span id="desfEncourage2">Gera curiosidade sem mostrar ansiedade.</span>
+                            </div>
                             <div class="desf-card-footer">
-                                <span class="desf-reason">Faz ela se perguntar 'Que conselho? Ele mandou pra pessoa errada?' e responder na hora.</span>
-                                <button class="btn-copy-small" data-copy-from="desfText2"><i class="fa-regular fa-copy"></i> Copiar</button>
+                                <button type="button" class="btn-copy-small" data-copy-from="desfText2"><i class="fa-regular fa-copy"></i> Copiar Mensagem</button>
                             </div>
                         </div>
 
-                        <!-- Option 3: Quebra de Frame / Desapego -->
+                        <!-- Option 3 -->
                         <div class="desf-option-card">
                             <div class="desf-card-header">
-                                <span class="desf-tag tag-frame"><i class="fa-solid fa-crown"></i> Desqualificação com Humor</span>
-                                <span class="desf-rate">Taxa de Resposta: 91%</span>
+                                <span class="desf-tag tag-frame" id="desfBadge3"><i class="fa-solid fa-crown"></i> Quebra de Tensão</span>
+                                <span class="desf-rate" id="desfRate3">87% de Resposta</span>
                             </div>
-                            <p class="desf-text" id="desfText3">"Tava revendo as conversas aqui e percebi que você bateu o recorde estadual de vácuo dramático. Parabéns pelo troféu."</p>
+                            <p class="desf-text" id="desfText3">...</p>
+                            <div class="desf-reason-wrap">
+                                <span class="desf-reason-label"><i class="fa-solid fa-lightbulb"></i> Por que funciona:</span>
+                                <span class="desf-reason" id="desfReason3">...</span>
+                            </div>
+                            <div class="desf-encourage-line">
+                                <i class="fa-solid fa-fire"></i>
+                                <span id="desfEncourage3">Mostra segurança e desapego adulto.</span>
+                            </div>
                             <div class="desf-card-footer">
-                                <span class="desf-reason">Brinca com o silêncio dela sem se colocar em posição de vítima ou cobrador.</span>
-                                <button class="btn-copy-small" data-copy-from="desfText3"><i class="fa-regular fa-copy"></i> Copiar</button>
+                                <button type="button" class="btn-copy-small" data-copy-from="desfText3"><i class="fa-regular fa-copy"></i> Copiar Mensagem</button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Regra de Ouro + Uso Cruzado -->
-                    <div class="pm-crosssell pm-cs-gold">
-                        <div class="pm-cs-icon"><i class="fa-solid fa-hourglass-half"></i></div>
-                        <div class="pm-cs-body">
-                            <strong>Regra de ouro: mande UMA mensagem e desapareça.</strong>
-                            <p>Se ela não responder em 48h, não mande outra. Volte sua energia para quem está investindo em você: <b>escaneie um story novo no Oráculo</b> e abra outra conversa. Abundância é o que faz ela voltar.</p>
-                            <button class="pm-cs-btn" data-action="open-oraculo">Abrir nova conversa no Oráculo <i class="fa-solid fa-arrow-right"></i></button>
+                    <!-- Gerar +3 novas mensagens (Custo: 1 Token) -->
+                    <div class="oracle-regen-bar hidden" id="desfRegenerateBox">
+                        <div class="oracle-regen-copy">
+                            <span class="oracle-regen-question">Deseja gerar mais 3 novas mensagens?</span>
+                            <span class="oracle-regen-hint">Novos ângulos táticos para esse mesmo vácuo</span>
                         </div>
+                        <button type="button" class="btn-oracle-regen" id="btnRegenerateDesf">
+                            <span class="regen-btn-content" id="desfRegenContent">
+                                <i class="fa-solid fa-rotate-right regen-icon"></i>
+                                <span class="regen-btn-label">Gerar 3 novas</span>
+                                <span class="regen-cost-pill"><i class="fa-solid fa-bolt"></i> 1 token</span>
+                            </span>
+                            <span class="regen-btn-loading hidden" id="desfRegenLoading">
+                                <i class="fa-solid fa-rotate-right fa-spin"></i>
+                                <span>Gerando...</span>
+                            </span>
+                        </button>
+                    </div>
+
+                    <!-- Plano de Guerra Pós-Envio -->
+                    <div class="desf-battle-plan" id="desfBattlePlan">
+                        <div class="desf-bp-header">
+                            <i class="fa-solid fa-chess"></i>
+                            <strong>PLANO DE GUERRA PÓS-ENVIO</strong>
+                        </div>
+                        <div class="desf-bp-item">
+                            <span class="desf-bp-label"><i class="fa-regular fa-clock"></i> Melhor timing pra mandar:</span>
+                            <p id="desfTimingText">...</p>
+                        </div>
+                        <div class="desf-bp-item desf-bp-success">
+                            <span class="desf-bp-label"><i class="fa-solid fa-circle-check"></i> Se ela responder:</span>
+                            <p id="desfIfRepliesText">...</p>
+                        </div>
+                        <div class="desf-bp-item desf-bp-planb">
+                            <span class="desf-bp-label"><i class="fa-solid fa-shield-halved"></i> Se ela NÃO responder em 48h:</span>
+                            <p id="desfIfNoReplyText">...</p>
+                        </div>
+                    </div>
+
+                    <!-- Chamada Final: Enviar resposta dela pro Mestre conduzir a reativação -->
+                    <div class="desf-master-cta" id="desfMasterCta">
+                        <div class="desf-master-cta-badge"><i class="fa-solid fa-chess-king"></i> PRÓXIMO MOVIMENTO</div>
+                        <strong>Ela respondeu? Não deixe a conversa esfriar de novo!</strong>
+                        <p>Assim que ela responder à mensagem acima, envie o que ela disse direto para <b>O Mestre da Sedução</b> conduzir a reativação da conversa passo a passo até o convite (1 token por consulta).</p>
+                        <button type="button" class="btn-desf-master-cta" id="btnDesfSendToMaster">
+                            <i class="fa-solid fa-chess-king"></i>
+                            <span>Ela respondeu — Enviar pro Mestre Conduzir</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -1503,7 +1626,7 @@
                     <div class="pm-faq">
                         <details>
                             <summary>O que é um crédito?</summary>
-                            <p>Cada consulta ao Mestre da Sedução ou à Rota de Fuga usa 1 crédito. O Oráculo (scanner de prints) e o Desfibrilador não gastam créditos.</p>
+                            <p>O 1º scan de cada print no Oráculo é livre; gerar +3 novas respostas, o Desfibrilador (Anti-Vácuo), O Mestre da Sedução e A Rota de Fuga consomem 1 token por ação.</p>
                         </details>
                         <details>
                             <summary>Os créditos acumulam?</summary>
@@ -2014,7 +2137,7 @@
         <span id="toastMsg">Script copiado!</span>
     </div>
 
-    <script src="app.js?v=59.0"></script>
+    <script src="app.js?v=60.0"></script>
     <!-- VeroTrack Tracker -->
     <script src="https://api.ordemocultaclub.com/vt.js" data-page="app" defer></script>
 </body>
