@@ -2949,82 +2949,119 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Compressor invisível de imagem (otimiza prints mobile, garante leitura em qualquer navegador e preserva resolução nítida de textos)
-    function compressPrintDataUrl(rawDataUrl, maxDim = 1800, quality = 0.92) {
-        return new Promise((resolve) => {
-            if (!rawDataUrl || typeof rawDataUrl !== 'string' || !rawDataUrl.startsWith('data:image/')) {
-                resolve(rawDataUrl);
-                return;
+    function drawSourceToJpeg(source, srcW, srcH, maxDim = 1280, quality = 0.86) {
+        if (!srcW || !srcH) return null;
+        let width = srcW;
+        let height = srcH;
+        if (width > maxDim || height > maxDim) {
+            if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+            } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
             }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return null;
+
+        // Garante fundo branco para imagens com transparência (evita tela preta)
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(source, 0, 0, width, height);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        if (!dataUrl || dataUrl.length <= 200) return null;
+
+        let isSolidWhite = false;
+        let isSolidBlack = false;
+        try {
+            const gridCoords = [0.2, 0.5, 0.8];
+            const gridPts = [];
+            for (const gx of gridCoords) {
+                for (const gy of gridCoords) {
+                    gridPts.push(ctx.getImageData(Math.floor(width * gx), Math.floor(height * gy), 1, 1).data);
+                }
+            }
+            isSolidBlack = gridPts.every(p => p[0] < 12 && p[1] < 12 && p[2] < 12);
+            isSolidWhite = gridPts.every(p => p[0] >= 252 && p[1] >= 252 && p[2] >= 252);
+        } catch (eScan) {}
+
+        return { dataUrl, isSolidWhite, isSolidBlack };
+    }
+
+    // Compressor invisível à prova de canvas em branco (otimiza prints mobile, respeita EXIF e nunca sobrescreve foto real por JPEG branco)
+    async function compressPrintDataUrl(rawDataUrl, maxDim = 1280, quality = 0.86, sourceFile = null) {
+        if (!rawDataUrl || typeof rawDataUrl !== 'string' || !rawDataUrl.startsWith('data:image/')) {
+            return rawDataUrl;
+        }
+
+        const isHeic = !!(
+            (sourceFile && /\.heic$/i.test(sourceFile.name || '')) ||
+            /^data:image\/hei[cf]/i.test(rawDataUrl)
+        );
+        const isWebDirect = /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(rawDataUrl) && rawDataUrl.length <= 5500000;
+
+        // 1) Tenta createImageBitmap primeiro (respeita orientação e evita canvas vazio no mobile)
+        if (sourceFile && typeof createImageBitmap === 'function') {
+            try {
+                const bmp = await createImageBitmap(sourceFile);
+                const rendered = drawSourceToJpeg(bmp, bmp.width, bmp.height, maxDim, quality);
+                if (typeof bmp.close === 'function') bmp.close();
+                if (rendered && !rendered.isSolidWhite) {
+                    if (rendered.isSolidBlack) {
+                        showToast('⚠️ Atenção: Este print veio todo preto (bloqueio de privacidade do celular/Instagram). Dica: no Story, segure a tela com um dedo e tire o print com os botões físicos.', 7000);
+                    }
+                    return rendered.dataUrl;
+                }
+            } catch (eBmp) {}
+        }
+
+        // 2) Fallback com Image() + await img.decode() antes de pintar no canvas
+        const decodedRender = await new Promise((resolve) => {
             try {
                 const img = new Image();
-                img.onload = () => {
-                    let width = img.naturalWidth || img.width;
-                    let height = img.naturalHeight || img.height;
-                    if (!width || !height) {
-                        resolve(rawDataUrl);
-                        return;
-                    }
-                    if (width > maxDim || height > maxDim) {
-                        if (width > height) {
-                            height = Math.round((height * maxDim) / width);
-                            width = maxDim;
-                        } else {
-                            width = Math.round((width * maxDim) / height);
-                            height = maxDim;
-                        }
-                    }
-                    const canvas = document.createElement('canvas');
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    if (!ctx) {
-                        resolve(rawDataUrl);
-                        return;
-                    }
-                    // Garante fundo branco para imagens com transparência (evita tela preta)
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.fillRect(0, 0, width, height);
-                    ctx.drawImage(img, 0, 0, width, height);
+                img.onload = async () => {
                     try {
-                        const compressed = canvas.toDataURL('image/jpeg', quality);
-                        // Valida se o canvas gerou dado válido (mais de 200 caracteres de base64)
-                        if (compressed && compressed.length > 200) {
-                            // Verificação proativa de tela preta ou em branco (bloqueio anti-print / formato incompatível)
-                            try {
-                                const gridCoords = [0.2, 0.5, 0.8];
-                                const gridPts = [];
-                                for (const gx of gridCoords) {
-                                    for (const gy of gridCoords) {
-                                        gridPts.push(ctx.getImageData(Math.floor(width * gx), Math.floor(height * gy), 1, 1).data);
-                                    }
-                                }
-                                const isBlack = [
-                                    ctx.getImageData(Math.floor(width * 0.5), Math.floor(height * 0.5), 1, 1).data,
-                                    ctx.getImageData(Math.floor(width * 0.25), Math.floor(height * 0.25), 1, 1).data,
-                                    ctx.getImageData(Math.floor(width * 0.75), Math.floor(height * 0.75), 1, 1).data
-                                ].every(p => p[0] < 12 && p[1] < 12 && p[2] < 12);
-                                const isSolidWhite = gridPts.every(p => p[0] >= 252 && p[1] >= 252 && p[2] >= 252);
-                                if (isBlack) {
-                                    showToast('⚠️ Atenção: Este print veio todo preto (bloqueio de privacidade do celular/Instagram). Dica: no Story, segure a tela com um dedo e tire o print com os botões físicos.', 7000);
-                                } else if (isSolidWhite) {
-                                    showToast('⚠️ Essa imagem ficou em branco (comum em fotos protegidas do Instagram/WhatsApp ou formato incompatível do celular). Dica: abra a foto na tela, segure o dedo para pausar e tire um print pelos botões do celular!', 8000);
-                                }
-                            } catch (eScan) {}
-                            resolve(compressed);
-                        } else {
-                            resolve(rawDataUrl);
+                        if (typeof img.decode === 'function') {
+                            await img.decode().catch(() => {});
                         }
-                    } catch (e) {
-                        resolve(rawDataUrl);
+                        const w = img.naturalWidth || img.width;
+                        const h = img.naturalHeight || img.height;
+                        resolve(drawSourceToJpeg(img, w, h, maxDim, quality));
+                    } catch (eDraw) {
+                        resolve(null);
                     }
                 };
-                img.onerror = () => resolve(rawDataUrl);
+                img.onerror = () => resolve(null);
                 img.src = rawDataUrl;
-            } catch (e) {
-                resolve(rawDataUrl);
+            } catch (eImg) {
+                resolve(null);
             }
         });
+
+        if (decodedRender) {
+            if (!decodedRender.isSolidWhite) {
+                if (decodedRender.isSolidBlack) {
+                    showToast('⚠️ Atenção: Este print veio todo preto (bloqueio de privacidade do celular/Instagram). Dica: no Story, segure a tela com um dedo e tire o print com os botões físicos.', 7000);
+                }
+                return decodedRender.dataUrl;
+            }
+            // Trava anti-sobrescrita branca: nunca joga fora uma imagem JPEG/PNG/WebP válida por um canvas em branco
+            if (isWebDirect) {
+                return rawDataUrl;
+            }
+            showToast('⚠️ Essa imagem ficou em branco (comum em fotos protegidas do Instagram/WhatsApp ou formato incompatível do celular). Dica: abra a foto na tela, segure o dedo para pausar e tire um print pelos botões do celular!', 8000);
+            return decodedRender.dataUrl;
+        }
+
+        if (isHeic) {
+            showToast('⚠️ Formato HEIC do iPhone não suportado direto pelo navegador. Abra a foto na galeria, tire um print e envie o print aqui!', 8000);
+        }
+        return rawDataUrl;
     }
 
     function handleFile(file) {
@@ -3047,7 +3084,7 @@ document.addEventListener('DOMContentLoaded', () => {
         reader.onload = async (e) => {
             const rawDataUrl = e.target.result;
             elements.previewImg.src = rawDataUrl;
-            state.selectedBase64 = await compressPrintDataUrl(rawDataUrl);
+            state.selectedBase64 = await compressPrintDataUrl(rawDataUrl, 1280, 0.86, file);
             elements.fileInput.value = '';
             elements.uploadPlaceholder.classList.add('hidden');
             elements.previewWrapper.classList.remove('hidden');
@@ -5099,7 +5136,7 @@ document.addEventListener('DOMContentLoaded', () => {
             reader.onload = async (ev) => {
                 const raw = ev.target && ev.target.result;
                 if (!raw) return;
-                const compressed = await compressPrintDataUrl(raw, maxDim, quality);
+                const compressed = await compressPrintDataUrl(raw, maxDim, quality, file);
                 cb(compressed);
             };
             reader.readAsDataURL(file);

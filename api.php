@@ -804,7 +804,7 @@ Você está vendo diretamente a foto/story enviada pelo Membro da Ordem para cri
 ═══════════════════════════════════════════════════════════════════════
 1. CHECAGEM DE NITIDEZ E TIPO DE PRINT (OBRIGATÓRIO ANTES DE RESPONDER):
 ═══════════════════════════════════════════════════════════════════════
-• VISIBILIDADE ("legivel"): Se a imagem estiver borrada, escura demais ou cortada a ponto de não dar para enxergar com segurança o que há na foto/legenda, defina "legivel": false, preencha "motivo_ilegivel" e "recomendacao", e deixe "options": []. NUNCA invente ou deduza objetos que não estão nítidos.
+• VISIBILIDADE ("legivel"): Fundos claros, paredes brancas, cama branca ou fotos minimalistas claras são 100% legíveis. Só defina "legivel": false se a imagem INTEIRA estiver literalmente em branco/vazia, toda preta, ou borrada/cortada a ponto de ser impossível enxergar qualquer pessoa, cenário ou legenda; nesse caso preencha "motivo_ilegivel" e "recomendacao" e deixe "options": []. NUNCA invente ou deduza objetos que não estão visíveis.
 • SEPARAÇÃO ESTRITA DE MOTOR ("is_actually_chat"): Se a imagem NÃO for uma foto/story e for inequivocamente um print de conversa de chat (balões de WhatsApp, Direct ou Tinder trocados esquerda/direita), defina "is_actually_chat": true e pare por aí (não invente abordagem de foto para print de chat). Caso contrário, defina "is_actually_chat": false.
 • FIDELIDADE VISUAL ("cena_observada"): Descreva apenas o que está realmente visível na foto e eventual legenda escrita no Story. Nunca mencione "elevador" em selfies de espelho e nunca invente cenário ou objeto inexistente.
 
@@ -1451,6 +1451,18 @@ if ($action === 'scan') {
 
     $scanData = $result['data'] ?? [];
     if (isset($scanData['legivel']) && $scanData['legivel'] === false) {
+        @file_put_contents(__DIR__ . '/.last_scan_debug.json', json_encode([
+            'timestamp' => date('c'),
+            'model' => $result['model'] ?? null,
+            'submode_requested' => $submode,
+            'phase_requested' => $phase,
+            'is_regenerate' => $isRegenerate,
+            'image_bytes' => strlen($image),
+            'legivel' => false,
+            'motivo_ilegivel' => $scanData['motivo_ilegivel'] ?? null,
+            'recomendacao' => $scanData['recomendacao'] ?? null
+        ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+
         echo json_encode([
             'success' => false,
             'is_unreadable_image' => true,
@@ -1467,6 +1479,7 @@ if ($action === 'scan') {
         'submode_requested' => $submode,
         'phase_requested' => $phase,
         'is_regenerate' => $isRegenerate,
+        'image_bytes' => strlen($image),
         'detected_submode' => $scanData['intel']['detected_submode'] ?? null,
         'leitura_exata' => $scanData['leitura_exata'] ?? null,
         'cena_observada' => $scanData['cena_observada'] ?? null,
