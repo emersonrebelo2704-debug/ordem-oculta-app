@@ -2266,14 +2266,8 @@ if ($action === 'profile-evaluator') {
 }
 
 if ($action === 'kiwify-webhook') {
-    $expectedToken = getenv('KIWIFY_WEBHOOK_TOKEN') ?: 'cg95nvcn2wg';
-    $receivedToken = trim((string)(
-        $_GET['token']
-        ?? ($_GET['signature']
-        ?? ($body['token']
-        ?? ($body['signature']
-        ?? ($_SERVER['HTTP_X_KIWIFY_SIGNATURE'] ?? ''))))
-    ));
+    $rawExpectedToken = getenv('KIWIFY_WEBHOOK_TOKEN') ?: 'cg95nvcn2wg';
+    $tokens = array_values(array_filter(array_map('trim', explode(',', (string)$rawExpectedToken))));
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && empty($body)) {
         echo json_encode([
@@ -2285,14 +2279,70 @@ if ($action === 'kiwify-webhook') {
         exit;
     }
 
-    if ($receivedToken !== $expectedToken) {
+    $receivedToken = trim((string)($_GET['token'] ?? ($body['token'] ?? '')));
+    $receivedSig = strtolower(trim((string)(
+        $_GET['signature']
+        ?? ($_SERVER['HTTP_X_KIWIFY_SIGNATURE']
+        ?? ($body['signature'] ?? ''))
+    )));
+
+    $matchedToken = null;
+    $computedSig = null;
+    foreach ($tokens as $tok) {
+        if ($receivedToken !== '' && hash_equals($tok, $receivedToken)) {
+            $matchedToken = $tok;
+            $computedSig = hash_hmac('sha1', (string)$rawInput, $tok);
+            break;
+        }
+        $expectedHmac = strtolower(hash_hmac('sha1', (string)$rawInput, $tok));
+        if ($receivedSig !== '' && hash_equals($expectedHmac, $receivedSig)) {
+            $matchedToken = $tok;
+            $computedSig = $receivedSig;
+            break;
+        }
+    }
+
+    if ($matchedToken === null) {
         http_response_code(403);
         echo json_encode([
             'success' => false,
-            'error' => 'KIWIFY_WEBHOOK_TOKEN inválido ou ausente.'
+            'error' => 'KIWIFY_WEBHOOK_TOKEN ou signature HMAC-SHA1 inválido ou ausente.'
         ], JSON_UNESCAPED_UNICODE);
         exit;
     }
+
+    $forwardToVeroTrack = static function () use ($rawInput, $computedSig, $receivedSig): array {
+        if (empty($rawInput)) {
+            return ['http_code' => null, 'response' => null];
+        }
+        $sigForVt = $receivedSig !== '' ? $receivedSig : (string)$computedSig;
+        $vtUrl = 'https://api.ordemocultaclub.com/webhook/kiwify';
+        if ($sigForVt !== '') {
+            $vtUrl .= '?signature=' . rawurlencode($sigForVt);
+        }
+        $vtHeaders = [
+            'Content-Type: application/json',
+            'Accept: application/json',
+            'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+        ];
+        if (!empty($_SERVER['HTTP_X_KIWIFY_SIGNATURE'])) {
+            $vtHeaders[] = 'X-Kiwify-Signature: ' . $_SERVER['HTTP_X_KIWIFY_SIGNATURE'];
+        }
+        $vtCh = curl_init($vtUrl);
+        curl_setopt_array($vtCh, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_HTTPHEADER => $vtHeaders,
+            CURLOPT_POSTFIELDS => $rawInput,
+            CURLOPT_CONNECTTIMEOUT => 4,
+            CURLOPT_TIMEOUT => 8,
+            CURLOPT_SSL_VERIFYPEER => false
+        ]);
+        $vtRes = curl_exec($vtCh);
+        $vtCode = curl_getinfo($vtCh, CURLINFO_HTTP_CODE);
+        curl_close($vtCh);
+        return ['http_code' => $vtCode ?: null, 'response' => $vtRes ?: null];
+    };
 
     $orderId = trim((string)($body['order_id'] ?? ($body['id'] ?? ($body['webhook_id'] ?? ''))));
     $status = strtolower((string)($body['order_status'] ?? ($body['status'] ?? ($body['webhook_event_type'] ?? ''))));
@@ -2344,15 +2394,17 @@ if ($action === 'kiwify-webhook') {
 
         $processedOrders = is_array($existing['processed_orders'] ?? null) ? $existing['processed_orders'] : [];
 
-        // Trava de Duplicidade de order_id
+        // Trava de Duplicidade de order_id (ainda assim garante repasse ao VeroTrack se for reenvio)
         if ($orderId !== '' && in_array($orderId, $processedOrders, true)) {
+            $vtForward = $forwardToVeroTrack();
             echo json_encode([
                 'success' => true,
                 'duplicate_blocked' => true,
                 'order_id' => $orderId,
-                'message' => 'Order ID já processado anteriormente. Duplicidade bloqueada.',
+                'message' => 'Order ID já processado anteriormente. Duplicidade bloqueada e VeroTrack notificado.',
                 'email' => $customerEmail,
-                'member' => sanitizeMemberPublic($existing)
+                'member' => sanitizeMemberPublic($existing),
+                'verotrack_http' => $vtForward['http_code'] ?? null
             ], JSON_UNESCAPED_UNICODE);
             exit;
         }
@@ -2552,27 +2604,8 @@ if ($action === 'kiwify-webhook') {
     }
 
     // Repassa automaticamente o evento de venda para o VeroTrack (que dispara o Facebook CAPI oficial)
-    if (!empty($rawInput)) {
-        $qs = $_SERVER['QUERY_STRING'] ?? '';
-        $vtUrl = 'https://api.ordemocultaclub.com/webhook/kiwify' . ($qs !== '' ? ('?' . $qs) : '');
-        $vtHeaders = ['Content-Type: application/json'];
-        if (!empty($_SERVER['HTTP_X_KIWIFY_SIGNATURE'])) {
-            $vtHeaders[] = 'X-Kiwify-Signature: ' . $_SERVER['HTTP_X_KIWIFY_SIGNATURE'];
-        }
-        $vtCh = curl_init($vtUrl);
-        curl_setopt_array($vtCh, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST => true,
-            CURLOPT_HTTPHEADER => $vtHeaders,
-            CURLOPT_POSTFIELDS => $rawInput,
-            CURLOPT_CONNECTTIMEOUT => 4,
-            CURLOPT_TIMEOUT => 8,
-            CURLOPT_SSL_VERIFYPEER => false
-        ]);
-        $vtRes = curl_exec($vtCh);
-        $vtCode = curl_getinfo($vtCh, CURLINFO_HTTP_CODE);
-        curl_close($vtCh);
-    }
+    $vtForward = $forwardToVeroTrack();
+    $vtCode = $vtForward['http_code'] ?? null;
 
     echo json_encode([
         'success' => true,
