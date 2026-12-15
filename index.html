@@ -127,10 +127,10 @@
             <div class="auth-kicker" id="authGateKicker">
                 <i class="fa-solid fa-bolt"></i> ACESSO GRATUITO LIBERADO
             </div>
-            <h2 class="auth-main-title" id="authGateTitle">Libere Seus 2 Scans + 4 Armas Grátis</h2>
+            <h2 class="auth-main-title" id="authGateTitle">Libere Seus 2 Scans + 5 Armas Grátis</h2>
 
             <!-- TABS SUPERIORES DE NAVEGAÇÃO -->
-            <div class="auth-nav-tabs">
+            <div class="auth-nav-tabs" id="authNavTabs">
                 <button type="button" class="auth-nav-tab active" id="btnAuthTabDemo">
                     <i class="fa-solid fa-bolt"></i> Teste Grátis
                 </button>
@@ -145,7 +145,7 @@
             <!-- TELA 0: DEGUSTAÇÃO / DEMO GRÁTIS (ACESSO DIRETO SÓ COM E-MAIL + GOOGLE) -->
             <div id="authViewDemo" class="auth-view-pane">
                 <div class="auth-demo-badge">
-                    <i class="fa-solid fa-bolt"></i> 2 SCANS NO ORÁCULO + TODAS AS 4 ARMAS
+                    <i class="fa-solid fa-bolt"></i> 2 SCANS NO ORÁCULO + TODAS AS 5 ARMAS
                 </div>
                 <p class="auth-subtitle">Digite seu melhor e-mail abaixo para abrir o aplicativo agora (sem senha e sem cartão):</p>
 
@@ -179,6 +179,12 @@
 
                 <div class="auth-demo-footnote">
                     <span><i class="fa-solid fa-shield-halved"></i> 100% sigiloso · Diretrizes oficiais do Google · Seus prints nunca ficam salvos · Sem cartão</span>
+                </div>
+
+                <div style="margin-top:12px;text-align:center;">
+                    <button type="button" id="btnDemoGotoLogin" class="auth-btn-link-back" style="margin-top:0;font-size:12px;" data-hm-label="Demo: Já sou membro (Entrar)">
+                        <i class="fa-solid fa-unlock-keyhole"></i> Já comprou ou é membro oficial? <strong>Entrar / Primeiro Acesso</strong>
+                    </button>
                 </div>
             </div>
 
@@ -2141,7 +2147,7 @@
         <span id="toastMsg">Script copiado!</span>
     </div>
 
-    <script src="app.js?v=61.0"></script>
+    <script src="app.js?v=62.0"></script>
     <!-- VeroTrack Tracker -->
     <script src="https://api.ordemocultaclub.com/vt.js" data-page="app" defer></script>
 </body>

@@ -992,8 +992,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const tabDemo = document.getElementById('btnAuthTabDemo');
         const tabLogin = document.getElementById('btnAuthTabLogin');
         const tabActivate = document.getElementById('btnAuthTabActivate');
+        const navTabs = document.getElementById('authNavTabs');
         const gateKicker = document.getElementById('authGateKicker');
         const gateTitle = document.getElementById('authGateTitle');
+
+        const pGate = new URLSearchParams(window.location.search);
+        const isPureDemoEntry = (
+            pGate.get('demo') === '1' ||
+            pGate.get('teste') === '1' ||
+            (document.referrer || '').toLowerCase().includes('/ordem')
+        ) && pGate.get('acesso') !== '1' && pGate.get('login') !== '1';
 
         if (appContainer) appContainer.classList.add('auth-locked');
         if (gateOverlay) gateOverlay.classList.remove('hidden');
@@ -1010,23 +1018,26 @@ document.addEventListener('DOMContentLoaded', () => {
         [tabDemo, tabLogin, tabActivate].forEach(t => t && t.classList.remove('active'));
 
         if (viewName === 'activate') {
+            if (navTabs) navTabs.classList.remove('hidden');
             if (viewActivate) viewActivate.classList.remove('hidden');
             if (tabActivate) tabActivate.classList.add('active');
             if (emailNotice) emailNotice.classList.remove('hidden');
             if (gateKicker) gateKicker.innerHTML = '<i class="fa-solid fa-shield-halved"></i> PORTAL OFICIAL DA ORDEM';
             if (gateTitle) gateTitle.textContent = 'Acesso à Ordem Oculta';
         } else if (viewName === 'login') {
+            if (navTabs) navTabs.classList.remove('hidden');
             if (viewLogin) viewLogin.classList.remove('hidden');
             if (tabLogin) tabLogin.classList.add('active');
             if (emailNotice) emailNotice.classList.remove('hidden');
             if (gateKicker) gateKicker.innerHTML = '<i class="fa-solid fa-shield-halved"></i> PORTAL OFICIAL DA ORDEM';
             if (gateTitle) gateTitle.textContent = 'Acesso à Ordem Oculta';
         } else {
+            if (navTabs) navTabs.classList.toggle('hidden', isPureDemoEntry);
             if (viewDemo) viewDemo.classList.remove('hidden');
             if (tabDemo) tabDemo.classList.add('active');
             if (emailNotice) emailNotice.classList.add('hidden');
             if (gateKicker) gateKicker.innerHTML = '<i class="fa-solid fa-bolt"></i> ACESSO GRATUITO LIBERADO';
-            if (gateTitle) gateTitle.textContent = 'Libere Seus 2 Scans + 4 Armas Grátis';
+            if (gateTitle) gateTitle.textContent = 'Libere Seus 2 Scans + 5 Armas Grátis';
         }
     }
 
@@ -1073,6 +1084,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const btnGotoActivate = document.getElementById('btnGotoActivate');
         const btnBackToLogin = document.getElementById('btnBackToLogin');
+        const btnDemoGotoLogin = document.getElementById('btnDemoGotoLogin');
         const btnLogout = document.getElementById('btnMemberLogout');
 
         const demoErrBox = document.getElementById('authDemoError');
@@ -1330,6 +1342,21 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
+        if (btnDemoGotoLogin) {
+            btnDemoGotoLogin.addEventListener('click', () => {
+                stopPolling();
+                showAuthError(demoErrBox, '');
+                showAuthError(loginErrBox, '');
+                showAuthError(actErrBox, '');
+                const demoEmailVal = (document.getElementById('authDemoEmail')?.value || '').trim();
+                const loginEmailEl = document.getElementById('authLoginEmail');
+                if (demoEmailVal && loginEmailEl && !loginEmailEl.value) {
+                    loginEmailEl.value = demoEmailVal;
+                }
+                lockAppWithAuthGate('login');
+            });
+        }
+
         if (btnLogout) {
             btnLogout.addEventListener('click', () => {
                 stopPolling();
@@ -1379,7 +1406,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 }
                             } catch (fbErr) {}
                         }
-                        showToast('⚡ Acesso liberado! Seus 2 Scans + 4 Armas grátis estão prontos.');
+                        showToast('⚡ Acesso liberado! Seus 2 Scans + 5 Armas grátis estão prontos.');
                     } else if (data.demo_expired) {
                         showAuthError(demoErrBox, data.error || 'Sua consulta de Iniciação Gratuita já foi utilizada.');
                         setTimeout(() => {
