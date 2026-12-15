@@ -113,7 +113,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <link rel="stylesheet" href="style.css?v=53.0">
+    <link rel="stylesheet" href="style.css?v=54.0">
 </head>
 <body>
     <!-- ====================================================================
@@ -128,6 +128,8 @@
                 <i class="fa-solid fa-bolt"></i> ACESSO GRATUITO LIBERADO
             </div>
             <h2 class="auth-main-title" id="authGateTitle">Libere Seus 2 Scans + 5 Armas Grátis</h2>
+
+            <div id="webviewAuthBanner" class="webview-escape-banner webview-escape-compact hidden" data-webview-view=""></div>
 
             <!-- TABS SUPERIORES DE NAVEGAÇÃO -->
             <div class="auth-nav-tabs" id="authNavTabs">
@@ -625,6 +627,8 @@
                     </button>
                 </div>
 
+                <div id="webviewOraculoBanner" class="webview-escape-banner hidden" data-webview-view="oraculo"></div>
+
                 <!-- Upload Dropzone & File Picker -->
                 <div class="upload-card" id="dropzone">
                     <input type="file" id="fileInput" accept="image/*" class="file-input-hidden">
@@ -998,6 +1002,8 @@
                         <label class="desf-label" for="desfTopicInput"><i class="fa-regular fa-comment-dots"></i> 4. EXPLIQUE A CONVERSA OU MANDE O PRINT (OPCIONAL)</label>
                         <textarea id="desfTopicInput" class="desf-text-input desf-textarea" rows="3" placeholder="Ex: Estávamos falando de viagem no WhatsApp e eu chamei pra um café sexta, ela visualizou e não respondeu..."></textarea>
 
+                        <div id="webviewDesfBanner" class="webview-escape-banner hidden" data-webview-view="desfibrilador"></div>
+
                         <div class="desf-print-strip">
                             <input type="file" id="desfFileInput" accept="image/*" hidden>
                             <button type="button" class="desf-print-btn" id="desfPrintTrigger">
@@ -1304,6 +1310,8 @@
                         <span>Tinder</span>
                     </button>
                 </div>
+
+                <div id="webviewProfileEvalBanner" class="webview-escape-banner hidden" data-webview-view="profile_eval"></div>
 
                 <!-- Formulário de Uploads -->
                 <div class="pe-form-card" id="peFormCard" data-hm-section="Avaliador: Upload de Fotos">
@@ -2148,7 +2156,7 @@
         <span id="toastMsg">Script copiado!</span>
     </div>
 
-    <script src="app.js?v=62.0"></script>
+    <script src="app.js?v=63.0"></script>
     <!-- VeroTrack Tracker -->
     <script src="https://api.ordemocultaclub.com/vt.js" data-page="app" defer></script>
 </body>

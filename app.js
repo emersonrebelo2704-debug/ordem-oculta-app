@@ -215,6 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Inicialização
     function init() {
+        setupWebViewEscapeBanners();
         setupMemberAuthGate();
         setupNavigation();
         setupHubHomeAndViews();
@@ -1041,6 +1042,95 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    let pendingOpenView = '';
+
+    function isInAppWebView() {
+        const ua = navigator.userAgent || navigator.vendor || window.opera || '';
+        return /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Line\/|TikTok|BytedanceWebview|Musical_ly|Snapchat|Twitter|wv\)/i.test(ua);
+    }
+
+    function isAndroidDevice() {
+        return /Android/i.test(navigator.userAgent || '');
+    }
+
+    function isIOSDevice() {
+        return /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    }
+
+    function buildChromeIntentUrl(viewKey) {
+        const dest = new URL(window.location.href);
+        dest.hash = '';
+        dest.searchParams.delete('ht');
+        dest.searchParams.delete('open_view');
+        if (viewKey) dest.searchParams.set('open_view', viewKey);
+        const tok = (localStorage.getItem('ordem_auth_token') || '').trim();
+        if (tok.length >= 16) dest.searchParams.set('ht', tok);
+        return (
+            'intent://' + dest.host + dest.pathname + dest.search +
+            '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
+            encodeURIComponent(dest.toString()) + ';end;'
+        );
+    }
+
+    function setupWebViewEscapeBanners() {
+        if (!isInAppWebView()) return;
+        const banners = [
+            document.getElementById('webviewAuthBanner'),
+            document.getElementById('webviewOraculoBanner'),
+            document.getElementById('webviewProfileEvalBanner'),
+            document.getElementById('webviewDesfBanner')
+        ].filter(Boolean);
+
+        const android = isAndroidDevice();
+        banners.forEach((banner) => {
+            const viewKey = banner.dataset.webviewView || '';
+            const isCompact = banner.classList.contains('webview-escape-compact');
+
+            if (android) {
+                if (isCompact) {
+                    banner.innerHTML = `
+                        <p class="webview-escape-body">Navegador interno do Instagram detectado. Abra no Chrome para liberar o login Google (1 clique) e enviar prints sem travar:</p>
+                        <button type="button" class="webview-chrome-btn" data-hm-label="Abrir no Chrome (Auth)">
+                            <i class="fa-brands fa-chrome"></i>
+                            <span>Abrir no Chrome (Recomendado)</span>
+                        </button>
+                    `;
+                } else {
+                    banner.innerHTML = `
+                        <div class="webview-escape-head">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <strong>Galeria travou ou marcou dezenas de fotos?</strong>
+                        </div>
+                        <p class="webview-escape-body">O navegador interno do Instagram limita a galeria do Android. Abra no Chrome em 1 toque para enviar seu print normal (você continua logado):</p>
+                        <button type="button" class="webview-chrome-btn" data-hm-label="Abrir no Chrome (Upload)">
+                            <i class="fa-brands fa-chrome"></i>
+                            <span>Abrir no Chrome e enviar print</span>
+                        </button>
+                        <p class="webview-escape-tip">Ou, se preferir ficar aqui, toque em «Permitir todas» quando o Instagram pedir acesso às fotos.</p>
+                    `;
+                }
+                const btn = banner.querySelector('.webview-chrome-btn');
+                if (btn) {
+                    btn.addEventListener('click', () => {
+                        triggerHaptic(20);
+                        window.location.href = buildChromeIntentUrl(viewKey);
+                    });
+                }
+            } else {
+                const iosHint = isIOSDevice() ? 'iPhone' : 'navegador';
+                banner.innerHTML = `
+                    <div class="webview-escape-head">
+                        <i class="fa-solid fa-compass"></i>
+                        <strong>Dica para enviar prints sem travar</strong>
+                    </div>
+                    <p class="webview-escape-body">No navegador do Instagram (${iosHint}) a galeria pode falhar. Toque nos <strong>3 pontinhos (⋯)</strong> no canto superior direito e escolha <strong>«Abrir no navegador»</strong>.</p>
+                `;
+            }
+
+            banner.classList.remove('hidden');
+        });
+    }
+
     function unlockAppForMember(token, member) {
         if (token) {
             localStorage.setItem('ordem_auth_token', token);
@@ -1053,6 +1143,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (gateOverlay) gateOverlay.classList.add('hidden');
         if (appContainer) appContainer.classList.remove('auth-locked');
         if (typeof updateRestoreLastScanBar === 'function') updateRestoreLastScanBar();
+        if (pendingOpenView) {
+            const targetViewKey = pendingOpenView;
+            pendingOpenView = '';
+            setTimeout(() => {
+                if (typeof window.__ordemOpenToolByKey === 'function') {
+                    window.__ordemOpenToolByKey(targetViewKey);
+                }
+            }, 0);
+        }
     }
 
     function setupMemberAuthGate() {
@@ -1163,11 +1262,6 @@ document.addEventListener('DOMContentLoaded', () => {
         // =====================================================================
         // GOOGLE ONE-TAP & SIGN-IN (1 CLIQUE) + DETECÇÃO DE WEBVIEW (IG/FB)
         // =====================================================================
-        function isInAppWebView() {
-            const ua = navigator.userAgent || navigator.vendor || window.opera || '';
-            return /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Line\/|TikTok|BytedanceWebview|Musical_ly|Snapchat|Twitter|wv\)/i.test(ua);
-        }
-
         function hideGoogleAuthWrappers() {
             const gDemoWrap = document.getElementById('authGoogleDemoWrap');
             const gLoginWrap = document.getElementById('authGoogleLoginWrap');
@@ -1303,6 +1397,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const urlParams = new URLSearchParams(window.location.search);
+        const handoffToken = (urlParams.get('ht') || '').trim();
+        pendingOpenView = (urlParams.get('open_view') || '').trim();
+        if (handoffToken.length >= 16) {
+            try { localStorage.setItem('ordem_auth_token', handoffToken); } catch (e) {}
+        }
+        if (urlParams.has('ht') || urlParams.has('open_view')) {
+            try {
+                const cleanUrl = new URL(window.location.href);
+                cleanUrl.searchParams.delete('ht');
+                cleanUrl.searchParams.delete('open_view');
+                window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+            } catch (e) {}
+        }
         const refLower = (document.referrer || '').toLowerCase();
         const fromSalesPage = refLower.includes('/ordem');
         const isDemoUrl = urlParams.get('demo') === '1' || urlParams.get('teste') === '1' || fromSalesPage;
@@ -1785,6 +1892,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 switchToolView(viewHub);
             });
         });
+
+        window.__ordemOpenToolByKey = function(key) {
+            const map = {
+                oraculo: viewOraculo,
+                profile_eval: viewProfileEval,
+                desfibrilador: viewDesfibrilador,
+                coach: viewCoach,
+                friendzone: viewFriendzone
+            };
+            if (map[key]) switchToolView(map[key]);
+        };
 
         // Se clicar em Início no Bottom Nav, sempre retorna para o Hub principal
         const homeNavBtn = document.querySelector('.nav-item[data-tab="tab-scanner"]');
@@ -2424,8 +2542,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (printTrigger && fileInput) {
+            let lastDesfPickerOpenAt = 0;
             printTrigger.addEventListener('click', () => {
                 triggerHaptic();
+                const now = Date.now();
+                if (now - lastDesfPickerOpenAt < 600) return;
+                lastDesfPickerOpenAt = now;
                 fileInput.click();
             });
 
@@ -3054,9 +3176,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Dropzone & Manipulação de Arquivo
     function setupDropzone() {
         const { dropzone, fileInput, btnClearImage } = elements;
+        let lastPickerOpenAt = 0;
 
         dropzone.addEventListener('click', (e) => {
-            if (e.target.closest('#btnClearImage')) return;
+            if (e.target === fileInput || e.target.closest('#btnClearImage')) return;
             const isDemo = localStorage.getItem('ordem_is_demo') === '1';
             const dq = getStoredDemoQuotas();
             const cooldownSec = (isDemo && dq && dq.scan_used === 1) ? getLiveScanCooldownSeconds(dq) : 0;
@@ -3070,6 +3193,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 warnModal.classList.remove('hidden');
                 return;
             }
+            const now = Date.now();
+            if (now - lastPickerOpenAt < 600) return;
+            lastPickerOpenAt = now;
             fileInput.click();
         });
 
