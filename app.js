@@ -558,7 +558,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (descEl) {
                 descEl.innerHTML = opts.customDesc
                     ? escapeHtml(opts.customDesc)
-                    : 'Você já comprovou o poder do Mestre na prática. Escolha seu plano oficial abaixo para liberar <strong>Scans Ilimitados</strong> e acesso total às 4 ferramentas:';
+                    : 'Você já comprovou o poder do Mestre na prática. Escolha seu plano oficial abaixo para liberar <strong>Scans Ilimitados</strong> e acesso total às 5 ferramentas:';
             }
             if (cooldownBox) cooldownBox.classList.add('hidden');
             if (demoPlansBox) demoPlansBox.classList.remove('hidden');
@@ -2948,6 +2948,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 card.classList.add('active');
                 state.selectedPhase = phaseKey;
 
+                // Ajusta automaticamente o submodo mais provável para a fase escolhida
+                const autoSubmode = (phaseKey === 'invasao') ? 'story' : (['conducao', 'extracao', 'fechamento'].includes(phaseKey) ? 'chat' : null);
+                if (autoSubmode && state.selectedSubmode !== autoSubmode) {
+                    state.selectedSubmode = autoSubmode;
+                    elements.submodeCards.forEach(sc => {
+                        sc.classList.toggle('active', sc.dataset.submode === autoSubmode);
+                    });
+                }
+
                 updatePhaseBanner(phaseKey);
 
                 // Se houver arquivo selecionado, atualiza o label do botão
@@ -2959,6 +2968,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (state.selectedBase64 && !elements.resultsContainer.classList.contains('hidden')) {
                     elements.btnLabel.textContent = `RE-DECODIFICAR NA ${phaseDefinitions[phaseKey].badge}`;
                     showToast('Fase alterada. Toque em decodificar para nova leitura do print.');
+                } else if (!state.selectedBase64) {
+                    const targetEl = elements.dropzone || document.querySelector('.submode-container');
+                    if (targetEl && typeof targetEl.scrollIntoView === 'function') {
+                        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    showToast('Fase selecionada! Agora toque abaixo para enviar seu print.');
                 }
             });
         });

@@ -902,7 +902,7 @@ Você está vendo diretamente a foto/story enviada pelo Membro da Ordem para cri
 1. CHECAGEM DE NITIDEZ E TIPO DE PRINT (OBRIGATÓRIO ANTES DE RESPONDER):
 ═══════════════════════════════════════════════════════════════════════
 • VISIBILIDADE ("legivel"): Fundos claros, paredes brancas, cama branca ou fotos minimalistas claras são 100% legíveis. Só defina "legivel": false se a imagem INTEIRA estiver literalmente em branco/vazia, toda preta, ou borrada/cortada a ponto de ser impossível enxergar qualquer pessoa, cenário ou legenda; nesse caso preencha "motivo_ilegivel" e "recomendacao" e deixe "options": []. NUNCA invente ou deduza objetos que não estão visíveis.
-• SEPARAÇÃO ESTRITA DE MOTOR ("is_actually_chat"): Se a imagem NÃO for uma foto/story e for inequivocamente um print de conversa de chat (balões de WhatsApp, Direct ou Tinder trocados esquerda/direita), defina "is_actually_chat": true e pare por aí (não invente abordagem de foto para print de chat). Caso contrário, defina "is_actually_chat": false.
+• SEPARAÇÃO ESTRITA DE MOTOR ("is_actually_chat"): Se a imagem NÃO for uma foto/story e for inequivocamente um print de conversa de chat (balões de WhatsApp, Direct ou Tinder trocados esquerda/direita), defina "is_actually_chat": true e MANTENHA "legivel": true (para o sistema redirecionar automaticamente ao motor de conversa sem rejeitar o print do usuário). Caso contrário, defina "is_actually_chat": false.
 • FIDELIDADE VISUAL ("cena_observada"): Descreva apenas o que está realmente visível na foto e eventual legenda escrita no Story. Nunca mencione "elevador" em selfies de espelho e nunca invente cenário ou objeto inexistente.
 • IGNORE O RELÓGIO DA BARRA SUPERIOR DO CELULAR (ERRO CRÍTICO A EVITAR): O horário que aparece no topo da tela (barra de status do celular, ao lado de bateria, Wi-Fi, 5G ou sinal) é SEMPRE o horário do celular do Membro no momento em que tirou o print — NUNCA é o horário em que ela tirou ou postou a foto/Story! JAMAIS cite, mencione ou presuma o horário do dia/noite com base no relógio da barra superior do telefone (nunca diga "às 19h", "essa hora da noite", "tão cedo" baseado no relógio do print). Baseie-se apenas no que está visível na foto em si (ex.: produção arrumada, barzinho, praia de dia, luz noturna).
 • PRECISÃO DE ROUPA (NUNCA CONFUNDA VESTIDO COM BLUSA NEM CHUTE A PEÇA): Antes de mencionar qualquer peça de roupa, analise com extremo cuidado a silhueta inteira dos ombros até a cintura, quadril e pernas. Se o tecido desce contínuo da parte de cima até o quadril/coxas/pernas sem divisão de calça ou saia separada, é VESTIDO (ou macacão) — JAMAIS chame vestido de "blusa", "camiseta" ou "camisa"! Se a foto estiver cortada no busto/cintura ou houver QUALQUER dúvida sobre se a peça é vestido, blusa, body ou macacão, NUNCA chute o nome da peça — use sempre termos certeiros e elegantes como "esse look", "essa produção" ou "essa cor". No campo "cena_observada", identifique a roupa com precisão real (ex.: "vestido preto" ou "look escuro com enquadramento cortado na cintura").
@@ -1034,7 +1034,7 @@ Você está vendo diretamente o print da conversa enviado pelo Membro da Ordem.
 ═══════════════════════════════════════════════════════════════════════
 • REGRA DE OURO: NUNCA deduza, complete, chute ou invente palavras que você não consegue ler com clareza nos balões!
 • Se o texto das mensagens estiver borrado, pequeno demais para ler com segurança, cortado ou obscuro, defina IMEDIATAMENTE "legivel": false, explique em "motivo_ilegivel" (ex: "Texto das últimas mensagens está borrado/ilegível") + "recomendacao", e retorne "options": []. É mil vezes melhor pedir um print nítido do que deduzir conversa errada.
-• SEPARAÇÃO ESTRITA DE MOTOR ("is_actually_story"): Se a imagem NÃO tiver balões de conversa trocados e for apenas uma foto/story puro sem diálogo, defina "is_actually_story": true e pare por aí. Caso contrário, defina "is_actually_story": false.
+• SEPARAÇÃO ESTRITA DE MOTOR ("is_actually_story"): Se a imagem NÃO tiver balões de conversa trocados e for apenas uma foto/story puro sem diálogo, defina "is_actually_story": true e MANTENHA "legivel": true (para o sistema redirecionar automaticamente ao motor de fotos/stories sem rejeitar o print do usuário). Caso contrário, defina "is_actually_story": false.
 • QUEM FALOU O QUÊ:
   - Balões alinhados à ESQUERDA = [ELA]
   - Balões alinhados à DIREITA = [ELE] (o Membro)
@@ -1348,7 +1348,7 @@ if ($action === 'auth-register-demo') {
         exit;
     }
 
-    // Novo cadastro Demo (1 teste em cada uma das 4 ferramentas + 2º Scan liberado após 30 min = 5 testes totais)
+    // Novo cadastro Demo (2 Scans Oráculo + Coach + Desfibrilador + Rota de Fuga + 2 tokens Avaliador = 7 créditos iniciais)
     $passwordHash = ($password !== '' && strlen($password) >= 4) ? password_hash($password, PASSWORD_DEFAULT) : '';
     $newMember = [
         'name' => $name !== '' ? $name : 'Iniciado da Ordem',
@@ -1361,11 +1361,12 @@ if ($action === 'auth-register-demo') {
             'first_scan_at' => null,
             'coach_used' => 0,
             'desfibrilador_used' => 0,
-            'friendzone_used' => 0
+            'friendzone_used' => 0,
+            'profile_eval_used' => 0
         ],
-        'creditos_plano' => 5,
+        'creditos_plano' => 7,
         'creditos_avulsos' => 0,
-        'credits_added' => 5,
+        'credits_added' => 7,
         'password_hash' => $passwordHash,
         'created_at' => gmdate('c'),
         'updated_at' => gmdate('c'),
@@ -1577,13 +1578,21 @@ if ($action === 'scan') {
     $actualMotor = $submode;
     if ($submode === 'chat') {
         $result = runChatConversationMasterAI($image, $phase, $previousOptions, $isRegenerate, false);
-        if ($result['success'] && !empty($result['data']['is_actually_story']) && (!isset($result['data']['legivel']) || $result['data']['legivel'] !== false)) {
+        $d = $result['data'] ?? [];
+        $errHint = strtolower((string)(($d['motivo_ilegivel'] ?? '') . ' ' . ($d['recomendacao'] ?? '')));
+        $looksLikeStoryMismatch = !empty($d['is_actually_story'])
+            || (isset($d['legivel']) && $d['legivel'] === false && (strpos($errHint, 'story') !== false || strpos($errHint, 'foto') !== false || strpos($errHint, 'perfil') !== false) && strpos($errHint, 'balões') === false);
+        if ($result['success'] && $looksLikeStoryMismatch) {
             $actualMotor = 'story';
             $result = runPhotoStoryMasterAI($image, $phase, $previousOptions, $isRegenerate, false);
         }
     } else {
         $result = runPhotoStoryMasterAI($image, $phase, $previousOptions, $isRegenerate, false);
-        if ($result['success'] && !empty($result['data']['is_actually_chat']) && (!isset($result['data']['legivel']) || $result['data']['legivel'] !== false)) {
+        $d = $result['data'] ?? [];
+        $errHint = strtolower((string)(($d['motivo_ilegivel'] ?? '') . ' ' . ($d['recomendacao'] ?? '')));
+        $looksLikeChatMismatch = !empty($d['is_actually_chat'])
+            || (isset($d['legivel']) && $d['legivel'] === false && (strpos($errHint, 'chat') !== false || strpos($errHint, 'conversa') !== false || strpos($errHint, 'balões') !== false || strpos($errHint, 'whatsapp') !== false || strpos($errHint, 'direct') !== false));
+        if ($result['success'] && $looksLikeChatMismatch) {
             $actualMotor = 'chat';
             $result = runChatConversationMasterAI($image, $phase, $previousOptions, $isRegenerate, false);
         }
