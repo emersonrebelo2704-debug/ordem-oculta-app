@@ -1134,8 +1134,95 @@ PROMPT;
     }
 
     $temp = $strictRetry ? 0.95 : (($isRegenerate || !empty($previousOptions)) ? 0.85 : 0.55);
-    $chatVisionModels = ['google/gemini-3.8-flash', 'openai/gpt-4.1-mini', 'anthropic/claude-haiku-4.5'];
+    $chatVisionModels = ['anthropic/claude-haiku-4.5', 'openai/gpt-4.1', 'google/gemini-3.8-flash'];
     return callOpenRouter($chatSystem, $chatUser, $image, $temp, 2000, $chatVisionModels);
+}
+
+function isLastChatMessageFromUser(array $scanData): bool {
+    $leitura = $scanData['leitura_exata'] ?? null;
+    if (!is_array($leitura)) return false;
+
+    $quem = strtoupper(trim((string)($leitura['quem_enviou_ultima'] ?? '')));
+    if ($quem === 'ELE') return true;
+
+    $lado = strtoupper(trim((string)($leitura['lado_ultima_mensagem'] ?? '')));
+    if ($lado === 'DIREITA') return true;
+
+    $msgs = $leitura['mensagens_transcritas'] ?? null;
+    if (is_array($msgs) && !empty($msgs)) {
+        $reversed = array_reverse($msgs);
+        foreach ($reversed as $m) {
+            $t = ltrim((string)$m);
+            if ($t === '') continue;
+            if (stripos($t, '[ELE]') === 0) return true;
+            break;
+        }
+    }
+    return false;
+}
+
+function runFollowupAfterSelfMessageMasterAI(array $leitura, string $phase, array $previousOptions = [], bool $isRegenerate = false, bool $strictRetry = false): array {
+    $msgs = is_array($leitura['mensagens_transcritas'] ?? null) ? $leitura['mensagens_transcritas'] : [];
+    $transcript = implode("\n", array_map('strval', $msgs));
+    $ultimaEle = trim((string)($leitura['ultima_mensagem_texto'] ?? ''));
+    if ($ultimaEle === '') {
+        foreach (array_reverse($msgs) as $m) {
+            if (stripos(ltrim((string)$m), '[ELE]') === 0) {
+                $ultimaEle = trim(preg_replace('/^\[ELE\]\s*:?\s*/i', '', (string)$m));
+                break;
+            }
+        }
+    }
+    $ultimaEla = trim((string)($leitura['ultima_mensagem_dela'] ?? ''));
+
+    $phaseInstruction = ($phase !== 'auto' && $phase !== '')
+        ? "Calibre as 3 respostas para a fase '{$phase}' mantendo 100% de conexão com o histórico real."
+        : "Classifique a fase ideal ('conducao' para Fase II, 'extracao' para Fase III, ou 'fechamento' para Fase IV).";
+
+    $sys = <<<PROMPT
+Você é "O Mestre da Sedução" da plataforma "Ordem Oculta — O Segredo das Respostas Imediatas".
+
+SITUAÇÃO CRÍTICA DO PRINT (REGRA INQUEBRÁVEL):
+A ÚLTIMA mensagem enviada no chat foi mandada PELO PRÓPRIO HOMEM ([ELE]): "{$ultimaEle}".
+A mulher ([ELA]) AINDA NÃO RESPONDEU depois disso.
+
+PROIBIÇÃO ABSOLUTA:
+• JAMAIS responda como se [ELA] tivesse perguntado "{$ultimaEle}"!
+• Por exemplo: se [ELE] mandou "Como tá aí", NUNCA escreva "Tudo bem por aqui", "Tranquilo por aqui", "Aqui tudo na paz", etc. — quem perguntou isso foi ELE, não ela!
+• JAMAIS cobre resposta ("e aí, não vai responder?", "sumiu?").
+• Entregue 3 mensagens de CONTINUIDADE LEVE / QUEBRA DE SILÊNCIO que avancem a conversa a partir do último assunto real dela ("{$ultimaEla}") ou tragam uma observação leve/envolvente como se ele tivesse lembrado de algo natural.
+• Cada resposta deve ter entre 6 e 20 palavras, português brasileiro natural (25–42 anos), zero "vibe/energia/top", zero frase de coach, zero menção a "IA".
+• {$phaseInstruction}
+
+Responda EXCLUSIVAMENTE em JSON puro:
+{
+  "intel": {
+    "detected_platform": "whatsapp",
+    "detected_submode": "chat",
+    "detected_phase_key": "conducao",
+    "phase": "Fase II: A Condução & Tensão",
+    "diagnosis": "Deixe claro logo na 1ª frase que a última mensagem do print (\"{$ultimaEle}\") foi enviada por você e ela ainda não respondeu; explique em 1 frase curta como quebrar o silêncio sem parecer carente.",
+    "termometro": "Aguardando Resposta (Quebra de Silêncio)",
+    "gancho": "Retomada leve após a última fala dela"
+  },
+  "options": [
+    { "badge": "Leitura & Subtexto", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." },
+    { "badge": "Push-Pull / Tensão", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." },
+    { "badge": "Curta & Direta", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." }
+  ]
+}
+PROMPT;
+
+    $usr = "TRANSCRIÇÃO DO PRINT:\n{$transcript}\n\nÚLTIMA FALA DELA ([ELA]): \"{$ultimaEla}\"\nÚLTIMA MENSAGEM DELE ([ELE], sem resposta ainda): \"{$ultimaEle}\"\n\nGere o diagnóstico (avisando que a última mensagem foi dele) e 3 opções de continuidade/quebra de silêncio que NÃO respondam à frase dele.";
+    if (!empty($previousOptions) || $isRegenerate) {
+        $prevBlock = !empty($previousOptions)
+            ? "\nOPÇÕES ANTERIORES PROIBIDAS DE REPETIR:\n- " . implode("\n- ", $previousOptions)
+            : '';
+        $usr .= ($strictRetry ? "\nATENÇÃO: crie 3 ângulos 100% novos." : "\nGere 3 opções inéditas.") . $prevBlock;
+    }
+
+    $temp = $strictRetry ? 0.92 : ($isRegenerate ? 0.82 : 0.65);
+    return callOpenRouter($sys, $usr, null, $temp, 1600, ['anthropic/claude-haiku-4.5', 'openai/gpt-4.1', 'google/gemini-3.8-flash']);
 }
 
 function runOraculoTextMasterAI(string $textContext, string $phase, string $submode, array $previousOptions = [], bool $isRegenerate = false, bool $strictRetry = false): array {
@@ -1151,7 +1238,7 @@ function runOraculoTextMasterAI(string $textContext, string $phase, string $subm
 Você é "O Mestre da Sedução", especialista em RESPOSTAS DE WHATSAPP, DIRECT E TINDER da plataforma "Ordem Oculta — O Segredo das Respostas Imediatas".
 {$modeContext}
 
-1. LEITURA DE SUBTEXTO & REGRAS DE ORO:
+1. LEITURA DE SUBTEXTO & REGRAS DE OURO:
 • Nunca invente detalhes fora do que o Membro escreveu, mas explore com inteligência emocional, subtexto e curiosidade o que foi informado.
 • Proporção de investimento: se ela escreveu curto, NUNCA responda com textão. Cada resposta deve ter entre 6 e 20 palavras.
 • Se ela fez teste de postura, joguinho ou deu desculpa vaga, NUNCA fique na defensiva — use leveza, humor tranquilo ou mude o quadro com elegância.
@@ -1695,6 +1782,17 @@ if ($action === 'scan') {
     $didRetry = false;
     $scanData = $result['data'] ?? [];
     $isReadable = !isset($scanData['legivel']) || $scanData['legivel'] !== false;
+    if ($actualMotor === 'chat' && $isReadable && isLastChatMessageFromUser($scanData)) {
+        $fixed = runFollowupAfterSelfMessageMasterAI($scanData['leitura_exata'], $phase, $previousOptions, $isRegenerate, false);
+        if (!empty($fixed['success']) && !empty($fixed['data']['options']) && count($fixed['data']['options']) >= 3) {
+            if (!empty($fixed['data']['intel']) && is_array($fixed['data']['intel'])) {
+                $scanData['intel'] = $fixed['data']['intel'];
+            }
+            $scanData['options'] = $fixed['data']['options'];
+            $result['data'] = $scanData;
+            $result['model'] = (string)($result['model'] ?? '') . ' -> self-last-guard:' . (string)($fixed['model'] ?? '');
+        }
+    }
     if ($isRegenerate && $isReadable && !empty($previousOptions) && areOptionsTooSimilarToPrevious($scanData['options'] ?? [], $previousOptions)) {
         $rejectedTexts = [];
         foreach (($scanData['options'] ?? []) as $opt) {
@@ -1705,6 +1803,19 @@ if ($action === 'scan') {
         $retryBanned = array_slice(array_values(array_unique(array_merge($previousOptions, $rejectedTexts))), 0, 15);
         if ($actualMotor === 'text') {
             $retryResult = runOraculoTextMasterAI($textContext, $phase, $submode, $retryBanned, true, true);
+        } elseif ($actualMotor === 'chat' && isLastChatMessageFromUser($scanData)) {
+            $retryFixed = runFollowupAfterSelfMessageMasterAI($scanData['leitura_exata'], $phase, $retryBanned, true, true);
+            $retryResult = $scanData;
+            if (!empty($retryFixed['success']) && !empty($retryFixed['data']['options']) && count($retryFixed['data']['options']) >= 3) {
+                $retryMerged = $scanData;
+                if (!empty($retryFixed['data']['intel']) && is_array($retryFixed['data']['intel'])) {
+                    $retryMerged['intel'] = $retryFixed['data']['intel'];
+                }
+                $retryMerged['options'] = $retryFixed['data']['options'];
+                $retryResult = ['success' => true, 'data' => $retryMerged, 'model' => (string)($result['model'] ?? '') . ' -> retry-self-last:' . (string)($retryFixed['model'] ?? '')];
+            } else {
+                $retryResult = ['success' => false];
+            }
         } else {
             $retryResult = ($actualMotor === 'chat')
                 ? runChatConversationMasterAI($image, $phase, $retryBanned, true, true)

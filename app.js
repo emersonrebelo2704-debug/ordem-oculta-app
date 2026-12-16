@@ -232,6 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setupSubmodeSelector();
         setupDropzone();
         setupOraculoTextFallback();
+        setupOraculoAdvancedAccordion();
         setupClipboardPaste();
         setupPlansTab();
         setupArsenalAndModals();
@@ -1101,9 +1102,17 @@ document.addEventListener('DOMContentLoaded', () => {
         banners.forEach((banner) => {
             const viewKey = banner.dataset.webviewView || '';
             const isCompact = banner.classList.contains('webview-escape-compact');
+            const isSubtle = banner.classList.contains('webview-escape-subtle');
 
             if (android) {
-                if (isCompact) {
+                if (isSubtle) {
+                    banner.innerHTML = `
+                        <div class="webview-subtle-row">
+                            <span class="webview-subtle-text"><i class="fa-brands fa-chrome"></i> Galeria travou no Instagram?</span>
+                            <button type="button" class="webview-chrome-btn webview-chrome-link" data-hm-label="Abrir no Chrome (Upload)">Abrir no Chrome</button>
+                        </div>
+                    `;
+                } else if (isCompact) {
                     banner.innerHTML = `
                         <p class="webview-escape-body">Navegador interno do Instagram detectado. Abra no Chrome para liberar o login Google (1 clique) e enviar prints sem travar:</p>
                         <button type="button" class="webview-chrome-btn" data-hm-label="Abrir no Chrome (Auth)">
@@ -1134,13 +1143,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } else {
                 const iosHint = isIOSDevice() ? 'iPhone' : 'navegador';
-                banner.innerHTML = `
-                    <div class="webview-escape-head">
-                        <i class="fa-solid fa-compass"></i>
-                        <strong>Dica para enviar prints sem travar</strong>
-                    </div>
-                    <p class="webview-escape-body">No navegador do Instagram (${iosHint}) a galeria pode falhar. Toque nos <strong>3 pontinhos (⋯)</strong> no canto superior direito e escolha <strong>«Abrir no navegador»</strong>.</p>
-                `;
+                if (isSubtle) {
+                    banner.innerHTML = `
+                        <div class="webview-subtle-row">
+                            <span class="webview-subtle-text"><i class="fa-solid fa-compass"></i> Galeria travou? Toque nos <strong>3 pontinhos (⋯)</strong> → <strong>Abrir no navegador</strong>.</span>
+                        </div>
+                    `;
+                } else {
+                    banner.innerHTML = `
+                        <div class="webview-escape-head">
+                            <i class="fa-solid fa-compass"></i>
+                            <strong>Dica para enviar prints sem travar</strong>
+                        </div>
+                        <p class="webview-escape-body">No navegador do Instagram (${iosHint}) a galeria pode falhar. Toque nos <strong>3 pontinhos (⋯)</strong> no canto superior direito e escolha <strong>«Abrir no navegador»</strong>.</p>
+                    `;
+                }
             }
 
             banner.classList.remove('hidden');
@@ -3135,6 +3152,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 updatePhaseBanner(phaseKey);
 
+                // Recolhe o accordion de fases após escolher e volta ao upload
+                const advPanel = document.getElementById('oraculoAdvancedPanel');
+                const advBtn = document.getElementById('btnToggleOraculoAdvanced');
+                const advChev = document.getElementById('oraculoAdvancedChevron');
+                if (advPanel && !advPanel.classList.contains('hidden')) {
+                    advPanel.classList.add('hidden');
+                    if (advBtn) advBtn.setAttribute('aria-expanded', 'false');
+                    if (advChev) advChev.style.transform = 'rotate(0deg)';
+                }
+
                 // Se houver arquivo ou texto selecionado, atualiza o label do botão
                 if (hasOraculoInput()) {
                     elements.btnLabel.textContent = `DECODIFICAR ${phaseDefinitions[phaseKey].badge}`;
@@ -3198,6 +3225,36 @@ document.addEventListener('DOMContentLoaded', () => {
                 uploadTitle.textContent = 'Toque para carregar o print da Conversa / DM';
             }
         }
+        updateOraculoAdvancedSummary();
+    }
+
+    function updateOraculoAdvancedSummary() {
+        const el = document.getElementById('oraculoAdvancedSummary');
+        if (!el) return;
+        const modeLabel = state.selectedSubmode === 'chat'
+            ? 'Conversa / DM'
+            : (state.selectedPhase === 'auto' ? 'Story ou Conversa' : 'Story / Foto');
+        if (state.selectedPhase === 'auto') {
+            el.innerHTML = `Modo: <strong>Auto-Diagnóstico</strong> · ${modeLabel}`;
+        } else {
+            const def = phaseDefinitions[state.selectedPhase];
+            const badge = def ? def.badge : 'Fase';
+            el.innerHTML = `Modo: <strong>${escapeHtml(badge)}</strong> · ${modeLabel}`;
+        }
+    }
+
+    function setupOraculoAdvancedAccordion() {
+        const toggleBtn = document.getElementById('btnToggleOraculoAdvanced');
+        const panel = document.getElementById('oraculoAdvancedPanel');
+        const chevron = document.getElementById('oraculoAdvancedChevron');
+        if (!toggleBtn || !panel) return;
+        toggleBtn.addEventListener('click', () => {
+            triggerHaptic(10);
+            const willOpen = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !willOpen);
+            toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            if (chevron) chevron.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        });
     }
 
     // Dropzone & Manipulação de Arquivo

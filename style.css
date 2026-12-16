@@ -7399,3 +7399,123 @@ body {
     margin-top: 2px;
     flex-shrink: 0;
 }
+
+/* =========================================================================
+   ORÁCULO MOBILE ABOVE-THE-FOLD & ACCORDION DE FASES + WEBVIEW DISCRETO
+   ========================================================================= */
+.scanner-hero.scanner-hero-compact {
+    margin-bottom: 12px;
+    padding-top: 4px;
+}
+
+.scanner-hero.scanner-hero-compact .section-heading {
+    font-size: 21px;
+    line-height: 1.2;
+    margin-bottom: 4px;
+}
+
+.scanner-hero.scanner-hero-compact .section-desc {
+    font-size: 12.5px;
+    margin-bottom: 0;
+}
+
+.oraculo-advanced-wrap {
+    margin: 12px 0 14px;
+}
+
+.oraculo-advanced-toggle {
+    width: 100%;
+    background: rgba(17, 17, 22, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 10px 13px;
+    color: #e2e8f0;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.oraculo-advanced-toggle:hover,
+.oraculo-advanced-toggle[aria-expanded="true"] {
+    border-color: rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.06);
+}
+
+.oraculo-adv-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.oraculo-adv-left > i {
+    color: #fbbf24;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.oraculo-adv-left strong {
+    color: #fbbf24;
+}
+
+.oraculo-adv-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.oraculo-adv-right i {
+    font-size: 10px;
+    transition: transform 0.2s ease;
+}
+
+.oraculo-advanced-panel {
+    margin-top: 10px;
+}
+
+.webview-escape-banner.webview-escape-subtle {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 10px;
+    padding: 8px 11px;
+    margin: 10px 0 12px;
+}
+
+.webview-subtle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.webview-subtle-text {
+    font-size: 11.5px;
+    color: #94a3b8;
+    line-height: 1.35;
+}
+
+.webview-subtle-text i {
+    color: #fbbf24;
+    margin-right: 4px;
+}
+
+.webview-chrome-btn.webview-chrome-link {
+    width: auto;
+    margin-top: 0;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    box-shadow: none;
+    flex-shrink: 0;
+}
