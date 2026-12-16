@@ -12,6 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
         selectedFile: null,
         selectedBase64: null,
         oraculoText: '',
+        oraculoInputMode: 'print',
+        isGuestPreview: false,
         lastOptions: [],
         isScanning: false,
         scanCount: 0,
@@ -220,6 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Inicialização
     function init() {
+        applyAndroidWebViewFilePickerFix();
         setupWebViewEscapeBanners();
         setupMemberAuthGate();
         setupNavigation();
@@ -989,7 +992,57 @@ document.addEventListener('DOMContentLoaded', () => {
         refreshAllKiwifyCheckoutLinks();
     }
 
-    function lockAppWithAuthGate(targetView = 'demo') {
+    let pendingPostAuthAction = null;
+
+    function syncGuestHeaderUI(isGuest) {
+        const guestLoginBtn = document.getElementById('btnHeaderGuestLogin');
+        const creditsBadge = document.getElementById('headerCreditsBadge');
+        const profileBtn = document.getElementById('btnOpenProfileDrawer');
+        const logoutBtn = document.getElementById('btnMemberLogout');
+        if (guestLoginBtn) guestLoginBtn.classList.toggle('hidden', !isGuest);
+        if (creditsBadge) creditsBadge.classList.toggle('hidden', isGuest);
+        if (profileBtn) profileBtn.classList.toggle('hidden', isGuest);
+        if (logoutBtn) logoutBtn.classList.toggle('hidden', isGuest);
+    }
+
+    function enterGuestPreviewMode() {
+        state.isGuestPreview = true;
+        const appContainer = document.getElementById('app');
+        const gateOverlay = document.getElementById('authGateOverlay');
+        if (gateOverlay) gateOverlay.classList.add('hidden');
+        if (appContainer) appContainer.classList.remove('auth-locked');
+        syncGuestHeaderUI(true);
+
+        const strip = document.getElementById('oraculoDemoStatusStrip');
+        const stripTitle = document.getElementById('oraculoDemoStripTitle');
+        const stripSub = document.getElementById('oraculoDemoStripSub');
+        const stripBtn = document.getElementById('oraculoDemoStripBtn');
+        if (strip) strip.classList.remove('hidden');
+        if (stripTitle) stripTitle.textContent = 'Teste Grátis Liberado · 100% Sigiloso';
+        if (stripSub) stripSub.textContent = 'Envie seu print ou digite a conversa agora · Sem cartão';
+        if (stripBtn) stripBtn.classList.add('hidden');
+
+        const targetViewKey = pendingOpenView || 'oraculo';
+        pendingOpenView = '';
+        setTimeout(() => {
+            if (typeof window.__ordemOpenToolByKey === 'function') {
+                window.__ordemOpenToolByKey(targetViewKey);
+            }
+        }, 0);
+    }
+
+    function openAuthGateForUnlock(opts = {}) {
+        pendingPostAuthAction = typeof opts.onUnlocked === 'function' ? opts.onUnlocked : null;
+        lockAppWithAuthGate('demo', {
+            allowGuestClose: state.isGuestPreview,
+            customKicker: opts.kicker,
+            customTitle: opts.title,
+            customSubtitle: opts.subtitle,
+            customBtnLabel: opts.btnLabel
+        });
+    }
+
+    function lockAppWithAuthGate(targetView = 'demo', opts = null) {
         const appContainer = document.getElementById('app');
         const gateOverlay = document.getElementById('authGateOverlay');
         const viewDemo = document.getElementById('authViewDemo');
@@ -1003,6 +1056,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const navTabs = document.getElementById('authNavTabs');
         const gateKicker = document.getElementById('authGateKicker');
         const gateTitle = document.getElementById('authGateTitle');
+        const btnCloseGuest = document.getElementById('btnCloseGuestGate');
+        const demoSubtitle = document.querySelector('#authViewDemo .auth-subtitle');
+        const demoSubmitSpan = document.querySelector('#btnAuthDemoSubmit span');
+
+        const allowClose = !!(opts && opts.allowGuestClose && state.isGuestPreview);
+        if (btnCloseGuest) btnCloseGuest.classList.toggle('hidden', !allowClose);
 
         const pGate = new URLSearchParams(window.location.search);
         const isPureDemoEntry = (
@@ -1044,9 +1103,34 @@ document.addEventListener('DOMContentLoaded', () => {
             if (viewDemo) viewDemo.classList.remove('hidden');
             if (tabDemo) tabDemo.classList.add('active');
             if (emailNotice) emailNotice.classList.add('hidden');
-            if (gateKicker) gateKicker.innerHTML = '<i class="fa-solid fa-bolt"></i> ACESSO GRATUITO LIBERADO';
-            if (gateTitle) gateTitle.textContent = 'Libere Seus 2 Scans + 5 Armas Grátis';
+            if (gateKicker) {
+                gateKicker.innerHTML = (opts && opts.customKicker)
+                    ? `<i class="fa-solid fa-bolt"></i> ${escapeHtml(opts.customKicker)}`
+                    : '<i class="fa-solid fa-bolt"></i> ACESSO GRATUITO LIBERADO';
+            }
+            if (gateTitle) {
+                gateTitle.textContent = (opts && opts.customTitle)
+                    ? opts.customTitle
+                    : 'Libere Seus 2 Scans + 5 Armas Grátis';
+            }
+            if (demoSubtitle) {
+                demoSubtitle.textContent = (opts && opts.customSubtitle)
+                    ? opts.customSubtitle
+                    : 'Digite seu melhor e-mail abaixo para abrir o aplicativo agora (sem senha e sem cartão):';
+            }
+            if (demoSubmitSpan) {
+                demoSubmitSpan.textContent = (opts && opts.customBtnLabel)
+                    ? opts.customBtnLabel
+                    : 'ABRIR APP E TESTAR GRÁTIS ⚡';
+            }
         }
+    }
+
+    function applyAndroidWebViewFilePickerFix() {
+        if (!isAndroidDevice() || !isInAppWebView()) return;
+        document.querySelectorAll('#fileInput, #desfFileInput, #peBioInput, #peAvatarInput, .pe-grid-input').forEach((el) => {
+            el.removeAttribute('accept');
+        });
     }
 
     let pendingOpenView = '';
@@ -1171,11 +1255,24 @@ document.addEventListener('DOMContentLoaded', () => {
         if (member) {
             applyMemberEntitlements(member);
         }
+        state.isGuestPreview = false;
+        syncGuestHeaderUI(false);
+        const btnCloseGuest = document.getElementById('btnCloseGuestGate');
+        if (btnCloseGuest) btnCloseGuest.classList.add('hidden');
+
         const appContainer = document.getElementById('app');
         const gateOverlay = document.getElementById('authGateOverlay');
         if (gateOverlay) gateOverlay.classList.add('hidden');
         if (appContainer) appContainer.classList.remove('auth-locked');
         if (typeof updateRestoreLastScanBar === 'function') updateRestoreLastScanBar();
+
+        if (typeof pendingPostAuthAction === 'function') {
+            const fn = pendingPostAuthAction;
+            pendingPostAuthAction = null;
+            pendingOpenView = '';
+            setTimeout(() => fn(), 120);
+            return;
+        }
         if (pendingOpenView) {
             const targetViewKey = pendingOpenView;
             pendingOpenView = '';
@@ -1218,6 +1315,26 @@ document.addEventListener('DOMContentLoaded', () => {
         const btnBackToLogin = document.getElementById('btnBackToLogin');
         const btnDemoGotoLogin = document.getElementById('btnDemoGotoLogin');
         const btnLogout = document.getElementById('btnMemberLogout');
+        const btnHeaderGuestLogin = document.getElementById('btnHeaderGuestLogin');
+        const btnCloseGuestGate = document.getElementById('btnCloseGuestGate');
+
+        if (btnHeaderGuestLogin) {
+            btnHeaderGuestLogin.addEventListener('click', () => {
+                triggerHaptic(15);
+                pendingPostAuthAction = null;
+                lockAppWithAuthGate('login', { allowGuestClose: true });
+            });
+        }
+        if (btnCloseGuestGate) {
+            btnCloseGuestGate.addEventListener('click', () => {
+                triggerHaptic(12);
+                stopPolling();
+                pendingPostAuthAction = null;
+                const appContainer = document.getElementById('app');
+                if (gateOverlay) gateOverlay.classList.add('hidden');
+                if (appContainer) appContainer.classList.remove('auth-locked');
+            });
+        }
 
         const demoErrBox = document.getElementById('authDemoError');
         const loginErrBox = document.getElementById('authLoginError');
@@ -1715,7 +1832,11 @@ document.addEventListener('DOMContentLoaded', () => {
         // Verifica sessão existente ao abrir o app
         const savedToken = localStorage.getItem('ordem_auth_token') || '';
         if (!savedToken) {
-            lockAppWithAuthGate(initialView);
+            if (initialView === 'demo') {
+                enterGuestPreviewMode();
+            } else {
+                lockAppWithAuthGate(initialView);
+            }
             return;
         }
 
@@ -1735,11 +1856,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     unlockAppForMember(savedToken, data.member);
                 } else {
                     localStorage.removeItem('ordem_auth_token');
-                    lockAppWithAuthGate(initialView);
+                    if (initialView === 'demo') enterGuestPreviewMode();
+                    else lockAppWithAuthGate(initialView);
                 }
             } catch (err) {
-                // Em caso de erro de rede temporário, mantém bloqueado se não houver confirmação
-                lockAppWithAuthGate(initialView);
+                // Em caso de erro de rede temporário, libera visitante na Demo ou mantém login
+                if (initialView === 'demo') enterGuestPreviewMode();
+                else lockAppWithAuthGate(initialView);
             }
         })();
     }
@@ -1974,7 +2097,12 @@ document.addEventListener('DOMContentLoaded', () => {
     async function callOrdemEndpoint(apiType, payload) {
         const authToken = localStorage.getItem('ordem_auth_token') || '';
         if (!authToken) {
-            lockAppWithAuthGate('demo');
+            openAuthGateForUnlock({
+                kicker: '⚡ ANÁLISE PRONTA PARA LIBERAR',
+                title: 'Onde liberamos sua resposta do Mestre?',
+                subtitle: 'Informe seu melhor e-mail e WhatsApp abaixo para destravar sua análise gratuita na hora (sem cartão):',
+                btnLabel: 'DESTRAVAR ANÁLISE GRÁTIS ⚡'
+            });
             return {
                 success: false,
                 auth_required: true,
@@ -3261,6 +3389,34 @@ document.addEventListener('DOMContentLoaded', () => {
     function setupDropzone() {
         const { dropzone, fileInput, btnClearImage } = elements;
         let lastPickerOpenAt = 0;
+        let awaitingPickerFile = false;
+        const rescueBox = document.getElementById('oraculoGalleryRescue');
+        const btnRescueChrome = document.getElementById('btnRescueOpenChrome');
+
+        if (btnRescueChrome && isAndroidDevice() && isInAppWebView()) {
+            btnRescueChrome.classList.remove('hidden');
+            btnRescueChrome.addEventListener('click', () => {
+                triggerHaptic(20);
+                window.location.href = buildChromeIntentUrl('oraculo');
+            });
+        }
+
+        function checkPickerCancelled() {
+            if (!awaitingPickerFile) return;
+            setTimeout(() => {
+                if (awaitingPickerFile) {
+                    awaitingPickerFile = false;
+                    if (rescueBox && isInAppWebView() && !state.selectedBase64) {
+                        rescueBox.classList.remove('hidden');
+                    }
+                }
+            }, 450);
+        }
+
+        window.addEventListener('focus', checkPickerCancelled);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) checkPickerCancelled();
+        });
 
         dropzone.addEventListener('click', (e) => {
             if (e.target === fileInput || e.target.closest('#btnClearImage')) return;
@@ -3280,10 +3436,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const now = Date.now();
             if (now - lastPickerOpenAt < 600) return;
             lastPickerOpenAt = now;
+            awaitingPickerFile = true;
             fileInput.click();
         });
 
         fileInput.addEventListener('change', (e) => {
+            awaitingPickerFile = false;
+            if (rescueBox) rescueBox.classList.add('hidden');
             if (e.target.files && e.target.files[0]) {
                 handleFile(e.target.files[0]);
             }
@@ -3403,37 +3562,84 @@ document.addEventListener('DOMContentLoaded', () => {
 
     }
 
+    function syncOraculoActionBtn() {
+        if (!elements.btnScan || !elements.btnLabel) return;
+        if (hasOraculoInput()) {
+            elements.btnScan.disabled = false;
+            elements.btnLabel.textContent = `DECODIFICAR ${phaseDefinitions[state.selectedPhase].badge}`;
+        } else {
+            elements.btnScan.disabled = true;
+            elements.btnLabel.textContent = state.oraculoInputMode === 'text'
+                ? 'COLE OU DIGITE A CONVERSA'
+                : 'ENVIE O PRINT PARA DECODIFICAR';
+        }
+    }
+
     function setupOraculoTextFallback() {
+        const tabPrint = document.getElementById('tabOraculoPrint');
+        const tabText = document.getElementById('tabOraculoText');
         const toggleBtn = document.getElementById('btnToggleOraculoText');
         const panel = document.getElementById('oraculoTextPanel');
         const chevron = document.getElementById('oraculoTextChevron');
         const textInput = document.getElementById('oraculoTextInput');
         const clearBtn = document.getElementById('btnClearOraculoText');
-        if (!toggleBtn || !panel || !textInput) return;
+        const rescueBox = document.getElementById('oraculoGalleryRescue');
+        const btnRescueText = document.getElementById('btnRescueSwitchText');
+        if (!panel || !textInput) return;
 
-        toggleBtn.addEventListener('click', () => {
-            triggerHaptic(12);
-            const willOpen = panel.classList.contains('hidden');
-            panel.classList.toggle('hidden', !willOpen);
-            toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-            if (chevron) chevron.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
-            if (willOpen) {
+        function switchOraculoInputMode(mode) {
+            state.oraculoInputMode = mode === 'text' ? 'text' : 'print';
+            const isText = state.oraculoInputMode === 'text';
+
+            if (tabPrint) {
+                tabPrint.classList.toggle('active', !isText);
+                tabPrint.setAttribute('aria-selected', !isText ? 'true' : 'false');
+            }
+            if (tabText) {
+                tabText.classList.toggle('active', isText);
+                tabText.setAttribute('aria-selected', isText ? 'true' : 'false');
+            }
+            if (elements.dropzone) elements.dropzone.classList.toggle('hidden', isText);
+            if (rescueBox && isText) rescueBox.classList.add('hidden');
+            panel.classList.toggle('hidden', !isText);
+
+            if (isText) {
                 setTimeout(() => textInput.focus(), 60);
             }
-        });
+            syncOraculoActionBtn();
+        }
+
+        if (tabPrint) {
+            tabPrint.addEventListener('click', () => {
+                triggerHaptic(12);
+                switchOraculoInputMode('print');
+            });
+        }
+        if (tabText) {
+            tabText.addEventListener('click', () => {
+                triggerHaptic(12);
+                switchOraculoInputMode('text');
+            });
+        }
+        if (btnRescueText) {
+            btnRescueText.addEventListener('click', () => {
+                triggerHaptic(15);
+                switchOraculoInputMode('text');
+            });
+        }
+
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+                triggerHaptic(12);
+                switchOraculoInputMode(panel.classList.contains('hidden') ? 'text' : 'print');
+                if (chevron) chevron.style.transform = panel.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+            });
+        }
 
         textInput.addEventListener('input', () => {
             state.oraculoText = textInput.value.trim();
             if (clearBtn) clearBtn.classList.toggle('hidden', state.oraculoText.length === 0);
-            if (!state.selectedBase64) {
-                if (state.oraculoText.length >= 3) {
-                    elements.btnScan.disabled = false;
-                    elements.btnLabel.textContent = `DECODIFICAR ${phaseDefinitions[state.selectedPhase].badge}`;
-                } else {
-                    elements.btnScan.disabled = true;
-                    elements.btnLabel.textContent = 'ENVIE O PRINT PARA DECODIFICAR';
-                }
-            }
+            syncOraculoActionBtn();
         });
 
         if (clearBtn) {
@@ -3442,10 +3648,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 textInput.value = '';
                 state.oraculoText = '';
                 clearBtn.classList.add('hidden');
-                if (!state.selectedBase64) {
-                    elements.btnScan.disabled = true;
-                    elements.btnLabel.textContent = 'ENVIE O PRINT PARA DECODIFICAR';
-                }
+                syncOraculoActionBtn();
             });
         }
     }
@@ -3628,10 +3831,9 @@ document.addEventListener('DOMContentLoaded', () => {
         elements.previewImg.src = '';
         elements.previewWrapper.classList.add('hidden');
         elements.uploadPlaceholder.classList.remove('hidden');
-        elements.btnScan.disabled = true;
-        elements.btnLabel.textContent = 'ENVIE O PRINT PARA DECODIFICAR';
         elements.previewWrapper.classList.remove('scanning');
         elements.resultsContainer.classList.add('hidden');
+        syncOraculoActionBtn();
         updateRestoreLastScanBar();
         updateOracleRegenerateBar();
     }
@@ -3693,6 +3895,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!hasOraculoInput()) {
             showToast('Envie o print ou cole a mensagem dela para gerar as respostas.');
+            return;
+        }
+
+        if (!localStorage.getItem('ordem_auth_token')) {
+            openAuthGateForUnlock({
+                kicker: 'QUASE LÁ · 3 RESPOSTAS ENGATILHADAS',
+                title: 'Onde liberamos suas 3 respostas prontas?',
+                subtitle: 'Coloque seu melhor e-mail e WhatsApp abaixo para o Mestre destravar suas 3 respostas na tela agora (100% grátis, sem cartão):',
+                btnLabel: 'LIBERAR MINHAS 3 RESPOSTAS AGORA ⚡',
+                onUnlocked: () => runScanSequence(opts)
+            });
             return;
         }
 
