@@ -1168,7 +1168,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function setupWebViewEscapeBanners() {
         if (!isInAppWebView()) return;
         const banners = [
-            document.getElementById('webviewOraculoBanner'),
             document.getElementById('webviewProfileEvalBanner'),
             document.getElementById('webviewDesfBanner')
         ].filter(Boolean);
@@ -1846,7 +1845,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (res.ok && data.success && data.authenticated) {
                     unlockAppForMember(savedToken, data.member);
                 } else {
-                    localStorage.removeItem('ordem_auth_token');
+                    ['ordem_auth_token', 'ordem_vip_email', 'ordem_vip_name', 'ordem_vip_phone', 'ordem_vip_rank', 'ordem_is_demo', 'ordem_demo_quotas', 'ordem_last_oracle_scan', 'ordem_activity_history'].forEach((k) => {
+                        try { localStorage.removeItem(k); } catch (eLs) {}
+                    });
                     if (initialView === 'demo') enterGuestPreviewMode();
                     else lockAppWithAuthGate(initialView);
                 }
@@ -3384,24 +3385,46 @@ document.addEventListener('DOMContentLoaded', () => {
         const { dropzone, fileInput, btnClearImage } = elements;
         let lastPickerOpenAt = 0;
         let awaitingPickerFile = false;
-        const rescueBox = document.getElementById('oraculoGalleryRescue');
-        const btnRescueChrome = document.getElementById('btnRescueOpenChrome');
+        const rescueModal = document.getElementById('galleryRescueModal');
+        const rescueOverlay = document.getElementById('galleryRescueOverlay');
+        const btnCloseRescue = document.getElementById('btnCloseGalleryRescue');
+        const btnModalTryAgain = document.getElementById('btnModalRescueTryAgain');
+        const btnModalChrome = document.getElementById('btnModalRescueChrome');
+        const iosRescueTip = document.getElementById('galleryRescueIosTip');
 
-        if (btnRescueChrome && isAndroidDevice() && isInAppWebView()) {
-            btnRescueChrome.classList.remove('hidden');
-            btnRescueChrome.addEventListener('click', () => {
-                triggerHaptic(20);
-                window.location.href = buildChromeIntentUrl('oraculo');
-            });
+        if (isAndroidDevice()) {
+            if (btnModalChrome) {
+                btnModalChrome.classList.remove('hidden');
+                btnModalChrome.addEventListener('click', () => {
+                    triggerHaptic(20);
+                    window.location.href = buildChromeIntentUrl('oraculo');
+                });
+            }
+        } else if (iosRescueTip) {
+            iosRescueTip.classList.remove('hidden');
         }
+
+        function openGalleryRescueModal() {
+            if (!rescueModal) return;
+            triggerHaptic(18);
+            rescueModal.classList.remove('hidden');
+        }
+
+        function closeGalleryRescueModal() {
+            if (rescueModal) rescueModal.classList.add('hidden');
+        }
+
+        if (rescueOverlay) rescueOverlay.addEventListener('click', closeGalleryRescueModal);
+        if (btnCloseRescue) btnCloseRescue.addEventListener('click', closeGalleryRescueModal);
+        if (btnModalTryAgain) btnModalTryAgain.addEventListener('click', closeGalleryRescueModal);
 
         function checkPickerCancelled() {
             if (!awaitingPickerFile) return;
             setTimeout(() => {
                 if (awaitingPickerFile) {
                     awaitingPickerFile = false;
-                    if (rescueBox && isInAppWebView() && !state.selectedBase64) {
-                        rescueBox.classList.remove('hidden');
+                    if (isInAppWebView() && !state.selectedBase64) {
+                        openGalleryRescueModal();
                     }
                 }
             }, 450);
@@ -3436,7 +3459,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         fileInput.addEventListener('change', (e) => {
             awaitingPickerFile = false;
-            if (rescueBox) rescueBox.classList.add('hidden');
+            closeGalleryRescueModal();
             if (e.target.files && e.target.files[0]) {
                 handleFile(e.target.files[0]);
             }
@@ -3573,8 +3596,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const chevron = document.getElementById('oraculoTextChevron');
         const textInput = document.getElementById('oraculoTextInput');
         const clearBtn = document.getElementById('btnClearOraculoText');
-        const rescueBox = document.getElementById('oraculoGalleryRescue');
-        const btnRescueText = document.getElementById('btnRescueSwitchText');
+        const rescueModal = document.getElementById('galleryRescueModal');
+        const btnModalText = document.getElementById('btnModalRescueText');
         if (!panel || !textInput) return;
 
         function openTextFallbackPanel(shouldOpen) {
@@ -3596,10 +3619,10 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        if (btnRescueText) {
-            btnRescueText.addEventListener('click', () => {
+        if (btnModalText) {
+            btnModalText.addEventListener('click', () => {
                 triggerHaptic(15);
-                if (rescueBox) rescueBox.classList.add('hidden');
+                if (rescueModal) rescueModal.classList.add('hidden');
                 openTextFallbackPanel(true);
             });
         }
