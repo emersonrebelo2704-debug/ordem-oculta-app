@@ -51,17 +51,23 @@
       try { S = JSON.parse(localStorage.getItem('vt_state') || 'null') || {}; } catch (e) {}
       var now = Date.now();
       var urlFbclid = params.get('fbclid');
+      var urlVtSid = params.get('vt_sid');
+      var urlVtFbp = params.get('vt_fbp');
+      var validUrlSid = (urlVtSid && /^vt_[a-zA-Z0-9_-]{6,64}$/.test(urlVtSid)) ? urlVtSid : null;
+      var validUrlFbp = (urlVtFbp && /^fb\.1\.\d+\.\d+$/.test(urlVtFbp)) ? urlVtFbp : null;
       var expired = !S.sid || !S.seen || (now - S.seen > 2592000000);
       var newClick = urlFbclid && S.fbclid && urlFbclid !== S.fbclid;
       if (expired || newClick) {
         var cSid = getCookie('vt_sid');
         S = {
-          sid: (!expired && !newClick && cSid) ? cSid : ('vt_' + Array.from(crypto.getRandomValues(new Uint8Array(12)), function(b){return ('0'+b.toString(16)).slice(-2);}).join('')),
+          sid: validUrlSid || ((!expired && !newClick && cSid) ? cSid : ('vt_' + Array.from(crypto.getRandomValues(new Uint8Array(12)), function(b){return ('0'+b.toString(16)).slice(-2);}).join(''))),
           utm: {},
           landing: location.href
         };
+      } else if (validUrlSid && !S.sid) {
+        S.sid = validUrlSid;
       }
-      S.sid = S.sid || getCookie('vt_sid') || ('vt_' + Date.now().toString(36));
+      S.sid = S.sid || validUrlSid || getCookie('vt_sid') || ('vt_' + Date.now().toString(36));
       S.utm = S.utm || {};
       ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function(k) {
         var v = params.get(k);
@@ -75,7 +81,7 @@
       } else {
         S.fbc = getCookie('_fbc') || S.fbc || null;
       }
-      S.fbp = getCookie('_fbp') || S.fbp || ('fb.1.' + now + '.' + Math.floor(1e9 + Math.random() * 9e9));
+      S.fbp = getCookie('_fbp') || S.fbp || validUrlFbp || ('fb.1.' + now + '.' + Math.floor(1e9 + Math.random() * 9e9));
       setCookie('_fbp', S.fbp);
       if (S.fbc) setCookie('_fbc', S.fbc);
       setCookie('vt_sid', S.sid);
@@ -113,7 +119,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <link rel="stylesheet" href="style.css?v=54.0">
+    <link rel="stylesheet" href="style.css?v=55.0">
 </head>
 <body>
     <!-- ====================================================================
@@ -651,6 +657,25 @@
                         <button class="btn-clear-image" id="btnClearImage" title="Remover imagem">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
+                    </div>
+                </div>
+
+                <!-- Alternativa sem Print (para quando a galeria travar ou usuário quiser colar texto) -->
+                <div class="oraculo-text-fallback-wrap" id="oraculoTextFallbackWrap">
+                    <button type="button" class="oraculo-text-toggle-btn" id="btnToggleOraculoText" aria-expanded="false" data-hm-label="Oráculo: Colar Mensagem sem Print">
+                        <i class="fa-regular fa-keyboard"></i>
+                        <span>Travou na galeria ou sem print? <strong>Colar ou digitar a mensagem dela</strong></span>
+                        <i class="fa-solid fa-chevron-down oraculo-text-chevron" id="oraculoTextChevron"></i>
+                    </button>
+                    <div class="oraculo-text-panel hidden" id="oraculoTextPanel">
+                        <label for="oraculoTextInput" class="oraculo-text-label">
+                            <i class="fa-regular fa-comment-dots"></i> Cole o que ela escreveu (ou descreva o story/situação):
+                        </label>
+                        <textarea id="oraculoTextInput" class="oraculo-text-area" rows="3" maxlength="1200" placeholder="Ex: Ela respondeu no WhatsApp: 'tô correndo hoje, semana tá puxada kkk' (ou descreva a foto/story dela)"></textarea>
+                        <div class="oraculo-text-footer">
+                            <span class="oraculo-text-hint"><i class="fa-solid fa-bolt"></i> O Mestre analisa e entrega as mesmas 3 respostas prontas.</span>
+                            <button type="button" class="oraculo-text-clear hidden" id="btnClearOraculoText">Limpar</button>
+                        </div>
                     </div>
                 </div>
 
@@ -2156,7 +2181,7 @@
         <span id="toastMsg">Script copiado!</span>
     </div>
 
-    <script src="app.js?v=63.0"></script>
+    <script src="app.js?v=64.0"></script>
     <!-- VeroTrack Tracker -->
     <script src="https://api.ordemocultaclub.com/vt.js" data-page="app" defer></script>
 </body>

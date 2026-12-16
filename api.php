@@ -1117,6 +1117,67 @@ PROMPT;
     return callOpenRouter($chatSystem, $chatUser, $image, $temp, 2000);
 }
 
+function runOraculoTextMasterAI(string $textContext, string $phase, string $submode, array $previousOptions = [], bool $isRegenerate = false, bool $strictRetry = false): array {
+    $phaseInstruction = ($phase !== 'auto' && $phase !== '')
+        ? "O Membro da Ordem selecionou especificamente a fase '{$phase}'. Calibre as 3 respostas para cumprir o objetivo dessa fase mantendo 100% de conexão com o contexto informado."
+        : "Classifique automaticamente a fase ideal ('invasao' para abertura/puxar assunto, 'conducao' para Fase II: A Condução & Tensão, 'extracao' para Fase III: A Transição pro WhatsApp, ou 'fechamento' para Fase IV: O Convite a Dois).";
+
+    $modeContext = ($submode === 'story')
+        ? 'O Membro descreveu uma foto, story ou perfil dela porque não pôde enviar o print agora.'
+        : 'O Membro colou/escreveu a conversa ou última mensagem dela porque não pôde enviar o print agora.';
+
+    $textSystem = <<<PROMPT
+Você é "O Mestre da Sedução", especialista em RESPOSTAS DE WHATSAPP, DIRECT E TINDER da plataforma "Ordem Oculta — O Segredo das Respostas Imediatas".
+{$modeContext}
+
+1. LEITURA DE SUBTEXTO & REGRAS DE ORO:
+• Nunca invente detalhes fora do que o Membro escreveu, mas explore com inteligência emocional, subtexto e curiosidade o que foi informado.
+• Proporção de investimento: se ela escreveu curto, NUNCA responda com textão. Cada resposta deve ter entre 6 e 20 palavras.
+• Se ela fez teste de postura, joguinho ou deu desculpa vaga, NUNCA fique na defensiva — use leveza, humor tranquilo ou mude o quadro com elegância.
+• Nunca comece com concordância passiva ("Ah sim", "Verdade", "Entendi", "Com certeza", "Beleza", "Tá bom").
+• Voz brasileira natural (25–42 anos): "tá", "pra", "vc", "né", "rolê", "bora", sem gíria forçada, zero "vibe", zero "energia", zero "top", zero frase de coach, zero palavra "aluno" e sem nunca mencionar a palavra "IA".
+
+2. AS 3 INTENÇÕES DISTINTAS & FASE:
+• Opção 1 — badge "Leitura & Subtexto": lê nas entrelinhas o contexto informado com continuidade fluida e zero cara de entrevista.
+• Opção 2 — badge "Push-Pull / Tensão": mistura interesse sutil com leve desafio ou despreocupação na mesma mensagem curta.
+• Opção 3 — badge "Curta & Direta": liderança tranquila (6 a 16 palavras) conduzindo para o próximo passo natural conforme a fase.
+• {$phaseInstruction}
+
+Responda EXCLUSIVAMENTE em JSON puro:
+{
+  "legivel": true,
+  "intel": {
+    "detected_platform": "whatsapp",
+    "detected_submode": "{$submode}",
+    "detected_phase_key": "conducao",
+    "phase": "Fase II: A Condução & Tensão",
+    "diagnosis": "Diagnóstico tático direto (2 a 3 frases): o subtexto real do que foi informado e a melhor postura agora.",
+    "termometro": "Clima real (ex: Receptiva, Teste de Postura, Abertura Direta, Pronta pro Avanço)",
+    "gancho": "O ponto exato aproveitado na resposta"
+  },
+  "options": [
+    { "badge": "Leitura & Subtexto", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." },
+    { "badge": "Push-Pull / Tensão", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." },
+    { "badge": "Curta & Direta", "text": "...", "advice": "💡 **Por que funciona:** ...\\n🎯 **O que ela vai sentir:** ...\\n⏭️ **Próximo passo:** ..." }
+  ]
+}
+PROMPT;
+
+    $textUser = "CONTEXTO INFORMADO PELO MEMBRO:\n\"{$textContext}\"\n\nGere a leitura tática e 3 opções de resposta curtas (6 a 20 palavras), naturais e calibradas ao subtexto.";
+    if (!empty($previousOptions) || $isRegenerate) {
+        $regenNotice = $strictRetry
+            ? "\n\nATENÇÃO CRÍTICA: sua tentativa anterior repetiu frases já enviadas. Crie 3 respostas 100% DO ZERO com ângulos diferentes."
+            : "\n\nO Membro pediu 3 RESPOSTAS INÉDITAS sobre esse mesmo contexto.";
+        $prevBlock = !empty($previousOptions)
+            ? "\nMENSAGENS ANTERIORES PROIBIDAS DE REPETIR:\n- " . implode("\n- ", $previousOptions)
+            : '';
+        $textUser .= $regenNotice . $prevBlock;
+    }
+
+    $temp = $strictRetry ? 0.95 : (($isRegenerate || !empty($previousOptions)) ? 0.88 : 0.72);
+    return callOpenRouter($textSystem, $textUser, null, $temp, 1800);
+}
+
 if ($action === 'auth-session') {
     $token = extractRequestToken($body);
     $member = verifyMemberToken($token);
@@ -1547,54 +1608,60 @@ if ($action === 'scan') {
     }
 
     $image = $body['image'] ?? '';
+    $textContext = mb_substr(trim((string)($body['text_context'] ?? '')), 0, 1200, 'UTF-8');
     $phase = $body['phase'] ?? 'auto';
     $submode = (strtolower(trim((string)($body['submode'] ?? 'story'))) === 'chat') ? 'chat' : 'story';
     $previousOptions = is_array($body['previous_options'] ?? null)
         ? array_slice(array_values(array_filter(array_map('trim', array_map('strval', $body['previous_options'])))), 0, 12)
         : [];
 
-    if (empty($image)) {
+    if (empty($image) && mb_strlen($textContext, 'UTF-8') < 3) {
         http_response_code(400);
-        echo json_encode(['success' => false, 'error' => 'Imagem não fornecida']);
+        echo json_encode(['success' => false, 'error' => 'Envie um print ou cole a mensagem dela para analisar.'], JSON_UNESCAPED_UNICODE);
         exit;
     }
 
-    if (strpos($image, 'data:image/') !== 0) {
-        $image = 'data:image/jpeg;base64,' . $image;
-    }
-
-    if (isSolidBlackBase64($image)) {
-        http_response_code(422);
-        echo json_encode([
-            'success' => false,
-            'is_black_image' => true,
-            'error' => 'A captura recebida veio como uma tela preta vazia (bloqueada pelo celular ou Instagram por proteção de privacidade).',
-            'tip' => 'Para contornar: no Instagram, segure um dedo na tela para pausar o Story e aperte os botões de print do celular, ou tire o print pela galeria.'
-        ], JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-
-    // MOTOR COM VISÃO DIRETA (100% SEPARADOS: Conversa/DM vs Foto/Story)
     $actualMotor = $submode;
-    if ($submode === 'chat') {
-        $result = runChatConversationMasterAI($image, $phase, $previousOptions, $isRegenerate, false);
-        $d = $result['data'] ?? [];
-        $errHint = strtolower((string)(($d['motivo_ilegivel'] ?? '') . ' ' . ($d['recomendacao'] ?? '')));
-        $looksLikeStoryMismatch = !empty($d['is_actually_story'])
-            || (isset($d['legivel']) && $d['legivel'] === false && (strpos($errHint, 'story') !== false || strpos($errHint, 'foto') !== false || strpos($errHint, 'perfil') !== false) && strpos($errHint, 'balões') === false);
-        if ($result['success'] && $looksLikeStoryMismatch) {
-            $actualMotor = 'story';
-            $result = runPhotoStoryMasterAI($image, $phase, $previousOptions, $isRegenerate, false);
-        }
+    if (empty($image)) {
+        $actualMotor = 'text';
+        $result = runOraculoTextMasterAI($textContext, $phase, $submode, $previousOptions, $isRegenerate, false);
     } else {
-        $result = runPhotoStoryMasterAI($image, $phase, $previousOptions, $isRegenerate, false);
-        $d = $result['data'] ?? [];
-        $errHint = strtolower((string)(($d['motivo_ilegivel'] ?? '') . ' ' . ($d['recomendacao'] ?? '')));
-        $looksLikeChatMismatch = !empty($d['is_actually_chat'])
-            || (isset($d['legivel']) && $d['legivel'] === false && (strpos($errHint, 'chat') !== false || strpos($errHint, 'conversa') !== false || strpos($errHint, 'balões') !== false || strpos($errHint, 'whatsapp') !== false || strpos($errHint, 'direct') !== false));
-        if ($result['success'] && $looksLikeChatMismatch) {
-            $actualMotor = 'chat';
+        if (strpos($image, 'data:image/') !== 0) {
+            $image = 'data:image/jpeg;base64,' . $image;
+        }
+
+        if (isSolidBlackBase64($image)) {
+            http_response_code(422);
+            echo json_encode([
+                'success' => false,
+                'is_black_image' => true,
+                'error' => 'A captura recebida veio como uma tela preta vazia (bloqueada pelo celular ou Instagram por proteção de privacidade).',
+                'tip' => 'Para contornar: no Instagram, segure um dedo na tela para pausar o Story e aperte os botões de print do celular, ou tire o print pela galeria.'
+            ], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        // MOTOR COM VISÃO DIRETA (100% SEPARADOS: Conversa/DM vs Foto/Story)
+        if ($submode === 'chat') {
             $result = runChatConversationMasterAI($image, $phase, $previousOptions, $isRegenerate, false);
+            $d = $result['data'] ?? [];
+            $errHint = strtolower((string)(($d['motivo_ilegivel'] ?? '') . ' ' . ($d['recomendacao'] ?? '')));
+            $looksLikeStoryMismatch = !empty($d['is_actually_story'])
+                || (isset($d['legivel']) && $d['legivel'] === false && (strpos($errHint, 'story') !== false || strpos($errHint, 'foto') !== false || strpos($errHint, 'perfil') !== false) && strpos($errHint, 'balões') === false);
+            if ($result['success'] && $looksLikeStoryMismatch) {
+                $actualMotor = 'story';
+                $result = runPhotoStoryMasterAI($image, $phase, $previousOptions, $isRegenerate, false);
+            }
+        } else {
+            $result = runPhotoStoryMasterAI($image, $phase, $previousOptions, $isRegenerate, false);
+            $d = $result['data'] ?? [];
+            $errHint = strtolower((string)(($d['motivo_ilegivel'] ?? '') . ' ' . ($d['recomendacao'] ?? '')));
+            $looksLikeChatMismatch = !empty($d['is_actually_chat'])
+                || (isset($d['legivel']) && $d['legivel'] === false && (strpos($errHint, 'chat') !== false || strpos($errHint, 'conversa') !== false || strpos($errHint, 'balões') !== false || strpos($errHint, 'whatsapp') !== false || strpos($errHint, 'direct') !== false));
+            if ($result['success'] && $looksLikeChatMismatch) {
+                $actualMotor = 'chat';
+                $result = runChatConversationMasterAI($image, $phase, $previousOptions, $isRegenerate, false);
+            }
         }
     }
 
@@ -1615,9 +1682,13 @@ if ($action === 'scan') {
             }
         }
         $retryBanned = array_slice(array_values(array_unique(array_merge($previousOptions, $rejectedTexts))), 0, 15);
-        $retryResult = ($actualMotor === 'chat')
-            ? runChatConversationMasterAI($image, $phase, $retryBanned, true, true)
-            : runPhotoStoryMasterAI($image, $phase, $retryBanned, true, true);
+        if ($actualMotor === 'text') {
+            $retryResult = runOraculoTextMasterAI($textContext, $phase, $submode, $retryBanned, true, true);
+        } else {
+            $retryResult = ($actualMotor === 'chat')
+                ? runChatConversationMasterAI($image, $phase, $retryBanned, true, true)
+                : runPhotoStoryMasterAI($image, $phase, $retryBanned, true, true);
+        }
         if (!empty($retryResult['success']) && !empty($retryResult['data']['options']) && (!isset($retryResult['data']['legivel']) || $retryResult['data']['legivel'] !== false)) {
             $result = $retryResult;
             $scanData = $result['data'] ?? [];

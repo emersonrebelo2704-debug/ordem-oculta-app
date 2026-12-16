@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
         selectedSubmode: 'story', // 'story' | 'chat'
         selectedFile: null,
         selectedBase64: null,
+        oraculoText: '',
         lastOptions: [],
         isScanning: false,
         scanCount: 0,
@@ -213,6 +214,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function hasOraculoInput() {
+        return !!(state.selectedBase64 || (state.oraculoText && state.oraculoText.trim().length >= 3));
+    }
+
     // Inicialização
     function init() {
         setupWebViewEscapeBanners();
@@ -226,6 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setupPhaseRows();
         setupSubmodeSelector();
         setupDropzone();
+        setupOraculoTextFallback();
         setupClipboardPaste();
         setupPlansTab();
         setupArsenalAndModals();
@@ -1065,6 +1071,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (viewKey) dest.searchParams.set('open_view', viewKey);
         const tok = (localStorage.getItem('ordem_auth_token') || '').trim();
         if (tok.length >= 16) dest.searchParams.set('ht', tok);
+        try {
+            const vtS = JSON.parse(localStorage.getItem('vt_state') || 'null') || {};
+            const getCk = (n) => {
+                const hit = document.cookie.split('; ').find((c) => c.startsWith(n + '='));
+                return hit ? decodeURIComponent(hit.slice(n.length + 1)) : '';
+            };
+            const sid = (window.VT && window.VT.sid) || vtS.sid || getCk('vt_sid') || '';
+            if (/^vt_[a-zA-Z0-9_-]{6,64}$/.test(sid)) dest.searchParams.set('vt_sid', sid);
+            const fbp = (window.VT && window.VT.fbp) || vtS.fbp || getCk('_fbp') || '';
+            if (/^fb\.1\.\d+\.\d+$/.test(fbp)) dest.searchParams.set('vt_fbp', fbp);
+        } catch (eVt) {}
         return (
             'intent://' + dest.host + dest.pathname + dest.search +
             '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
@@ -1402,11 +1419,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (handoffToken.length >= 16) {
             try { localStorage.setItem('ordem_auth_token', handoffToken); } catch (e) {}
         }
-        if (urlParams.has('ht') || urlParams.has('open_view')) {
+        if (urlParams.has('ht') || urlParams.has('open_view') || urlParams.has('vt_sid') || urlParams.has('vt_fbp') || urlParams.has('from_sales')) {
             try {
                 const cleanUrl = new URL(window.location.href);
                 cleanUrl.searchParams.delete('ht');
                 cleanUrl.searchParams.delete('open_view');
+                cleanUrl.searchParams.delete('vt_sid');
+                cleanUrl.searchParams.delete('vt_fbp');
+                cleanUrl.searchParams.delete('from_sales');
                 window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
             } catch (e) {}
         }
@@ -3108,16 +3128,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 updatePhaseBanner(phaseKey);
 
-                // Se houver arquivo selecionado, atualiza o label do botão
-                if (state.selectedBase64) {
+                // Se houver arquivo ou texto selecionado, atualiza o label do botão
+                if (hasOraculoInput()) {
                     elements.btnLabel.textContent = `DECODIFICAR ${phaseDefinitions[phaseKey].badge}`;
                 }
 
                 // Se os resultados já estiverem na tela, pede nova leitura real (nunca troca por respostas genéricas)
-                if (state.selectedBase64 && !elements.resultsContainer.classList.contains('hidden')) {
+                if (hasOraculoInput() && !elements.resultsContainer.classList.contains('hidden')) {
                     elements.btnLabel.textContent = `RE-DECODIFICAR NA ${phaseDefinitions[phaseKey].badge}`;
-                    showToast('Fase alterada. Toque em decodificar para nova leitura do print.');
-                } else if (!state.selectedBase64) {
+                    showToast('Fase alterada. Toque em decodificar para nova leitura.');
+                } else if (!hasOraculoInput()) {
                     const targetEl = elements.dropzone || document.querySelector('.submode-container');
                     if (targetEl && typeof targetEl.scrollIntoView === 'function') {
                         targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -3150,8 +3170,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 updateSubmodeUI();
 
-                if (state.selectedBase64 && !elements.resultsContainer.classList.contains('hidden')) {
-                    showToast('Modo alterado. Toque em decodificar para nova leitura do print.');
+                if (hasOraculoInput() && !elements.resultsContainer.classList.contains('hidden')) {
+                    showToast('Modo alterado. Toque em decodificar para nova leitura.');
                 }
             });
         });
@@ -3305,7 +3325,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Clique no Botão de Decodificar
         elements.btnScan.addEventListener('click', () => {
-            if (!state.selectedBase64 || state.isScanning) return;
+            if (!hasOraculoInput() || state.isScanning) return;
             runScanSequence();
         });
 
@@ -3317,6 +3337,53 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
 
+    }
+
+    function setupOraculoTextFallback() {
+        const toggleBtn = document.getElementById('btnToggleOraculoText');
+        const panel = document.getElementById('oraculoTextPanel');
+        const chevron = document.getElementById('oraculoTextChevron');
+        const textInput = document.getElementById('oraculoTextInput');
+        const clearBtn = document.getElementById('btnClearOraculoText');
+        if (!toggleBtn || !panel || !textInput) return;
+
+        toggleBtn.addEventListener('click', () => {
+            triggerHaptic(12);
+            const willOpen = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !willOpen);
+            toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            if (chevron) chevron.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+            if (willOpen) {
+                setTimeout(() => textInput.focus(), 60);
+            }
+        });
+
+        textInput.addEventListener('input', () => {
+            state.oraculoText = textInput.value.trim();
+            if (clearBtn) clearBtn.classList.toggle('hidden', state.oraculoText.length === 0);
+            if (!state.selectedBase64) {
+                if (state.oraculoText.length >= 3) {
+                    elements.btnScan.disabled = false;
+                    elements.btnLabel.textContent = `DECODIFICAR ${phaseDefinitions[state.selectedPhase].badge}`;
+                } else {
+                    elements.btnScan.disabled = true;
+                    elements.btnLabel.textContent = 'ENVIE O PRINT PARA DECODIFICAR';
+                }
+            }
+        });
+
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+                triggerHaptic(10);
+                textInput.value = '';
+                state.oraculoText = '';
+                clearBtn.classList.add('hidden');
+                if (!state.selectedBase64) {
+                    elements.btnScan.disabled = true;
+                    elements.btnLabel.textContent = 'ENVIE O PRINT PARA DECODIFICAR';
+                }
+            });
+        }
     }
 
     function setupClipboardPaste() {
@@ -3456,7 +3523,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         state.selectedFile = file;
         state.selectedBase64 = null;
+        state.oraculoText = '';
         state.lastOptions = [];
+        const txtEl = document.getElementById('oraculoTextInput');
+        const txtClr = document.getElementById('btnClearOraculoText');
+        if (txtEl) txtEl.value = '';
+        if (txtClr) txtClr.classList.add('hidden');
         elements.btnScan.disabled = true;
         elements.btnLabel.textContent = 'CARREGANDO NOVO PRINT...';
         elements.resultsContainer.classList.add('hidden');
@@ -3536,7 +3608,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateOracleRegenerateBar() {
         if (!elements.oracleRegenerateBox) return;
-        const canRegenerate = !!(state.selectedBase64 && elements.resultsContainer && !elements.resultsContainer.classList.contains('hidden'));
+        const canRegenerate = !!(hasOraculoInput() && elements.resultsContainer && !elements.resultsContainer.classList.contains('hidden'));
         elements.oracleRegenerateBox.classList.toggle('hidden', !canRegenerate);
     }
 
@@ -3555,8 +3627,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (state.isScanning) return;
         const isRegenerate = !!(opts && opts.isRegenerate === true);
 
-        if (!state.selectedBase64) {
-            showToast('Envie o print primeiro para gerar as respostas.');
+        if (!hasOraculoInput()) {
+            showToast('Envie o print ou cole a mensagem dela para gerar as respostas.');
             return;
         }
 
@@ -3619,7 +3691,8 @@ document.addEventListener('DOMContentLoaded', () => {
         let isPaywallOrCooldown = false;
         try {
             const result = await callOrdemEndpoint('scan', {
-                image: state.selectedBase64,
+                image: state.selectedBase64 || '',
+                text_context: state.selectedBase64 ? '' : state.oraculoText,
                 phase: state.selectedPhase,
                 submode: state.selectedSubmode,
                 regenerate: isRegenerate,

@@ -2460,32 +2460,91 @@
     </div>
 
     <script>
-    // Propaga UTMs e fbclid da V2 direto para todos os links de Demonstração no App
+    // Propaga UTMs, fbclid e sessão VeroTrack direto para todos os links de Demonstração no App
+    // No Android dentro do navegador interno do Instagram/Facebook, abre direto no Chrome (evita bug da galeria e libera Google 1-clique)
     (function() {
         try {
+            var ua = navigator.userAgent || navigator.vendor || window.opera || '';
+            var isAndroid = /Android/i.test(ua);
+            var isInAppWV = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Line\/|TikTok|BytedanceWebview|Musical_ly|Snapchat|Twitter|wv\)/i.test(ua);
+
+            function getCookieVal(name) {
+                var parts = document.cookie ? document.cookie.split('; ') : [];
+                for (var idx = 0; idx < parts.length; idx++) {
+                    if (parts[idx].indexOf(name + '=') === 0) {
+                        return decodeURIComponent(parts[idx].slice(name.length + 1));
+                    }
+                }
+                return '';
+            }
+
+            function buildAppDestinationUrl(rawHref) {
+                var dstUrl = new URL(rawHref);
+                var srcParams = window.location.search ? new URLSearchParams(window.location.search) : null;
+                if (srcParams) {
+                    srcParams.forEach(function(val, key) {
+                        if (val && key !== 'demo') dstUrl.searchParams.set(key, val);
+                    });
+                }
+                dstUrl.searchParams.set('demo', '1');
+                dstUrl.searchParams.set('from_sales', '1');
+
+                var vtS = {};
+                try { vtS = JSON.parse(localStorage.getItem('vt_state') || 'null') || {}; } catch (eVt) {}
+                var sid = (window.VT && window.VT.sid) || vtS.sid || getCookieVal('vt_sid') || '';
+                if (sid && /^vt_[a-zA-Z0-9_-]{6,64}$/.test(sid)) {
+                    dstUrl.searchParams.set('vt_sid', sid);
+                }
+                var fbp = (window.VT && window.VT.fbp) || vtS.fbp || getCookieVal('_fbp') || '';
+                if (fbp && /^fb\.1\.\d+\.\d+$/.test(fbp)) {
+                    dstUrl.searchParams.set('vt_fbp', fbp);
+                }
+                if (vtS.fbclid && !dstUrl.searchParams.get('fbclid')) {
+                    dstUrl.searchParams.set('fbclid', vtS.fbclid);
+                }
+                if (vtS.utm && typeof vtS.utm === 'object') {
+                    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function(k) {
+                        if (vtS.utm[k] && !dstUrl.searchParams.get(k)) {
+                            dstUrl.searchParams.set(k, vtS.utm[k]);
+                        }
+                    });
+                }
+                dstUrl.hash = '';
+                return dstUrl;
+            }
+
             var demoLinks = document.querySelectorAll('a.demo-app-link');
-            var srcParams = window.location.search ? new URLSearchParams(window.location.search) : null;
             for (var i = 0; i < demoLinks.length; i++) {
                 (function(link) {
-                    if (srcParams) {
-                        var dstUrl = new URL(link.href);
-                        srcParams.forEach(function(val, key) {
-                            if (val && key !== 'demo') dstUrl.searchParams.set(key, val);
-                        });
-                        link.href = dstUrl.toString();
-                    }
-                    link.addEventListener('click', function() {
+                    try {
+                        link.href = buildAppDestinationUrl(link.href).toString();
+                    } catch (eHref) {}
+
+                    link.addEventListener('click', function(e) {
                         try {
                             var ownerIgnore = (window.VT && window.VT.ignored) ||
                                 localStorage.getItem('vt_ignore_owner') === '1' ||
                                 document.cookie.split('; ').some(function(c) { return c === 'vt_ignore_owner=1'; });
-                            if (ownerIgnore) return;
-                            if (typeof window.fbq === 'function') {
+                            if (!ownerIgnore && typeof window.fbq === 'function') {
                                 window.fbq('trackCustom', 'ClickOpenAppDemo', {
                                     placement: link.getAttribute('data-placement') || 'unknown'
                                 });
                             }
                         } catch (err) {}
+
+                        try {
+                            var finalDst = buildAppDestinationUrl(link.href);
+                            var finalStr = finalDst.toString();
+                            link.href = finalStr;
+                            if (isAndroid && isInAppWV) {
+                                e.preventDefault();
+                                finalDst.hash = '';
+                                var intentUrl = 'intent://' + finalDst.host + finalDst.pathname + finalDst.search +
+                                    '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
+                                    encodeURIComponent(finalDst.toString()) + ';end;';
+                                window.location.href = intentUrl;
+                            }
+                        } catch (eNav) {}
                     });
                 })(demoLinks[i]);
             }

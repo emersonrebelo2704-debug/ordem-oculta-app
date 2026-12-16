@@ -7263,3 +7263,118 @@ body {
     color: #94a3b8;
     line-height: 1.35;
 }
+
+/* =========================================================================
+   ALTERNATIVA DE TEXTO DO ORÁCULO (FALLBACK SEM PRINT)
+   ========================================================================= */
+.oraculo-text-fallback-wrap {
+    margin: -4px 0 14px;
+}
+
+.oraculo-text-toggle-btn {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px dashed rgba(245, 158, 11, 0.35);
+    border-radius: 12px;
+    padding: 10px 13px;
+    color: #cbd5e1;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.oraculo-text-toggle-btn:hover,
+.oraculo-text-toggle-btn[aria-expanded="true"] {
+    background: rgba(245, 158, 11, 0.08);
+    border-color: rgba(245, 158, 11, 0.65);
+}
+
+.oraculo-text-toggle-btn > i:first-child {
+    color: #fbbf24;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.oraculo-text-toggle-btn strong {
+    color: #fbbf24;
+}
+
+.oraculo-text-chevron {
+    margin-left: auto;
+    color: #94a3b8;
+    font-size: 11px;
+    transition: transform 0.2s ease;
+}
+
+.oraculo-text-panel {
+    margin-top: 8px;
+    background: rgba(17, 17, 22, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.oraculo-text-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #e2e8f0;
+    margin-bottom: 8px;
+}
+
+.oraculo-text-label i {
+    color: #fbbf24;
+    margin-right: 4px;
+}
+
+.oraculo-text-area {
+    width: 100%;
+    background: rgba(8, 8, 12, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #f8fafc;
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1.45;
+    resize: vertical;
+    min-height: 82px;
+}
+
+.oraculo-text-area:focus {
+    outline: none;
+    border-color: rgba(245, 158, 11, 0.65);
+}
+
+.oraculo-text-footer {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.oraculo-text-hint {
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.oraculo-text-hint i {
+    color: #fbbf24;
+    margin-right: 3px;
+}
+
+.oraculo-text-clear {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    color: #cbd5e1;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    cursor: pointer;
+}
