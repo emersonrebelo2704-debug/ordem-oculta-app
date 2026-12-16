@@ -1035,11 +1035,27 @@ Você está vendo diretamente o print da conversa enviado pelo Membro da Ordem.
 • REGRA DE OURO: NUNCA deduza, complete, chute ou invente palavras que você não consegue ler com clareza nos balões!
 • Se o texto das mensagens estiver borrado, pequeno demais para ler com segurança, cortado ou obscuro, defina IMEDIATAMENTE "legivel": false, explique em "motivo_ilegivel" (ex: "Texto das últimas mensagens está borrado/ilegível") + "recomendacao", e retorne "options": []. É mil vezes melhor pedir um print nítido do que deduzir conversa errada.
 • SEPARAÇÃO ESTRITA DE MOTOR ("is_actually_story"): Se a imagem NÃO tiver balões de conversa trocados e for apenas uma foto/story puro sem diálogo, defina "is_actually_story": true e MANTENHA "legivel": true (para o sistema redirecionar automaticamente ao motor de fotos/stories sem rejeitar o print do usuário). Caso contrário, defina "is_actually_story": false.
-• QUEM FALOU O QUÊ:
-  - Balões alinhados à ESQUERDA = [ELA]
-  - Balões alinhados à DIREITA = [ELE] (o Membro)
-  - Observe também contexto visual claro (ex: Story citado no topo, resposta específica a uma mensagem, horário/vácuo ou reação de emoji), sem inventar nada fora do print. IGNORE sempre o relógio da barra superior do celular (é a hora do print, não a hora das mensagens; considere apenas horários dentro dos próprios balões de conversa, se visíveis).
-• Preencha "leitura_exata" com a transcrição literal de cima para baixo usando sempre "[ELA]: " e "[ELE]: ", e copie exatamente "ultima_mensagem_dela".
+• ANATOMIA VISUAL OBRIGATÓRIA DOS BALÕES (ESQUERDA = [ELA] | DIREITA = [ELE]):
+  - **LADO DIREITO DA TELA = [ELE] (O HOMEM / O MEMBRO QUE ENVIOU O PRINT):**
+    * Balões encostados na **borda DIREITA** da conversa.
+    * No **WhatsApp**: balões **VERDES** (verde-claro ou verde-escuro) e com **tiques de envio/leitura (`✓` ou `✓✓`)** ao lado do horário.
+    * No **Instagram Direct**: balões **ROXOS/AZUIS/COLORIDOS** à direita (sem foto de perfil).
+    * No **Tinder/Bumble**: balões **AZUIS/AMARELOS** à direita.
+    * **REGRA ABSOLUTA:** TUDO no lado DIREITO (ou com `✓`/`✓✓`) foi enviado por **`[ELE]`** — **JAMAIS atribua um balão da direita para `[ELA]`!**
+  - **LADO ESQUERDO DA TELA = [ELA] (A MULHER / QUEM MANDOU PRA ELE):**
+    * Balões encostados na **borda ESQUERDA** da conversa.
+    * No **WhatsApp**: balões **BRANCOS** (modo claro) ou **CINZA-ESCURO/CHUMBO** (modo escuro), **SEM tiques (`✓`/`✓✓`)**.
+    * No **Instagram Direct**: balões **CINZA/ESCUROS** à esquerda (muitas vezes com a mini foto de perfil dela).
+    * No **Tinder/Bumble**: balões **CINZA/CLAROS** à esquerda.
+    * **REGRA ABSOLUTA:** TUDO no lado ESQUERDO (e sem `✓`/`✓✓`) foi enviado por **`[ELA]`** — **JAMAIS atribua um balão da esquerda para `[ELE]`!**
+  - **MENSAGENS CITADAS / RESPONDIDAS (QUOTED REPLIES NO WHATSAPP/DIRECT):**
+    * Quando um balão mostra uma caixinha menor no topo com barrinha vertical colorida (citando uma frase antiga de "Você" ou dela) e o texto principal EMBAIXO, **NUNCA transcreva a caixinha citada como uma mensagem separada nova!** Apenas o texto principal embaixo é a fala daquele balão, atribuída exclusivamente ao dono do balão externo (ESQUERDA = `[ELA]`, DIREITA = `[ELE]`).
+  - **VERIFICAÇÃO OBRIGATÓRIA DO ÚLTIMO BALÃO DE BAIXO (`quem_enviou_ultima`):**
+    * Olhe o **último balão na parte mais baixa da tela** (cor, lado e presença de `✓`/`✓✓`):
+      - **CASO 1 (`quem_enviou_ultima = "ELA"` — último balão à ESQUERDA):** ela mandou a última mensagem; crie 3 respostas diretas ao último ponto dela (`[ELA]`).
+      - **CASO 2 (`quem_enviou_ultima = "ELE"` — último balão à DIREITA, ex.: verde com `✓✓`):** foi o **HOMEM (`[ELE]`)** quem mandou a última mensagem e ela ainda não respondeu! **JAMAIS responda a frase dele como se fosse ela falando** (ex.: se `[ELE]` mandou *"Como tá aí"*, NUNCA sugira *"Tô bem..."*!). Deixe explícito no `"diagnosis"` que a última mensagem do print foi enviada por ele e ela ainda não respondeu, e entregue 3 mensagens de **continuidade leve / quebra de silêncio** que não repitam a pergunta dele nem cobrem resposta.
+  - Observe também contexto visual claro (ex: Story citado no topo, horário/vácuo ou reação de emoji), sem inventar nada fora do print. IGNORE sempre o relógio da barra superior do celular (é a hora do print, não a hora das mensagens; considere apenas horários dentro dos próprios balões de conversa, se visíveis).
+• Preencha `"leitura_exata"` de cima para baixo identificando o lado/cor real de cada balão (`[ELA]: ` vs `[ELE]: `) antes de gerar as respostas.
 
 ═══════════════════════════════════════════════════════════════════════
 2. LEITURA DE SUBTEXTO, INVESTIMENTO E TESTES DE POSTURA (ALTO QI SOCIAL):
@@ -1079,7 +1095,11 @@ Responda EXCLUSIVAMENTE em JSON puro:
   "is_actually_story": false,
   "leitura_exata": {
     "mensagens_transcritas": ["[ELE]: ...", "[ELA]: ..."],
-    "ultima_mensagem_dela": "texto literal exato da última mensagem dela",
+    "lado_ultima_mensagem": "ESQUERDA ou DIREITA",
+    "cor_e_tiques_ultima": "ex: verde à direita com ✓✓ OU cinza à esquerda sem tiques",
+    "quem_enviou_ultima": "ELA ou ELE",
+    "ultima_mensagem_texto": "texto literal exato do último balão de baixo",
+    "ultima_mensagem_dela": "texto literal exato da última mensagem da ESQUERDA ([ELA])",
     "contexto_visual": "app percebido, story citado ou reação visível, se houver"
   },
   "intel": {
@@ -1099,7 +1119,7 @@ Responda EXCLUSIVAMENTE em JSON puro:
 }
 PROMPT;
 
-    $chatUser = "Leia literalmente o print da conversa anexado (balões à esquerda = [ELA], direita = [ELE]). Se qualquer parte essencial do texto estiver ilegível, marque legivel=false em vez de deduzir. Se estiver legível, transcreva exatamente em leitura_exata e gere 3 respostas curtas (6 a 18 palavras), inteligentes e calibradas ao subtexto dela.";
+    $chatUser = "Leia literalmente o print da conversa anexado. ATENÇÃO MÁXIMA AOS LADOS: balões à DIREITA (verdes/coloridos ou com ✓✓) são [ELE] (o homem/usuário); balões à ESQUERDA (brancos/cinzas sem ✓✓) são [ELA] (a mulher). Ignore caixinhas de citação (reply preview) como mensagens separadas. Confirme quem enviou o último balão de baixo em quem_enviou_ultima — se foi [ELE], NUNCA responda a mensagem dele como se fosse ela falando! Se qualquer parte essencial do texto estiver ilegível, marque legivel=false em vez de deduzir.";
     if (!empty($previousOptions) || $isRegenerate) {
         $regenNotice = $strictRetry
             ? "\n\nATENÇÃO CRÍTICA: sua tentativa anterior repetiu frases ou estruturas já enviadas. Mantenha a transcrição literal exata do print, mas reescreva as 3 respostas 100% DO ZERO com abordagens completamente diferentes."
@@ -1113,8 +1133,9 @@ PROMPT;
         $chatUser .= $regenNotice . $regenRules . $prevBlock;
     }
 
-    $temp = $strictRetry ? 0.95 : (($isRegenerate || !empty($previousOptions)) ? 0.88 : 0.70);
-    return callOpenRouter($chatSystem, $chatUser, $image, $temp, 2000);
+    $temp = $strictRetry ? 0.95 : (($isRegenerate || !empty($previousOptions)) ? 0.85 : 0.55);
+    $chatVisionModels = ['google/gemini-3.8-flash', 'openai/gpt-4.1-mini', 'anthropic/claude-haiku-4.5'];
+    return callOpenRouter($chatSystem, $chatUser, $image, $temp, 2000, $chatVisionModels);
 }
 
 function runOraculoTextMasterAI(string $textContext, string $phase, string $submode, array $previousOptions = [], bool $isRegenerate = false, bool $strictRetry = false): array {
@@ -1906,7 +1927,7 @@ if ($action === 'desfibrilador') {
         : [];
 
     $imageInstruction = $image !== ''
-        ? "- PRINT DA CONVERSA ANEXADO: Leia literalmente os balões visíveis (balões à ESQUERDA = [ELA], balões à DIREITA = [ELE]). IGNORE sempre o relógio da barra superior do celular (é a hora do print, não a hora real da conversa). Se o texto essencial do print estiver borrado ou ilegível a ponto de impedir a leitura segura, defina \"legivel\": false, preencha \"motivo_ilegivel\" + \"recomendacao\" e deixe \"options\": []. NUNCA deduza palavras ilegíveis!"
+        ? "- PRINT DA CONVERSA ANEXADO: ATENÇÃO MÁXIMA AOS LADOS! Balões à DIREITA (verdes/coloridos ou com ✓/✓✓) são [ELE] (o homem/usuário); balões à ESQUERDA (brancos/cinzas/escuros SEM ✓✓) são [ELA] (a mulher). Se um balão tiver caixinha de citação (reply preview) no topo, ignore a caixinha citada como mensagem separada — apenas o texto principal abaixo pertence ao dono do balão externo. Confirme quem mandou o último balão de baixo (se foi [ELE], ela não respondeu a mensagem dele). IGNORE sempre o relógio da barra superior do celular (é a hora do print, não a hora real da conversa). Se o texto essencial do print estiver borrado ou ilegível a ponto de impedir a leitura segura, defina \"legivel\": false, preencha \"motivo_ilegivel\" + \"recomendacao\" e deixe \"options\": []. NUNCA deduza palavras ilegíveis!"
         : "- Sem print anexado: trabalhe 100% com o diagnóstico informado abaixo (sem inventar mensagens falsas que o Membro não disse). Defina sempre \"legivel\": true.";
 
     $buildDesfUserText = static function (bool $strictRetry, array $bannedList) use ($timeLabel, $typeLabel, $momentLabel, $topicContext, $image, $isRegenerate): string {
@@ -1985,8 +2006,9 @@ Responda EXCLUSIVAMENTE em JSON puro:
 PROMPT;
 
     $imagePayload = $image !== '' ? $image : null;
+    $desfModels = $imagePayload !== null ? ['google/gemini-3.8-flash', 'openai/gpt-4.1-mini', 'anthropic/claude-haiku-4.5'] : null;
     $temp = ($isRegenerate || !empty($previousOptions)) ? 0.95 : 0.75;
-    $result = callOpenRouter($systemPrompt, $buildDesfUserText(false, $previousOptions), $imagePayload, $temp, 2200);
+    $result = callOpenRouter($systemPrompt, $buildDesfUserText(false, $previousOptions), $imagePayload, $temp, 2200, $desfModels);
 
     if (!$result['success']) {
         http_response_code(500);
@@ -2005,7 +2027,7 @@ PROMPT;
             }
         }
         $retryBanned = array_slice(array_values(array_unique(array_merge($previousOptions, $rejectedTexts))), 0, 15);
-        $retryResult = callOpenRouter($systemPrompt, $buildDesfUserText(true, $retryBanned), $imagePayload, 1.0, 2200);
+        $retryResult = callOpenRouter($systemPrompt, $buildDesfUserText(true, $retryBanned), $imagePayload, 1.0, 2200, $desfModels);
         if (!empty($retryResult['success']) && !empty($retryResult['data']['options']) && (!isset($retryResult['data']['legivel']) || $retryResult['data']['legivel'] !== false)) {
             $result = $retryResult;
             $desfData = $result['data'] ?? [];
