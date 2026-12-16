@@ -1092,7 +1092,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function setupWebViewEscapeBanners() {
         if (!isInAppWebView()) return;
         const banners = [
-            document.getElementById('webviewAuthBanner'),
             document.getElementById('webviewOraculoBanner'),
             document.getElementById('webviewProfileEvalBanner'),
             document.getElementById('webviewDesfBanner')
