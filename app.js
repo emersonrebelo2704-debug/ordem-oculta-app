@@ -1279,10 +1279,10 @@ document.addEventListener('DOMContentLoaded', () => {
         // GOOGLE ONE-TAP & SIGN-IN (1 CLIQUE) + DETECÇÃO DE WEBVIEW (IG/FB)
         // =====================================================================
         function hideGoogleAuthWrappers() {
-            const gDemoWrap = document.getElementById('authGoogleDemoWrap');
             const gLoginWrap = document.getElementById('authGoogleLoginWrap');
-            if (gDemoWrap) gDemoWrap.classList.add('hidden');
+            const gActWrap = document.getElementById('authGoogleActivateWrap');
             if (gLoginWrap) gLoginWrap.classList.add('hidden');
+            if (gActWrap) gActWrap.classList.add('hidden');
         }
 
         function setupGoogleAuth() {
@@ -1316,13 +1316,21 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                         showToast('⚡ Acesso liberado via Google! Bem-vindo à Ordem.');
                     } else if (data.demo_expired) {
-                        showAuthError(demoErrBox, data.error || 'Sua consulta de degustação com esta conta Google já foi concluída.');
-                        showAuthError(loginErrBox, data.error || 'Sua consulta de degustação com esta conta Google já foi concluída.');
+                        const errMsg = data.error || 'Sua consulta de degustação com esta conta Google já foi concluída.';
+                        showAuthError(demoErrBox, errMsg);
+                        showAuthError(loginErrBox, errMsg);
+                        showAuthError(actErrBox, errMsg);
                     } else {
-                        showAuthError(demoErrBox, data.error || 'Não foi possível entrar com o Google.');
+                        const errMsg = data.error || 'Não foi possível entrar com o Google.';
+                        showAuthError(demoErrBox, errMsg);
+                        showAuthError(loginErrBox, errMsg);
+                        showAuthError(actErrBox, errMsg);
                     }
                 } catch (e) {
-                    showAuthError(demoErrBox, 'Falha de conexão com o servidor.');
+                    const errMsg = 'Falha de conexão com o servidor.';
+                    showAuthError(demoErrBox, errMsg);
+                    showAuthError(loginErrBox, errMsg);
+                    showAuthError(actErrBox, errMsg);
                 }
             }
 
@@ -1345,20 +1353,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         cancel_on_tap_outside: true
                     });
 
-                    const slotDemo = document.getElementById('googleSignInBtnDemo');
-                    if (slotDemo) {
-                        const demoW = Math.min(310, Math.max(220, (slotDemo.parentElement?.clientWidth || 300) - 8));
-                        slotDemo.innerHTML = '';
-                        window.google.accounts.id.renderButton(slotDemo, {
-                            theme: 'filled_black',
-                            size: 'large',
-                            text: 'continue_with',
-                            shape: 'pill',
-                            width: demoW,
-                            logo_alignment: 'left'
-                        });
-                    }
-
                     const slotLogin = document.getElementById('googleSignInBtnLogin');
                     if (slotLogin) {
                         const loginW = Math.min(310, Math.max(220, (slotLogin.parentElement?.clientWidth || 300) - 8));
@@ -1369,6 +1363,20 @@ document.addEventListener('DOMContentLoaded', () => {
                             text: 'signin_with',
                             shape: 'pill',
                             width: loginW,
+                            logo_alignment: 'left'
+                        });
+                    }
+
+                    const slotActivate = document.getElementById('googleSignInBtnActivate');
+                    if (slotActivate) {
+                        const actW = Math.min(310, Math.max(220, (slotActivate.parentElement?.clientWidth || 300) - 8));
+                        slotActivate.innerHTML = '';
+                        window.google.accounts.id.renderButton(slotActivate, {
+                            theme: 'filled_black',
+                            size: 'large',
+                            text: 'continue_with',
+                            shape: 'pill',
+                            width: actW,
                             logo_alignment: 'left'
                         });
                     }

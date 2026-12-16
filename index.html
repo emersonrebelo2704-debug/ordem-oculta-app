@@ -119,7 +119,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <link rel="stylesheet" href="style.css?v=55.0">
+    <link rel="stylesheet" href="style.css?v=56.0">
 </head>
 <body>
     <!-- ====================================================================
@@ -177,14 +177,6 @@
                     </button>
                 </form>
 
-                <!-- OPÇÃO 2: GOOGLE 1-CLIQUE (Ocultado automaticamente dentro do navegador do Instagram/Facebook) -->
-                <div id="authGoogleDemoWrap">
-                    <div class="auth-divider" style="margin: 14px 0 10px;"><span>OU ENTRE EM 1 CLIQUE COM GOOGLE</span></div>
-                    <div class="auth-google-box" style="margin: 6px 0 6px;">
-                        <div id="googleSignInBtnDemo" class="auth-google-btn-slot"></div>
-                    </div>
-                </div>
-
                 <div class="auth-demo-footnote">
                     <span><i class="fa-solid fa-shield-halved"></i> 100% sigiloso · Diretrizes oficiais do Google · Seus prints nunca ficam salvos · Sem cartão</span>
                 </div>
@@ -212,6 +204,10 @@
 
                 <!-- BOTÃO OFICIAL GOOGLE SIGN-IN (1 CLIQUE) -->
                 <div id="authGoogleLoginWrap">
+                    <p class="auth-google-email-hint">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>Sua conta Google deve ser a <strong>mesma conta (mesmo e-mail)</strong> que você usou na compra do produto.</span>
+                    </p>
                     <div class="auth-google-box">
                         <div id="googleSignInBtnLogin" class="auth-google-btn-slot"></div>
                     </div>
@@ -251,6 +247,18 @@
                     <i class="fa-solid fa-circle-check"></i> LIBERAÇÃO IMEDIATA PÓS-PAGAMENTO
                 </div>
                 <p class="auth-subtitle"><strong>Coloque o mesmo e-mail que você usou na compra</strong> e crie uma senha para liberar seu acesso agora:</p>
+
+                <!-- BOTÃO OFICIAL GOOGLE SIGN-IN (1 CLIQUE) -->
+                <div id="authGoogleActivateWrap">
+                    <p class="auth-google-email-hint">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>Sua conta Google deve ser a <strong>mesma conta (mesmo e-mail)</strong> que você usou na compra do produto.</span>
+                    </p>
+                    <div class="auth-google-box">
+                        <div id="googleSignInBtnActivate" class="auth-google-btn-slot"></div>
+                    </div>
+                    <div class="auth-divider"><span>OU ATIVE COM E-MAIL E SENHA</span></div>
+                </div>
 
                 <form id="authActivateForm" class="auth-form" autocomplete="on">
                     <div class="auth-field">
@@ -2181,7 +2189,7 @@
         <span id="toastMsg">Script copiado!</span>
     </div>
 
-    <script src="app.js?v=65.0"></script>
+    <script src="app.js?v=66.0"></script>
     <!-- VeroTrack Tracker -->
     <script src="https://api.ordemocultaclub.com/vt.js" data-page="app" defer></script>
 </body>
