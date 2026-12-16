@@ -119,7 +119,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <link rel="stylesheet" href="style.css?v=58.0">
+    <link rel="stylesheet" href="style.css?v=59.0">
 </head>
 <body>
     <!-- ====================================================================
@@ -510,148 +510,32 @@
                         <span class="view-tag-current">O ORÁCULO</span>
                     </div>
                 
-                <div class="scanner-hero scanner-hero-compact">
-                    <h2 class="section-heading">Mande o print ou <span class="gradient">cole a conversa</span></h2>
-                    <p class="section-desc">O Mestre identifica a fase sozinho e entrega <strong>3 respostas prontas</strong> na hora.</p>
+                <div class="scanner-hero">
+                    <div class="pm-view-banner" style="--cover: url('assets/card-oraculo.jpg?v=3');">
+                        <span class="pm-view-banner-tag"><i class="fa-solid fa-crosshairs"></i> RADAR TÁTICO ATIVO</span>
+                    </div>
+                    <div class="badge-phase">
+                        <i class="fa-solid fa-crosshairs"></i> PASSO 1: ESCOLHA O MOMENTO DA CONVERSA
+                    </div>
+                    <h2 class="section-heading">Onde você <span class="gradient">está travado?</span></h2>
+                    <p class="section-desc">Cada fase da conquista exige uma jogada diferente. Na dúvida, deixe no <strong>Auto-Diagnóstico</strong>: o Oráculo lê o print e descobre sozinho em que ponto vocês estão.</p>
                 </div>
 
-                <!-- Barra de Status do Modo Teste (2 Scans com 2º em 30 min) -->
-                <div class="oraculo-demo-strip hidden" id="oraculoDemoStatusStrip">
-                    <div class="oraculo-demo-strip-left">
-                        <i class="fa-solid fa-bolt" id="oraculoDemoStripIcon"></i>
-                        <div class="oraculo-demo-strip-text">
-                            <strong id="oraculoDemoStripTitle">Iniciação no Oráculo: 2 Scans Gratuitos</strong>
-                            <span id="oraculoDemoStripSub">1º Scan imediato · 2º Scan libera em 30 min para escanear a resposta dela</span>
-                        </div>
-                    </div>
-                    <button type="button" class="oraculo-demo-strip-btn hidden" id="oraculoDemoStripBtn">
-                        Desbloquear Ilimitado
-                    </button>
-                </div>
-
-                <!-- Abas de Entrada no Mesmo Peso: Enviar Print vs Digitar/Colar Conversa -->
-                <div class="oraculo-input-tabs" id="oraculoInputTabs" role="tablist">
-                    <button type="button" class="oraculo-input-tab active" id="tabOraculoPrint" data-oraculo-input="print" role="tab" aria-selected="true" data-hm-label="Oráculo Aba: Enviar Print">
-                        <i class="fa-solid fa-camera"></i>
-                        <span>Enviar Print</span>
-                    </button>
-                    <button type="button" class="oraculo-input-tab" id="tabOraculoText" data-oraculo-input="text" role="tab" aria-selected="false" data-hm-label="Oráculo Aba: Digitar Conversa">
-                        <i class="fa-regular fa-comment-dots"></i>
-                        <span>Digitar / Colar Conversa</span>
-                    </button>
-                </div>
-
-                <!-- Upload Dropzone & File Picker -->
-                <div class="upload-card" id="dropzone">
-                    <input type="file" id="fileInput" accept="image/*" class="file-input-hidden">
-                    
-                    <div class="upload-placeholder" id="uploadPlaceholder">
-                        <div class="upload-crest-pulse">
-                            <i class="fa-solid fa-expand upload-icon-radar"></i>
-                            <i class="fa-solid fa-crosshairs upload-icon-center"></i>
-                        </div>
-                        <h3 class="upload-title">Toque para carregar o print da fase</h3>
-                        <p class="upload-subtitle">Story, foto do perfil ou print da conversa. Também dá pra colar direto (Ctrl+V).</p>
-                        <span class="upload-badge"><i class="fa-solid fa-shield-halved"></i> Sigilo total · O print é analisado e descartado na hora</span>
-                    </div>
-
-                    <!-- Image Preview & Laser Scan Animation -->
-                    <div class="preview-wrapper hidden" id="previewWrapper">
-                        <img id="previewImg" src="" alt="Print em análise" class="preview-image">
-                        <div class="scanning-laser" id="scanningLaser"></div>
-                        <div class="scanning-grid-overlay"></div>
-                        <button class="btn-clear-image" id="btnClearImage" title="Remover imagem">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Resgate Automático se cancelar a galeria no Instagram -->
-                <div class="oraculo-gallery-rescue hidden" id="oraculoGalleryRescue">
-                    <div class="oraculo-rescue-text">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        <span><strong>Galeria do Instagram travou?</strong> Sem problema: digite o que ela falou em 5 segundos ou abra no Chrome.</span>
-                    </div>
-                    <div class="oraculo-rescue-actions">
-                        <button type="button" class="oraculo-rescue-btn-primary" id="btnRescueSwitchText" data-hm-label="Resgate Galeria: Digitar Conversa">
-                            <i class="fa-regular fa-comment-dots"></i> Digitar conversa agora
-                        </button>
-                        <button type="button" class="oraculo-rescue-btn-chrome hidden" id="btnRescueOpenChrome" data-hm-label="Resgate Galeria: Abrir no Chrome">
-                            <i class="fa-brands fa-chrome"></i> Abrir no Chrome
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Alternativa sem Print (painel acionado pela aba Digitar / Colar Conversa) -->
-                <div class="oraculo-text-fallback-wrap" id="oraculoTextFallbackWrap">
-                    <button type="button" class="oraculo-text-toggle-btn hidden" id="btnToggleOraculoText" aria-expanded="false" data-hm-label="Oráculo: Colar Mensagem sem Print">
-                        <i class="fa-regular fa-keyboard"></i>
-                        <span>Travou na galeria ou sem print? <strong>Colar ou digitar a mensagem dela</strong></span>
-                        <i class="fa-solid fa-chevron-down oraculo-text-chevron" id="oraculoTextChevron"></i>
-                    </button>
-                    <div class="oraculo-text-panel hidden" id="oraculoTextPanel">
-                        <label for="oraculoTextInput" class="oraculo-text-label">
-                            <i class="fa-regular fa-comment-dots"></i> Cole o que ela escreveu (ou descreva o story/situação):
-                        </label>
-                        <textarea id="oraculoTextInput" class="oraculo-text-area" rows="3" maxlength="1200" placeholder="Ex: Ela respondeu no WhatsApp: 'tô correndo hoje, semana tá puxada kkk' (ou descreva a foto/story dela)"></textarea>
-                        <div class="oraculo-text-footer">
-                            <span class="oraculo-text-hint"><i class="fa-solid fa-bolt"></i> O Mestre analisa e entrega as mesmas 3 respostas prontas.</span>
-                            <button type="button" class="oraculo-text-clear hidden" id="btnClearOraculoText">Limpar</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Alerta Visual de Qualidade de Leitura (Tela Preta, Texto Borrado ou Imagem Pouco Visível) -->
-                <div class="scan-black-alert hidden" id="scanBlackAlert">
-                    <div class="alert-icon-wrap">
-                        <i class="fa-solid fa-triangle-exclamation"></i>
-                    </div>
-                    <div class="alert-body">
-                        <h4 class="alert-title" id="scanAlertTitle">Não Foi Possível Ler a Imagem com Nitidez</h4>
-                        <p class="alert-desc" id="scanAlertDesc">A imagem chegou borrada, cortada ou em branco. Isso costuma acontecer quando o Instagram/WhatsApp bloqueia a captura por privacidade, a foto ainda não terminou de carregar ou o formato salvo no celular ficou em branco. Para não adivinhar errado, o Mestre pausou a leitura.</p>
-                        <div class="alert-steps">
-                            <span class="step-badge">Por que aconteceu e como resolver em 5 segundos:</span>
-                            <ol id="scanAlertList">
-                                <li><strong>Por que segurar a foto e tirar print?</strong> Segurar o dedo na tela pausa o Story, tira os ícones da frente e garante que o print salve uma imagem comum (sem ficar em branco ou borrada).</li>
-                                <li><strong>Se a foto da galeria ficou em branco:</strong> Abra a foto em tela cheia na sua galeria, tire um <strong>print pelos botões do celular</strong> e envie esse print aqui.</li>
-                                <li><strong>Para Conversas (DM / WhatsApp):</strong> Deixe as últimas mensagens bem visíveis, nítidas e sem cortes na tela antes de tirar o print.</li>
-                            </ol>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Scan Trigger Action Button -->
-                <div class="action-dock">
-                    <button class="btn-primary-glow" id="btnScan" disabled>
-                        <span class="btn-content">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i>
-                            <span class="btn-label" id="btnLabel">ENVIE O PRINT PARA DECODIFICAR</span>
-                        </span>
-                        <div class="btn-spinner hidden" id="scanSpinner"></div>
-                    </button>
-                </div>
-
-                <div id="webviewOraculoBanner" class="webview-escape-banner webview-escape-subtle hidden" data-webview-view="oraculo"></div>
-
-                <!-- Barrinha para Recarregar Últimas 3 Respostas Salvas -->
-                <button type="button" class="btn-restore-last-scan hidden" id="btnRestoreLastScan">
-                    <span class="restore-left">
-                        <i class="fa-solid fa-clock-rotate-left"></i>
-                        <span>Últimas 3 respostas salvas · <strong>Toque para reabrir</strong></span>
-                    </span>
-                    <i class="fa-solid fa-chevron-down"></i>
-                </button>
-
-                <!-- Modo Avançado: Fases e Tipo do Print (recolhido por padrão — Auto-Diagnóstico já vem ativo) -->
+                <!-- Accordion de Fases logo abaixo do Hero (fechadinho por padrão — abre ao tocar) -->
                 <div class="oraculo-advanced-wrap" id="oraculoAdvancedWrap">
-                    <button type="button" class="oraculo-advanced-toggle" id="btnToggleOraculoAdvanced" aria-expanded="false" data-hm-label="Oráculo: Ajustar Fase/Modo">
-                        <span class="oraculo-adv-left">
+                    <button type="button" class="phase-card-row phase-card-auto active phase-accordion-trigger" id="btnToggleOraculoAdvanced" aria-expanded="false" data-hm-label="Oráculo: Escolher Momento/Fase">
+                        <div class="phase-icon-box auto-glow">
                             <i class="fa-solid fa-wand-magic-sparkles"></i>
-                            <span id="oraculoAdvancedSummary">Modo: <strong>Auto-Diagnóstico</strong> · Story ou Conversa</span>
-                        </span>
-                        <span class="oraculo-adv-right">
-                            Alterar <i class="fa-solid fa-chevron-down" id="oraculoAdvancedChevron"></i>
-                        </span>
+                        </div>
+                        <div class="phase-row-info">
+                            <div class="auto-tag-row">
+                                <span class="phase-row-badge badge-auto" id="oraculoActivePhaseBadge">LEITURA DO MESTRE</span>
+                                <span class="phase-row-pill-rec">RECOMENDADO</span>
+                            </div>
+                            <h3 class="phase-row-title" id="oraculoActivePhaseTitle">Auto-Diagnóstico de Fase</h3>
+                            <p class="phase-row-desc" id="oraculoActivePhaseDesc">O Oráculo detecta a fase sozinho · Toque para escolher manualmente</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-down phase-row-arrow" id="oraculoAdvancedChevron"></i>
                     </button>
                     <div class="oraculo-advanced-panel hidden" id="oraculoAdvancedPanel">
                         <!-- 4 Stacked Full-Width Phase Cards (De fora a fora) -->
@@ -736,38 +620,153 @@
                                 O Mestre irá examinar o print, detectar detalhes sutis no ambiente e criar abridores inteligentes e magnéticos para ela responder na hora.
                             </p>
                         </div>
+                    </div>
+                </div>
 
-                        <!-- Sub-Modo da Imagem (Story / Foto vs Conversa / Chat) -->
-                        <div class="submode-container">
-                            <div class="submode-label">
-                                <i class="fa-solid fa-sliders"></i> TIPO DO PRINT ENVIADO:
+                <!-- Sub-Modo da Imagem (Story / Foto vs Conversa / Chat) -->
+                <div class="submode-container">
+                    <div class="submode-label">
+                        <i class="fa-solid fa-sliders"></i> TIPO DO PRINT ENVIADO:
+                    </div>
+                    <div class="submode-selector">
+                        <button class="submode-card active" data-submode="story">
+                            <div class="submode-card-header">
+                                <i class="fa-solid fa-camera submode-icon"></i>
+                                <span class="submode-card-title">Foto do Story / Perfil</span>
                             </div>
-                            <div class="submode-selector">
-                                <button class="submode-card active" data-submode="story">
-                                    <div class="submode-card-header">
-                                        <i class="fa-solid fa-camera submode-icon"></i>
-                                        <span class="submode-card-title">Foto do Story / Perfil</span>
-                                    </div>
-                                    <p class="submode-card-desc">Para puxar assunto do zero com alto valor</p>
-                                </button>
+                            <p class="submode-card-desc">Para puxar assunto do zero com alto valor</p>
+                        </button>
 
-                                <button class="submode-card" data-submode="chat">
-                                    <div class="submode-card-header">
-                                        <i class="fa-solid fa-comments submode-icon"></i>
-                                        <span class="submode-card-title">Print da Conversa / DM</span>
-                                    </div>
-                                    <p class="submode-card-desc">Para responder vácuo ou última mensagem</p>
-                                </button>
+                        <button class="submode-card" data-submode="chat">
+                            <div class="submode-card-header">
+                                <i class="fa-solid fa-comments submode-icon"></i>
+                                <span class="submode-card-title">Print da Conversa / DM</span>
                             </div>
+                            <p class="submode-card-desc">Para responder vácuo ou última mensagem</p>
+                        </button>
+                    </div>
 
-                            <!-- Micro-explicação dinâmica do porquê -->
-                            <div class="submode-explanation" id="submodeExplanation">
-                                <i class="fa-solid fa-circle-info"></i>
-                                <span id="submodeExplText"><strong>Leitura de Story:</strong> O Mestre varre o cenário da foto (comidas, fundo, roupas) para criar um gancho espontâneo que força ela a responder.</span>
-                            </div>
+                    <!-- Micro-explicação dinâmica do porquê -->
+                    <div class="submode-explanation" id="submodeExplanation">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span id="submodeExplText"><strong>Leitura de Story:</strong> O Mestre varre o cenário da foto (comidas, fundo, roupas) para criar um gancho espontâneo que força ela a responder.</span>
+                    </div>
+                </div>
+
+                <!-- Barra de Status do Modo Teste (2 Scans com 2º em 30 min) -->
+                <div class="oraculo-demo-strip hidden" id="oraculoDemoStatusStrip">
+                    <div class="oraculo-demo-strip-left">
+                        <i class="fa-solid fa-bolt" id="oraculoDemoStripIcon"></i>
+                        <div class="oraculo-demo-strip-text">
+                            <strong id="oraculoDemoStripTitle">Iniciação no Oráculo: 2 Scans Gratuitos</strong>
+                            <span id="oraculoDemoStripSub">1º Scan imediato · 2º Scan libera em 30 min para escanear a resposta dela</span>
+                        </div>
+                    </div>
+                    <button type="button" class="oraculo-demo-strip-btn hidden" id="oraculoDemoStripBtn">
+                        Desbloquear Ilimitado
+                    </button>
+                </div>
+
+                <!-- Upload Dropzone & File Picker -->
+                <div class="upload-card" id="dropzone">
+                    <input type="file" id="fileInput" accept="image/*" class="file-input-hidden">
+                    
+                    <div class="upload-placeholder" id="uploadPlaceholder">
+                        <div class="upload-crest-pulse">
+                            <i class="fa-solid fa-expand upload-icon-radar"></i>
+                            <i class="fa-solid fa-crosshairs upload-icon-center"></i>
+                        </div>
+                        <h3 class="upload-title">Toque para carregar o print da fase</h3>
+                        <p class="upload-subtitle">Story, foto do perfil ou print da conversa. Também dá pra colar direto (Ctrl+V).</p>
+                        <span class="upload-badge"><i class="fa-solid fa-shield-halved"></i> Sigilo total · O print é analisado e descartado na hora</span>
+                    </div>
+
+                    <!-- Image Preview & Laser Scan Animation -->
+                    <div class="preview-wrapper hidden" id="previewWrapper">
+                        <img id="previewImg" src="" alt="Print em análise" class="preview-image">
+                        <div class="scanning-laser" id="scanningLaser"></div>
+                        <div class="scanning-grid-overlay"></div>
+                        <button class="btn-clear-image" id="btnClearImage" title="Remover imagem">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Resgate Automático se cancelar a galeria no Instagram -->
+                <div class="oraculo-gallery-rescue hidden" id="oraculoGalleryRescue">
+                    <div class="oraculo-rescue-text">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span><strong>Galeria do Instagram travou?</strong> Sem problema: digite o que ela falou em 5 segundos ou abra no Chrome.</span>
+                    </div>
+                    <div class="oraculo-rescue-actions">
+                        <button type="button" class="oraculo-rescue-btn-primary" id="btnRescueSwitchText" data-hm-label="Resgate Galeria: Digitar Conversa">
+                            <i class="fa-regular fa-comment-dots"></i> Digitar conversa agora
+                        </button>
+                        <button type="button" class="oraculo-rescue-btn-chrome hidden" id="btnRescueOpenChrome" data-hm-label="Resgate Galeria: Abrir no Chrome">
+                            <i class="fa-brands fa-chrome"></i> Abrir no Chrome
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Alternativa sem Print (painel discreto abaixo da dropzone) -->
+                <div class="oraculo-text-fallback-wrap" id="oraculoTextFallbackWrap">
+                    <button type="button" class="oraculo-text-toggle-btn" id="btnToggleOraculoText" aria-expanded="false" data-hm-label="Oráculo: Colar Mensagem sem Print">
+                        <i class="fa-regular fa-keyboard"></i>
+                        <span>Travou na galeria ou sem print? <strong>Colar ou digitar a mensagem dela</strong></span>
+                        <i class="fa-solid fa-chevron-down oraculo-text-chevron" id="oraculoTextChevron"></i>
+                    </button>
+                    <div class="oraculo-text-panel hidden" id="oraculoTextPanel">
+                        <label for="oraculoTextInput" class="oraculo-text-label">
+                            <i class="fa-regular fa-comment-dots"></i> Cole o que ela escreveu (ou descreva o story/situação):
+                        </label>
+                        <textarea id="oraculoTextInput" class="oraculo-text-area" rows="3" maxlength="1200" placeholder="Ex: Ela respondeu no WhatsApp: 'tô correndo hoje, semana tá puxada kkk' (ou descreva a foto/story dela)"></textarea>
+                        <div class="oraculo-text-footer">
+                            <span class="oraculo-text-hint"><i class="fa-solid fa-bolt"></i> O Mestre analisa e entrega as mesmas 3 respostas prontas.</span>
+                            <button type="button" class="oraculo-text-clear hidden" id="btnClearOraculoText">Limpar</button>
                         </div>
                     </div>
                 </div>
+
+                <!-- Alerta Visual de Qualidade de Leitura (Tela Preta, Texto Borrado ou Imagem Pouco Visível) -->
+                <div class="scan-black-alert hidden" id="scanBlackAlert">
+                    <div class="alert-icon-wrap">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="alert-body">
+                        <h4 class="alert-title" id="scanAlertTitle">Não Foi Possível Ler a Imagem com Nitidez</h4>
+                        <p class="alert-desc" id="scanAlertDesc">A imagem chegou borrada, cortada ou em branco. Isso costuma acontecer quando o Instagram/WhatsApp bloqueia a captura por privacidade, a foto ainda não terminou de carregar ou o formato salvo no celular ficou em branco. Para não adivinhar errado, o Mestre pausou a leitura.</p>
+                        <div class="alert-steps">
+                            <span class="step-badge">Por que aconteceu e como resolver em 5 segundos:</span>
+                            <ol id="scanAlertList">
+                                <li><strong>Por que segurar a foto e tirar print?</strong> Segurar o dedo na tela pausa o Story, tira os ícones da frente e garante que o print salve uma imagem comum (sem ficar em branco ou borrada).</li>
+                                <li><strong>Se a foto da galeria ficou em branco:</strong> Abra a foto em tela cheia na sua galeria, tire um <strong>print pelos botões do celular</strong> e envie esse print aqui.</li>
+                                <li><strong>Para Conversas (DM / WhatsApp):</strong> Deixe as últimas mensagens bem visíveis, nítidas e sem cortes na tela antes de tirar o print.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scan Trigger Action Button -->
+                <div class="action-dock">
+                    <button class="btn-primary-glow" id="btnScan" disabled>
+                        <span class="btn-content">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span class="btn-label" id="btnLabel">ENVIE O PRINT PARA DECODIFICAR</span>
+                        </span>
+                        <div class="btn-spinner hidden" id="scanSpinner"></div>
+                    </button>
+                </div>
+
+                <div id="webviewOraculoBanner" class="webview-escape-banner webview-escape-subtle hidden" data-webview-view="oraculo"></div>
+
+                <!-- Barrinha para Recarregar Últimas 3 Respostas Salvas -->
+                <button type="button" class="btn-restore-last-scan hidden" id="btnRestoreLastScan">
+                    <span class="restore-left">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span>Últimas 3 respostas salvas · <strong>Toque para reabrir</strong></span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
 
                 <!-- Results Area (3 Copie & Cole Options) -->
                 <div class="results-container hidden" id="resultsContainer">
@@ -2232,7 +2231,7 @@
         <span id="toastMsg">Script copiado!</span>
     </div>
 
-    <script src="app.js?v=68.0"></script>
+    <script src="app.js?v=69.0"></script>
     <!-- VeroTrack Tracker -->
     <script src="https://api.ordemocultaclub.com/vt.js" data-page="app" defer></script>
 </body>

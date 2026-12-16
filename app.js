@@ -12,7 +12,6 @@ document.addEventListener('DOMContentLoaded', () => {
         selectedFile: null,
         selectedBase64: null,
         oraculoText: '',
-        oraculoInputMode: 'print',
         isGuestPreview: false,
         lastOptions: [],
         isScanning: false,
@@ -222,7 +221,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Inicialização
     function init() {
-        applyAndroidWebViewFilePickerFix();
         setupWebViewEscapeBanners();
         setupMemberAuthGate();
         setupNavigation();
@@ -1124,13 +1122,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     : 'ABRIR APP E TESTAR GRÁTIS ⚡';
             }
         }
-    }
-
-    function applyAndroidWebViewFilePickerFix() {
-        if (!isAndroidDevice() || !isInAppWebView()) return;
-        document.querySelectorAll('#fileInput, #desfFileInput, #peBioInput, #peAvatarInput, .pe-grid-input').forEach((el) => {
-            el.removeAttribute('accept');
-        });
     }
 
     let pendingOpenView = '';
@@ -3357,17 +3348,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateOraculoAdvancedSummary() {
-        const el = document.getElementById('oraculoAdvancedSummary');
-        if (!el) return;
-        const modeLabel = state.selectedSubmode === 'chat'
-            ? 'Conversa / DM'
-            : (state.selectedPhase === 'auto' ? 'Story ou Conversa' : 'Story / Foto');
+        const badgeEl = document.getElementById('oraculoActivePhaseBadge');
+        const titleEl = document.getElementById('oraculoActivePhaseTitle');
+        const descEl = document.getElementById('oraculoActivePhaseDesc');
+        if (!badgeEl || !titleEl || !descEl) return;
+
         if (state.selectedPhase === 'auto') {
-            el.innerHTML = `Modo: <strong>Auto-Diagnóstico</strong> · ${modeLabel}`;
+            badgeEl.textContent = 'LEITURA DO MESTRE';
+            titleEl.textContent = 'Auto-Diagnóstico de Fase';
+            descEl.textContent = 'O Oráculo detecta a fase sozinho · Toque para escolher manualmente';
         } else {
             const def = phaseDefinitions[state.selectedPhase];
-            const badge = def ? def.badge : 'Fase';
-            el.innerHTML = `Modo: <strong>${escapeHtml(badge)}</strong> · ${modeLabel}`;
+            badgeEl.textContent = def ? def.badge : 'FASE';
+            titleEl.textContent = def ? def.title : 'Fase Selecionada';
+            descEl.textContent = 'Fase selecionada · Toque para alterar';
         }
     }
 
@@ -3569,15 +3563,11 @@ document.addEventListener('DOMContentLoaded', () => {
             elements.btnLabel.textContent = `DECODIFICAR ${phaseDefinitions[state.selectedPhase].badge}`;
         } else {
             elements.btnScan.disabled = true;
-            elements.btnLabel.textContent = state.oraculoInputMode === 'text'
-                ? 'COLE OU DIGITE A CONVERSA'
-                : 'ENVIE O PRINT PARA DECODIFICAR';
+            elements.btnLabel.textContent = 'ENVIE O PRINT PARA DECODIFICAR';
         }
     }
 
     function setupOraculoTextFallback() {
-        const tabPrint = document.getElementById('tabOraculoPrint');
-        const tabText = document.getElementById('tabOraculoText');
         const toggleBtn = document.getElementById('btnToggleOraculoText');
         const panel = document.getElementById('oraculoTextPanel');
         const chevron = document.getElementById('oraculoTextChevron');
@@ -3587,52 +3577,30 @@ document.addEventListener('DOMContentLoaded', () => {
         const btnRescueText = document.getElementById('btnRescueSwitchText');
         if (!panel || !textInput) return;
 
-        function switchOraculoInputMode(mode) {
-            state.oraculoInputMode = mode === 'text' ? 'text' : 'print';
-            const isText = state.oraculoInputMode === 'text';
-
-            if (tabPrint) {
-                tabPrint.classList.toggle('active', !isText);
-                tabPrint.setAttribute('aria-selected', !isText ? 'true' : 'false');
+        function openTextFallbackPanel(shouldOpen) {
+            panel.classList.toggle('hidden', !shouldOpen);
+            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+            if (chevron) chevron.style.transform = shouldOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+            if (shouldOpen) {
+                setTimeout(() => {
+                    textInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    textInput.focus();
+                }, 60);
             }
-            if (tabText) {
-                tabText.classList.toggle('active', isText);
-                tabText.setAttribute('aria-selected', isText ? 'true' : 'false');
-            }
-            if (elements.dropzone) elements.dropzone.classList.toggle('hidden', isText);
-            if (rescueBox && isText) rescueBox.classList.add('hidden');
-            panel.classList.toggle('hidden', !isText);
-
-            if (isText) {
-                setTimeout(() => textInput.focus(), 60);
-            }
-            syncOraculoActionBtn();
-        }
-
-        if (tabPrint) {
-            tabPrint.addEventListener('click', () => {
-                triggerHaptic(12);
-                switchOraculoInputMode('print');
-            });
-        }
-        if (tabText) {
-            tabText.addEventListener('click', () => {
-                triggerHaptic(12);
-                switchOraculoInputMode('text');
-            });
-        }
-        if (btnRescueText) {
-            btnRescueText.addEventListener('click', () => {
-                triggerHaptic(15);
-                switchOraculoInputMode('text');
-            });
         }
 
         if (toggleBtn) {
             toggleBtn.addEventListener('click', () => {
                 triggerHaptic(12);
-                switchOraculoInputMode(panel.classList.contains('hidden') ? 'text' : 'print');
-                if (chevron) chevron.style.transform = panel.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+                openTextFallbackPanel(panel.classList.contains('hidden'));
+            });
+        }
+
+        if (btnRescueText) {
+            btnRescueText.addEventListener('click', () => {
+                triggerHaptic(15);
+                if (rescueBox) rescueBox.classList.add('hidden');
+                openTextFallbackPanel(true);
             });
         }
 

@@ -7662,3 +7662,20 @@ body {
     font-weight: 700;
     cursor: pointer;
 }
+
+.oraculo-advanced-wrap {
+    margin: 0 0 14px;
+}
+
+.phase-accordion-trigger {
+    width: 100%;
+    text-align: left;
+}
+
+.phase-accordion-trigger .phase-row-arrow {
+    transition: transform 0.2s ease;
+}
+
+.oraculo-advanced-panel {
+    margin-top: 8px;
+}
