@@ -495,7 +495,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // =========================================================================
-    // MOTOR DE COTAS DO MODO TESTE (4 FERRAMENTAS + CRONÔMETRO DE 30 MIN NO 2º SCAN)
+    // MOTOR DE COTAS DO MODO TESTE (4 FERRAMENTAS + CRONÔMETRO DE 2 MIN NO 2º SCAN)
     // =========================================================================
     let demoCooldownIntervalId = null;
 
@@ -534,7 +534,47 @@ document.addEventListener('DOMContentLoaded', () => {
         syncDemoQuotasUI();
     }
 
+    let paywallSelectorsBound = false;
+    function initPaywallPlanSelectors() {
+        if (paywallSelectorsBound) return;
+        paywallSelectorsBound = true;
+
+        function bindGroup(optionSelector, ctaId, labelId) {
+            const options = document.querySelectorAll(optionSelector);
+            const cta = document.getElementById(ctaId);
+            const lbl = document.getElementById(labelId);
+            if (!options.length || !cta) return;
+
+            options.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    triggerHaptic(18);
+                    options.forEach(o => {
+                        o.classList.remove('selected');
+                        o.setAttribute('aria-checked', 'false');
+                    });
+                    btn.classList.add('selected');
+                    btn.setAttribute('aria-checked', 'true');
+
+                    const url = btn.dataset.checkout || '';
+                    if (url) {
+                        cta.setAttribute('href', url);
+                        cta.setAttribute('data-base-href', url);
+                    }
+                    if (btn.dataset.planName) cta.setAttribute('data-plan-name', btn.dataset.planName);
+                    if (btn.dataset.planPrice) cta.setAttribute('data-plan-price', btn.dataset.planPrice);
+                    if (lbl && btn.dataset.cta) lbl.textContent = btn.dataset.cta;
+
+                    refreshAllKiwifyCheckoutLinks();
+                });
+            });
+        }
+
+        bindGroup('.pw-plan-option', 'btnPaywallContinue', 'btnPaywallContinueLabel');
+        bindGroup('.pw-recharge-option', 'btnPaywallRechargeContinue', 'btnPaywallRechargeLabel');
+    }
+
     function openGlobalPaywallModal(opts = {}) {
+        initPaywallPlanSelectors();
         const paywallModal = document.getElementById('paywallLockModal');
         if (!paywallModal) return;
 
@@ -555,7 +595,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (iconEl) iconEl.className = 'fa-solid fa-hourglass-half';
             if (badgeEl) badgeEl.textContent = 'AGUARDANDO A RESPOSTA DELA';
             if (titleEl) titleEl.textContent = 'Seu 2º Scan Gratuito já está engatilhado!';
-            if (descEl) descEl.innerHTML = 'O protocolo libera o 2º Scan após <strong>30 minutos</strong> para você mandar a 1ª mensagem e voltar com o print da resposta dela.';
+            if (descEl) descEl.innerHTML = 'O protocolo libera o 2º Scan após <strong>2 minutos</strong> para você mandar a 1ª mensagem e voltar com o print da resposta dela.';
             if (cooldownBox) cooldownBox.classList.remove('hidden');
             if (clockEl) clockEl.textContent = formatMmSs(cooldownSec);
             if (demoPlansBox) demoPlansBox.classList.remove('hidden');
@@ -700,7 +740,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (dq.scan_used === 0) {
                 if (oraculoStripIcon) oraculoStripIcon.className = 'fa-solid fa-bolt';
                 if (oraculoStripTitle) oraculoStripTitle.textContent = 'Iniciação no Oráculo: 2 Scans Gratuitos';
-                if (oraculoStripSub) oraculoStripSub.textContent = '1º Scan imediato · O 2º libera em 30 min para você escanear a resposta dela';
+                if (oraculoStripSub) oraculoStripSub.textContent = '1º Scan imediato · O 2º libera em 2 min para você escanear a resposta dela';
                 if (oraculoStripBtn) oraculoStripBtn.classList.add('hidden');
             } else if (dq.scan_used === 1 && cooldownSec > 0) {
                 oraculoStrip.classList.add('cooldown-active');
@@ -1043,6 +1083,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function lockAppWithAuthGate(targetView = 'demo', opts = null) {
         const appContainer = document.getElementById('app');
         const gateOverlay = document.getElementById('authGateOverlay');
+        const authCard = gateOverlay ? gateOverlay.querySelector('.auth-gate-card') : null;
         const viewDemo = document.getElementById('authViewDemo');
         const viewLogin = document.getElementById('authViewLogin');
         const viewActivate = document.getElementById('authViewActivate');
@@ -1061,13 +1102,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const allowClose = !!(opts && opts.allowGuestClose && state.isGuestPreview);
         if (btnCloseGuest) btnCloseGuest.classList.toggle('hidden', !allowClose);
 
-        const pGate = new URLSearchParams(window.location.search);
-        const isPureDemoEntry = (
-            pGate.get('demo') === '1' ||
-            pGate.get('teste') === '1' ||
-            (document.referrer || '').toLowerCase().includes('/ordem')
-        ) && pGate.get('acesso') !== '1' && pGate.get('login') !== '1';
-
         if (appContainer) appContainer.classList.add('auth-locked');
         if (gateOverlay) gateOverlay.classList.remove('hidden');
 
@@ -1083,6 +1117,7 @@ document.addEventListener('DOMContentLoaded', () => {
         [tabDemo, tabLogin, tabActivate].forEach(t => t && t.classList.remove('active'));
 
         if (viewName === 'activate') {
+            if (authCard) authCard.classList.remove('auth-mode-demo');
             if (navTabs) navTabs.classList.remove('hidden');
             if (viewActivate) viewActivate.classList.remove('hidden');
             if (tabActivate) tabActivate.classList.add('active');
@@ -1090,6 +1125,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (gateKicker) gateKicker.innerHTML = '<i class="fa-solid fa-shield-halved"></i> PORTAL OFICIAL DA ORDEM';
             if (gateTitle) gateTitle.textContent = 'Acesso à Ordem Oculta';
         } else if (viewName === 'login') {
+            if (authCard) authCard.classList.remove('auth-mode-demo');
             if (navTabs) navTabs.classList.remove('hidden');
             if (viewLogin) viewLogin.classList.remove('hidden');
             if (tabLogin) tabLogin.classList.add('active');
@@ -1097,7 +1133,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (gateKicker) gateKicker.innerHTML = '<i class="fa-solid fa-shield-halved"></i> PORTAL OFICIAL DA ORDEM';
             if (gateTitle) gateTitle.textContent = 'Acesso à Ordem Oculta';
         } else {
-            if (navTabs) navTabs.classList.toggle('hidden', isPureDemoEntry);
+            if (authCard) authCard.classList.add('auth-mode-demo');
+            if (navTabs) navTabs.classList.add('hidden');
             if (viewDemo) viewDemo.classList.remove('hidden');
             if (tabDemo) tabDemo.classList.add('active');
             if (emailNotice) emailNotice.classList.add('hidden');
@@ -1109,17 +1146,17 @@ document.addEventListener('DOMContentLoaded', () => {
             if (gateTitle) {
                 gateTitle.textContent = (opts && opts.customTitle)
                     ? opts.customTitle
-                    : 'Libere Seus 2 Scans + 5 Armas Grátis';
+                    : 'Teste grátis em 5 segundos';
             }
             if (demoSubtitle) {
                 demoSubtitle.textContent = (opts && opts.customSubtitle)
                     ? opts.customSubtitle
-                    : 'Digite seu melhor e-mail abaixo para abrir o aplicativo agora (sem senha e sem cartão):';
+                    : 'Digite seu e-mail para liberar seu teste grátis:';
             }
             if (demoSubmitSpan) {
                 demoSubmitSpan.textContent = (opts && opts.customBtnLabel)
                     ? opts.customBtnLabel
-                    : 'ABRIR APP E TESTAR GRÁTIS ⚡';
+                    : 'LIBERAR APP GRÁTIS ⚡';
             }
         }
     }
@@ -1545,19 +1582,23 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const urlParams = new URLSearchParams(window.location.search);
-        const handoffToken = (urlParams.get('ht') || '').trim();
+        const didExplicitReset = urlParams.get('sair') === '1' || urlParams.get('reset') === '1' || urlParams.get('logout') === '1';
+        if (didExplicitReset) {
+            try {
+                Object.keys(localStorage).forEach(k => {
+                    if (k.startsWith('ordem_')) localStorage.removeItem(k);
+                });
+            } catch (eReset) {}
+        }
+        const handoffToken = didExplicitReset ? '' : (urlParams.get('ht') || '').trim();
         pendingOpenView = (urlParams.get('open_view') || '').trim();
         if (handoffToken.length >= 16) {
             try { localStorage.setItem('ordem_auth_token', handoffToken); } catch (e) {}
         }
-        if (urlParams.has('ht') || urlParams.has('open_view') || urlParams.has('vt_sid') || urlParams.has('vt_fbp') || urlParams.has('from_sales')) {
+        if (didExplicitReset || urlParams.has('ht') || urlParams.has('open_view') || urlParams.has('vt_sid') || urlParams.has('vt_fbp') || urlParams.has('from_sales')) {
             try {
                 const cleanUrl = new URL(window.location.href);
-                cleanUrl.searchParams.delete('ht');
-                cleanUrl.searchParams.delete('open_view');
-                cleanUrl.searchParams.delete('vt_sid');
-                cleanUrl.searchParams.delete('vt_fbp');
-                cleanUrl.searchParams.delete('from_sales');
+                ['sair', 'reset', 'logout', 'ht', 'open_view', 'vt_sid', 'vt_fbp', 'from_sales'].forEach(p => cleanUrl.searchParams.delete(p));
                 window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
             } catch (e) {}
         }
@@ -1822,7 +1863,9 @@ document.addEventListener('DOMContentLoaded', () => {
         // Verifica sessão existente ao abrir o app
         const savedToken = localStorage.getItem('ordem_auth_token') || '';
         if (!savedToken) {
-            if (initialView === 'demo') {
+            if (didExplicitReset) {
+                lockAppWithAuthGate(initialView);
+            } else if (initialView === 'demo') {
                 enterGuestPreviewMode();
             } else {
                 lockAppWithAuthGate(initialView);
@@ -2141,7 +2184,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     };
                 }
 
-                // Cooldown de 30 Minutos para o 2º Scan no Modo Demo
+                // Cooldown de 2 Minutos para o 2º Scan no Modo Demo
                 if (res.status === 429 || (result && result.scan_cooldown)) {
                     if (result && result.demo_quotas) {
                         updateDemoQuotasState(result.demo_quotas);
@@ -4002,7 +4045,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 state.scanCount = (state.scanCount || 0) + 1;
                 if (isDemo && result.demo_quotas && result.demo_quotas.scan_used === 1) {
-                    showToast('⚡ 1º Scan concluído! Seu 2º Scan libera em 30 min para a resposta dela.', 5000);
+                    showToast('⚡ 1º Scan concluído! Seu 2º Scan libera em 2 min para a resposta dela.', 5000);
                 } else if (isRegenerate) {
                     showToast(isDemo ? '✨ 3 novas respostas geradas!' : '✨ 3 novas respostas geradas (-1 token)!');
                 } else {

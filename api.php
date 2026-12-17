@@ -98,7 +98,7 @@ function saveMembersDb(array $members): void {
     @file_put_contents($dbFile, json_encode($members, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
 }
 
-define('DEMO_SCAN_COOLDOWN_SECONDS', 1800); // 30 minutos para liberar o 2º Scan no modo Demo
+define('DEMO_SCAN_COOLDOWN_SECONDS', 120); // 2 minutos para liberar o 2º Scan no modo Demo
 define('GOOGLE_OAUTH_CLIENT_ID', '24987514921-tvlgolv7ommioi52qhobg693bpgq10dc.apps.googleusercontent.com');
 
 function isDemoMember(array $member): bool {
@@ -1510,7 +1510,7 @@ if ($action === 'auth-register-demo') {
             exit;
         }
 
-        // Já existia como conta demo: retoma sem resetar cotas nem o cronômetro de 30 min
+        // Já existia como conta demo: retoma sem resetar cotas nem o cronômetro de 2 min
         $storedHash = (string)($existing['password_hash'] ?? '');
         if ($password !== '' && $storedHash !== '' && !password_verify($password, $storedHash)) {
             http_response_code(401);
@@ -1623,7 +1623,7 @@ if ($action === 'auth-google') {
 
     $members = loadMembersDb();
 
-    // Se o usuário já existe (Membro Oficial Pago ou Iniciado Demo retornando após 30 min / comprando plano)
+    // Se o usuário já existe (Membro Oficial Pago ou Iniciado Demo retornando após 2 min / comprando plano)
     if (isset($members[$email])) {
         $existing = $members[$email];
         if (isPaidMemberActive($existing)) {
