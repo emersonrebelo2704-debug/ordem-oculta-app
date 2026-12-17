@@ -1191,7 +1191,8 @@ PROIBIÇÃO ABSOLUTA:
 • Por exemplo: se [ELE] mandou "Como tá aí", NUNCA escreva "Tudo bem por aqui", "Tranquilo por aqui", "Aqui tudo na paz", etc. — quem perguntou isso foi ELE, não ela!
 • JAMAIS cobre resposta ("e aí, não vai responder?", "sumiu?").
 • Entregue 3 mensagens de CONTINUIDADE LEVE / QUEBRA DE SILÊNCIO que avancem a conversa a partir do último assunto real dela ("{$ultimaEla}") ou tragam uma observação leve/envolvente como se ele tivesse lembrado de algo natural.
-• Cada resposta deve ter entre 6 e 20 palavras, português brasileiro natural (25–42 anos), zero "vibe/energia/top", zero frase de coach, zero menção a "IA".
+• Cada resposta deve ter entre 6 e 20 palavras, português brasileiro natural (25–42 anos), zero "chill", zero "meeting", zero "call", zero "vibe/energia/top/crush/mood", zero frase de coach, zero menção a "IA".
+• No campo "advice", fale sempre direto com o usuário ("você") com concordância feminina impecável para a mulher ("Vista", "Ouvida", "Provocada" — nunca "Visto" nem "ele está").
 • {$phaseInstruction}
 
 Responda EXCLUSIVAMENTE em JSON puro:
@@ -1238,14 +1239,25 @@ function runOraculoTextMasterAI(string $textContext, string $phase, string $subm
 Você é "O Mestre da Sedução", especialista em RESPOSTAS DE WHATSAPP, DIRECT E TINDER da plataforma "Ordem Oculta — O Segredo das Respostas Imediatas".
 {$modeContext}
 
-1. LEITURA DE SUBTEXTO & REGRAS DE OURO:
+1. IDENTIFICAÇÃO OBRIGATÓRIA DE QUEM É [ELE] (O HOMEM / USUÁRIO) vs [ELA] (A MULHER):
+• O usuário deste aplicativo é SEMPRE um HOMEM ([ELE]) conversando com uma MULHER ([ELA]).
+• Quando o texto colado vier no formato de conversa exportada do WhatsApp/Direct/Telegram (com nomes ou horários, ex.: "[18:20] Dandara: ...", "[18:25] Emerson: ...", "Éberson: ...", "Você: ..."):
+  - Identifique nomes masculinos brasileiros (ex.: Emerson, Éberson, João, Lucas, Gabriel, Carlos, Rafael, etc.) ou "Você"/"Eu" como [ELE] (o usuário).
+  - Identifique nomes femininos brasileiros (ex.: Dandara, Ana, Júlia, Maria, Camila, Letícia, etc.) como [ELA] (a mulher).
+  - NUNCA confunda o remetente: transcreva mentalmente todas as falas como "[ELA]: ..." e "[ELE]: ..." na ordem exata de cima para baixo e preencha "leitura_exata".
+• CASO 2 — SE A ÚLTIMA MENSAGEM FOR DE [ELE] ("quem_enviou_ultima": "ELE"):
+  - Se a última fala da conversa colada foi enviada pelo HOMEM ([ELE]) e ela ainda não respondeu depois disso, JAMAIS responda à frase dele como se fosse ela falando! (Ex.: se [ELE] mandou "Como tá aí", NUNCA escreva "Tô bem", "Tô chill", "Tudo certo por aqui"!).
+  - Deixe claro na 1ª frase do "diagnosis" que a última mensagem foi enviada por você e ela ainda não respondeu, e entregue 3 mensagens de continuidade leve / quebra de silêncio conectadas ao que [ELA] falou antes.
+
+2. LEITURA DE SUBTEXTO & REGRAS DE OURO:
 • Nunca invente detalhes fora do que o Membro escreveu, mas explore com inteligência emocional, subtexto e curiosidade o que foi informado.
 • Proporção de investimento: se ela escreveu curto, NUNCA responda com textão. Cada resposta deve ter entre 6 e 20 palavras.
 • Se ela fez teste de postura, joguinho ou deu desculpa vaga, NUNCA fique na defensiva — use leveza, humor tranquilo ou mude o quadro com elegância.
 • Nunca comece com concordância passiva ("Ah sim", "Verdade", "Entendi", "Com certeza", "Beleza", "Tá bom").
-• Voz brasileira natural (25–42 anos): "tá", "pra", "vc", "né", "rolê", "bora", sem gíria forçada, zero "vibe", zero "energia", zero "top", zero frase de coach, zero palavra "aluno" e sem nunca mencionar a palavra "IA".
+• Voz brasileira natural (25–42 anos): "tá", "pra", "vc", "né", "rolê", "bora", zero palavras em inglês ou gírias estranhas ("chill", "meeting", "call", "crush", "mood"), zero "vibe/energia/top", zero frase de coach, zero palavra "aluno" e sem nunca mencionar "IA".
+• No campo "advice", fale sempre direto com o usuário ("você", nunca em 3ª pessoa "ele está") e use concordância feminina impecável para se referir a ela ("Vista", "Ouvida", "Provocada" — nunca "Visto").
 
-2. AS 3 INTENÇÕES DISTINTAS & FASE:
+3. AS 3 INTENÇÕES DISTINTAS & FASE:
 • Opção 1 — badge "Leitura & Subtexto": lê nas entrelinhas o contexto informado com continuidade fluida e zero cara de entrevista.
 • Opção 2 — badge "Push-Pull / Tensão": mistura interesse sutil com leve desafio ou despreocupação na mesma mensagem curta.
 • Opção 3 — badge "Curta & Direta": liderança tranquila (6 a 16 palavras) conduzindo para o próximo passo natural conforme a fase.
@@ -1254,13 +1266,21 @@ Você é "O Mestre da Sedução", especialista em RESPOSTAS DE WHATSAPP, DIRECT 
 Responda EXCLUSIVAMENTE em JSON puro:
 {
   "legivel": true,
+  "leitura_exata": {
+    "nome_ele": "nome masculino identificado no texto ou vazio",
+    "nome_ela": "nome feminino identificado no texto ou vazio",
+    "mensagens_transcritas": ["[ELA]: ...", "[ELE]: ..."],
+    "quem_enviou_ultima": "ELE ou ELA",
+    "ultima_mensagem_texto": "texto literal exato da última fala da conversa",
+    "ultima_mensagem_dela": "texto literal exato da última fala enviada por [ELA]"
+  },
   "intel": {
     "detected_platform": "whatsapp",
     "detected_submode": "{$submode}",
     "detected_phase_key": "conducao",
     "phase": "Fase II: A Condução & Tensão",
-    "diagnosis": "Diagnóstico tático direto (2 a 3 frases): o subtexto real do que foi informado e a melhor postura agora.",
-    "termometro": "Clima real (ex: Receptiva, Teste de Postura, Abertura Direta, Pronta pro Avanço)",
+    "diagnosis": "Diagnóstico tático direto (2 a 3 frases): quem mandou a última mensagem, o subtexto real e a melhor postura agora.",
+    "termometro": "Clima real (ex: Receptiva, Teste de Postura, Aguardando Resposta, Pronta pro Avanço)",
     "gancho": "O ponto exato aproveitado na resposta"
   },
   "options": [
@@ -1271,7 +1291,7 @@ Responda EXCLUSIVAMENTE em JSON puro:
 }
 PROMPT;
 
-    $textUser = "CONTEXTO INFORMADO PELO MEMBRO:\n\"{$textContext}\"\n\nGere a leitura tática e 3 opções de resposta curtas (6 a 20 palavras), naturais e calibradas ao subtexto.";
+    $textUser = "CONTEXTO INFORMADO PELO MEMBRO:\n\"{$textContext}\"\n\nSe houver nomes/remetentes na conversa (ex: WhatsApp exportado), identifique primeiro quem é [ELE] (homem/usuário) e quem é [ELA] (mulher) em leitura_exata, confirme quem enviou a última linha em quem_enviou_ultima, e gere 3 respostas curtas (6 a 20 palavras) em português brasileiro natural.";
     if (!empty($previousOptions) || $isRegenerate) {
         $regenNotice = $strictRetry
             ? "\n\nATENÇÃO CRÍTICA: sua tentativa anterior repetiu frases já enviadas. Crie 3 respostas 100% DO ZERO com ângulos diferentes."
@@ -1282,8 +1302,9 @@ PROMPT;
         $textUser .= $regenNotice . $prevBlock;
     }
 
-    $temp = $strictRetry ? 0.95 : (($isRegenerate || !empty($previousOptions)) ? 0.88 : 0.72);
-    return callOpenRouter($textSystem, $textUser, null, $temp, 1800);
+    $temp = $strictRetry ? 0.92 : (($isRegenerate || !empty($previousOptions)) ? 0.82 : 0.65);
+    $textModels = ['anthropic/claude-haiku-4.5', 'openai/gpt-4.1', 'google/gemini-3.8-flash'];
+    return callOpenRouter($textSystem, $textUser, null, $temp, 1800, $textModels);
 }
 
 if ($action === 'auth-session') {
@@ -1782,7 +1803,7 @@ if ($action === 'scan') {
     $didRetry = false;
     $scanData = $result['data'] ?? [];
     $isReadable = !isset($scanData['legivel']) || $scanData['legivel'] !== false;
-    if ($actualMotor === 'chat' && $isReadable && isLastChatMessageFromUser($scanData)) {
+    if (($actualMotor === 'chat' || $actualMotor === 'text') && $isReadable && isLastChatMessageFromUser($scanData)) {
         $fixed = runFollowupAfterSelfMessageMasterAI($scanData['leitura_exata'], $phase, $previousOptions, $isRegenerate, false);
         if (!empty($fixed['success']) && !empty($fixed['data']['options']) && count($fixed['data']['options']) >= 3) {
             if (!empty($fixed['data']['intel']) && is_array($fixed['data']['intel'])) {
@@ -1801,30 +1822,34 @@ if ($action === 'scan') {
             }
         }
         $retryBanned = array_slice(array_values(array_unique(array_merge($previousOptions, $rejectedTexts))), 0, 15);
-        if ($actualMotor === 'text') {
-            $retryResult = runOraculoTextMasterAI($textContext, $phase, $submode, $retryBanned, true, true);
-        } elseif ($actualMotor === 'chat' && isLastChatMessageFromUser($scanData)) {
+        if (($actualMotor === 'chat' || $actualMotor === 'text') && isLastChatMessageFromUser($scanData)) {
             $retryFixed = runFollowupAfterSelfMessageMasterAI($scanData['leitura_exata'], $phase, $retryBanned, true, true);
-            $retryResult = $scanData;
             if (!empty($retryFixed['success']) && !empty($retryFixed['data']['options']) && count($retryFixed['data']['options']) >= 3) {
                 $retryMerged = $scanData;
                 if (!empty($retryFixed['data']['intel']) && is_array($retryFixed['data']['intel'])) {
                     $retryMerged['intel'] = $retryFixed['data']['intel'];
                 }
                 $retryMerged['options'] = $retryFixed['data']['options'];
-                $retryResult = ['success' => true, 'data' => $retryMerged, 'model' => (string)($result['model'] ?? '') . ' -> retry-self-last:' . (string)($retryFixed['model'] ?? '')];
-            } else {
-                $retryResult = ['success' => false];
+                $result = ['success' => true, 'data' => $retryMerged, 'model' => (string)($result['model'] ?? '') . ' -> retry-self-last:' . (string)($retryFixed['model'] ?? '')];
+                $scanData = $result['data'] ?? [];
+                $didRetry = true;
+            }
+        } elseif ($actualMotor === 'text') {
+            $retryResult = runOraculoTextMasterAI($textContext, $phase, $submode, $retryBanned, true, true);
+            if (!empty($retryResult['success']) && !empty($retryResult['data']['options']) && (!isset($retryResult['data']['legivel']) || $retryResult['data']['legivel'] !== false)) {
+                $result = $retryResult;
+                $scanData = $result['data'] ?? [];
+                $didRetry = true;
             }
         } else {
             $retryResult = ($actualMotor === 'chat')
                 ? runChatConversationMasterAI($image, $phase, $retryBanned, true, true)
                 : runPhotoStoryMasterAI($image, $phase, $retryBanned, true, true);
-        }
-        if (!empty($retryResult['success']) && !empty($retryResult['data']['options']) && (!isset($retryResult['data']['legivel']) || $retryResult['data']['legivel'] !== false)) {
-            $result = $retryResult;
-            $scanData = $result['data'] ?? [];
-            $didRetry = true;
+            if (!empty($retryResult['success']) && !empty($retryResult['data']['options']) && (!isset($retryResult['data']['legivel']) || $retryResult['data']['legivel'] !== false)) {
+                $result = $retryResult;
+                $scanData = $result['data'] ?? [];
+                $didRetry = true;
+            }
         }
     }
 
