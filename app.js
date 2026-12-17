@@ -1045,6 +1045,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function enterGuestPreviewMode() {
         state.isGuestPreview = true;
+        document.documentElement.classList.remove('auth-pre-check');
         const appContainer = document.getElementById('app');
         const gateOverlay = document.getElementById('authGateOverlay');
         if (gateOverlay) gateOverlay.classList.add('hidden');
@@ -1081,6 +1082,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function lockAppWithAuthGate(targetView = 'demo', opts = null) {
+        document.documentElement.classList.remove('auth-pre-check');
         const appContainer = document.getElementById('app');
         const gateOverlay = document.getElementById('authGateOverlay');
         const authCard = gateOverlay ? gateOverlay.querySelector('.auth-gate-card') : null;
@@ -1100,8 +1102,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const demoSubmitSpan = document.querySelector('#btnAuthDemoSubmit span');
 
         const allowClose = !!(opts && opts.allowGuestClose && state.isGuestPreview);
+        if (!allowClose) state.isGuestPreview = false;
         if (btnCloseGuest) btnCloseGuest.classList.toggle('hidden', !allowClose);
 
+        document.documentElement.classList.remove('auth-pre-check');
         if (appContainer) appContainer.classList.add('auth-locked');
         if (gateOverlay) gateOverlay.classList.remove('hidden');
 
@@ -1287,6 +1291,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const btnCloseGuest = document.getElementById('btnCloseGuestGate');
         if (btnCloseGuest) btnCloseGuest.classList.add('hidden');
 
+        document.documentElement.classList.remove('auth-pre-check');
         const appContainer = document.getElementById('app');
         const gateOverlay = document.getElementById('authGateOverlay');
         if (gateOverlay) gateOverlay.classList.add('hidden');
@@ -1357,7 +1362,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 triggerHaptic(12);
                 stopPolling();
                 pendingPostAuthAction = null;
-                const appContainer = document.getElementById('app');
+                document.documentElement.classList.remove('auth-pre-check');
+        const appContainer = document.getElementById('app');
                 if (gateOverlay) gateOverlay.classList.add('hidden');
                 if (appContainer) appContainer.classList.remove('auth-locked');
             });
@@ -1863,13 +1869,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Verifica sessão existente ao abrir o app
         const savedToken = localStorage.getItem('ordem_auth_token') || '';
         if (!savedToken) {
-            if (didExplicitReset) {
-                lockAppWithAuthGate(initialView);
-            } else if (initialView === 'demo') {
-                enterGuestPreviewMode();
-            } else {
-                lockAppWithAuthGate(initialView);
-            }
+            lockAppWithAuthGate(initialView);
             return;
         }
 
@@ -1891,13 +1891,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     ['ordem_auth_token', 'ordem_vip_email', 'ordem_vip_name', 'ordem_vip_phone', 'ordem_vip_rank', 'ordem_is_demo', 'ordem_demo_quotas', 'ordem_last_oracle_scan', 'ordem_activity_history'].forEach((k) => {
                         try { localStorage.removeItem(k); } catch (eLs) {}
                     });
-                    if (initialView === 'demo') enterGuestPreviewMode();
-                    else lockAppWithAuthGate(initialView);
+                    lockAppWithAuthGate(initialView);
                 }
             } catch (err) {
-                // Em caso de erro de rede temporário, libera visitante na Demo ou mantém login
-                if (initialView === 'demo') enterGuestPreviewMode();
-                else lockAppWithAuthGate(initialView);
+                lockAppWithAuthGate(initialView);
             }
         })();
     }

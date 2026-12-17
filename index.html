@@ -119,14 +119,25 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <link rel="stylesheet" href="style.css?v=62.0">
+    <link rel="stylesheet" href="style.css?v=63.0">
+    <script>
+        (function () {
+            try {
+                var sp = new URLSearchParams(window.location.search);
+                var reset = sp.get('sair') === '1' || sp.get('reset') === '1' || sp.get('logout') === '1';
+                if (!reset && localStorage.getItem('ordem_auth_token')) {
+                    document.documentElement.classList.add('auth-pre-check');
+                }
+            } catch (e) {}
+        })();
+    </script>
 </head>
 <body>
     <!-- ====================================================================
          PORTAL DE ACESSO DE MEMBROS & ATIVAÇÃO IMEDIATA PÓS-COMPRA KIWIFY
          ==================================================================== -->
     <div id="authGateOverlay" class="auth-gate-overlay">
-        <div class="auth-gate-card">
+        <div class="auth-gate-card auth-mode-demo">
             <button type="button" id="btnCloseGuestGate" class="auth-guest-close hidden" aria-label="Voltar ao aplicativo" title="Voltar">
                 <i class="fa-solid fa-xmark"></i>
             </button>
@@ -141,7 +152,7 @@
             <div id="webviewAuthBanner" class="webview-escape-banner webview-escape-compact hidden" data-webview-view=""></div>
 
             <!-- TABS SUPERIORES DE NAVEGAÇÃO -->
-            <div class="auth-nav-tabs" id="authNavTabs">
+            <div class="auth-nav-tabs hidden" id="authNavTabs">
                 <button type="button" class="auth-nav-tab active" id="btnAuthTabDemo">
                     <i class="fa-solid fa-bolt"></i> Teste Grátis
                 </button>
@@ -2277,7 +2288,7 @@
         <span id="toastMsg">Script copiado!</span>
     </div>
 
-    <script src="app.js?v=71.0"></script>
+    <script src="app.js?v=72.0"></script>
     <!-- VeroTrack Tracker -->
     <script src="https://api.ordemocultaclub.com/vt.js" data-page="app" defer></script>
 </body>

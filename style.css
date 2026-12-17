@@ -8140,3 +8140,7 @@ body {
 .pw-sub-upgrade-link i {
     color: #fbbf24;
 }
+
+html.auth-pre-check #authGateOverlay {
+    display: none !important;
+}
