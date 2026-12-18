@@ -8144,3 +8144,16 @@ body {
 html.auth-pre-check #authGateOverlay {
     display: none !important;
 }
+
+/* Mantém botão X visível e evita corte no topo em telas menores ao alternar para Entrar/Ativar */
+.auth-gate-overlay {
+    align-items: flex-start;
+    justify-content: center;
+    padding: max(20px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+.auth-gate-card {
+    margin: auto 0;
+}

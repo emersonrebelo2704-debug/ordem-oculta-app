@@ -1101,13 +1101,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const demoSubtitle = document.querySelector('#authViewDemo .auth-subtitle');
         const demoSubmitSpan = document.querySelector('#btnAuthDemoSubmit span');
 
-        const allowClose = !!(opts && opts.allowGuestClose && state.isGuestPreview);
-        if (!allowClose) state.isGuestPreview = false;
+        const hasExplicitAllow = !!(opts && typeof opts.allowGuestClose === 'boolean');
+        const allowClose = hasExplicitAllow
+            ? (opts.allowGuestClose && state.isGuestPreview)
+            : !!state.isGuestPreview;
+        if (hasExplicitAllow && !opts.allowGuestClose) state.isGuestPreview = false;
         if (btnCloseGuest) btnCloseGuest.classList.toggle('hidden', !allowClose);
 
         document.documentElement.classList.remove('auth-pre-check');
         if (appContainer) appContainer.classList.add('auth-locked');
-        if (gateOverlay) gateOverlay.classList.remove('hidden');
+        if (gateOverlay) {
+            gateOverlay.classList.remove('hidden');
+            gateOverlay.scrollTop = 0;
+        }
 
         let viewName = 'demo';
         if (targetView === true || targetView === 'activate') viewName = 'activate';
@@ -1363,9 +1369,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 stopPolling();
                 pendingPostAuthAction = null;
                 document.documentElement.classList.remove('auth-pre-check');
-        const appContainer = document.getElementById('app');
+                const appContainer = document.getElementById('app');
                 if (gateOverlay) gateOverlay.classList.add('hidden');
                 if (appContainer) appContainer.classList.remove('auth-locked');
+            });
+        }
+        if (gateOverlay) {
+            gateOverlay.addEventListener('click', (e) => {
+                if (e.target === gateOverlay && state.isGuestPreview && btnCloseGuestGate && !btnCloseGuestGate.classList.contains('hidden')) {
+                    btnCloseGuestGate.click();
+                }
             });
         }
 
