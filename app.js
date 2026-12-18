@@ -595,7 +595,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (iconEl) iconEl.className = 'fa-solid fa-hourglass-half';
             if (badgeEl) badgeEl.textContent = 'AGUARDANDO A RESPOSTA DELA';
             if (titleEl) titleEl.textContent = 'Seu 2º Scan Gratuito já está engatilhado!';
-            if (descEl) descEl.innerHTML = 'O protocolo libera o 2º Scan após <strong>2 minutos</strong> para você mandar a 1ª mensagem e voltar com o print da resposta dela.';
+            if (descEl) descEl.innerHTML = 'Após <strong>2 minutos</strong> você já pode usar o Scan novamente. Enquanto o relógio zera, aproveite seu teste gratuito nas outras ferramentas — como <strong>O Mestre da Sedução</strong> ou o <strong>Anti-Vácuo</strong>!';
             if (cooldownBox) cooldownBox.classList.remove('hidden');
             if (clockEl) clockEl.textContent = formatMmSs(cooldownSec);
             if (demoPlansBox) demoPlansBox.classList.remove('hidden');
@@ -746,7 +746,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 oraculoStrip.classList.add('cooldown-active');
                 if (oraculoStripIcon) oraculoStripIcon.className = 'fa-regular fa-clock';
                 if (oraculoStripTitle) oraculoStripTitle.textContent = `⏳ 2º Scan Gratuito libera em ${mmss}`;
-                if (oraculoStripSub) oraculoStripSub.textContent = 'Mande a 1ª resposta para ela e volte quando o relógio zerar — ou libere ilimitado:';
+                if (oraculoStripSub) oraculoStripSub.textContent = 'Após 2 min você pode escanear de novo — aproveite agora para testar grátis o Mestre ou o Anti-Vácuo, ou libere ilimitado:';
                 if (oraculoStripBtn) {
                     oraculoStripBtn.textContent = 'Liberar Agora';
                     oraculoStripBtn.classList.remove('hidden');
@@ -2534,6 +2534,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
+                if (!localStorage.getItem('ordem_auth_token')) {
+                    openAuthGateForUnlock({
+                        kicker: '2 SCANS + 5 ARMAS GRÁTIS · CONSELHO PRONTO',
+                        title: 'Onde liberamos a resposta do Mestre?',
+                        subtitle: 'Coloque seu melhor e-mail e WhatsApp abaixo para destravar sua consultoria gratuita agora (sem senha e sem cartão):',
+                        btnLabel: 'LIBERAR RESPOSTA DO MESTRE ⚡',
+                        onUnlocked: () => btnAskCoach.click()
+                    });
+                    return;
+                }
+
                 if (!canRunCoachClientCheck()) {
                     return;
                 }
@@ -2833,6 +2844,17 @@ document.addEventListener('DOMContentLoaded', () => {
         async function executeDesfibrilador(isRegenerate = false) {
             if (isRunning) return;
 
+            if (!localStorage.getItem('ordem_auth_token')) {
+                openAuthGateForUnlock({
+                    kicker: '2 SCANS + 5 ARMAS GRÁTIS · PROTOCOLO PRONTO',
+                    title: 'Onde liberamos seu Protocolo Anti-Vácuo?',
+                    subtitle: 'Coloque seu melhor e-mail e WhatsApp abaixo para destravar suas 3 mensagens e o plano completo agora (100% grátis, sem cartão):',
+                    btnLabel: 'LIBERAR MEU ANTI-VÁCUO AGORA ⚡',
+                    onUnlocked: () => executeDesfibrilador(isRegenerate)
+                });
+                return;
+            }
+
             const isDemo = localStorage.getItem('ordem_is_demo') === '1';
             const dq = getStoredDemoQuotas();
             if (isDemo && dq && typeof dq.desfibrilador_remaining === 'number' && dq.desfibrilador_remaining <= 0) {
@@ -3117,6 +3139,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (!message) {
                     showToast('Cole a frase onde ela te colocou de amigo antes de continuar.');
+                    return;
+                }
+
+                if (!localStorage.getItem('ordem_auth_token')) {
+                    openAuthGateForUnlock({
+                        kicker: '2 SCANS + 5 ARMAS GRÁTIS · RESPOSTA PRONTA',
+                        title: 'Onde liberamos seu contra-ataque?',
+                        subtitle: 'Coloque seu melhor e-mail e WhatsApp abaixo para destravar seu desarme gratuito agora (sem senha e sem cartão):',
+                        btnLabel: 'LIBERAR CONTRA-ATAQUE AGORA ⚡',
+                        onUnlocked: () => btnInvert.click()
+                    });
                     return;
                 }
 
@@ -4058,7 +4091,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 state.scanCount = (state.scanCount || 0) + 1;
                 if (isDemo && result.demo_quotas && result.demo_quotas.scan_used === 1) {
-                    showToast('⚡ 1º Scan concluído! Seu 2º Scan libera em 2 min para a resposta dela.', 5000);
+                    showToast('⚡ 1º Scan concluído! Em 2 min o próximo libera — aproveite para testar grátis o Mestre ou o Anti-Vácuo!', 6000);
                 } else if (isRegenerate) {
                     showToast(isDemo ? '✨ 3 novas respostas geradas!' : '✨ 3 novas respostas geradas (-1 token)!');
                 } else {
@@ -6151,6 +6184,23 @@ document.addEventListener('DOMContentLoaded', () => {
         if (btnRun) {
             btnRun.addEventListener('click', async () => {
                 triggerHaptic(20);
+                const cleanGrid = gridDataUrls.filter(Boolean);
+                if (!bioDataUrl && !avatarDataUrl && cleanGrid.length === 0) {
+                    showToast('Envie pelo menos 1 print/foto (Bio, Foto de Perfil ou Grade).');
+                    return;
+                }
+
+                if (!localStorage.getItem('ordem_auth_token')) {
+                    openAuthGateForUnlock({
+                        kicker: '2 SCANS + 5 ARMAS GRÁTIS · AUDITORIA PRONTA',
+                        title: 'Onde liberamos a nota do seu perfil?',
+                        subtitle: 'Coloque seu melhor e-mail e WhatsApp abaixo para destravar sua avaliação gratuita agora (sem senha e sem cartão):',
+                        btnLabel: 'LIBERAR AVALIAÇÃO GRÁTIS ⚡',
+                        onUnlocked: () => btnRun.click()
+                    });
+                    return;
+                }
+
                 const isDemo = localStorage.getItem('ordem_is_demo') === '1';
                 if (isDemo) {
                     const dq = getStoredDemoQuotas();
@@ -6165,12 +6215,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 } else if (getGlobalCredits() < 2) {
                     openGlobalPaywallModal({ isDemo: false });
-                    return;
-                }
-
-                const cleanGrid = gridDataUrls.filter(Boolean);
-                if (!bioDataUrl && !avatarDataUrl && cleanGrid.length === 0) {
-                    showToast('Envie pelo menos 1 print/foto (Bio, Foto de Perfil ou Grade).');
                     return;
                 }
 
