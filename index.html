@@ -120,23 +120,12 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <link rel="stylesheet" href="style.css?v=63.0">
-    <script>
-        (function () {
-            try {
-                var sp = new URLSearchParams(window.location.search);
-                var reset = sp.get('sair') === '1' || sp.get('reset') === '1' || sp.get('logout') === '1';
-                if (!reset && localStorage.getItem('ordem_auth_token')) {
-                    document.documentElement.classList.add('auth-pre-check');
-                }
-            } catch (e) {}
-        })();
-    </script>
 </head>
 <body>
     <!-- ====================================================================
          PORTAL DE ACESSO DE MEMBROS & ATIVAÇÃO IMEDIATA PÓS-COMPRA KIWIFY
          ==================================================================== -->
-    <div id="authGateOverlay" class="auth-gate-overlay">
+    <div id="authGateOverlay" class="auth-gate-overlay hidden">
         <div class="auth-gate-card auth-mode-demo">
             <button type="button" id="btnCloseGuestGate" class="auth-guest-close hidden" aria-label="Voltar ao aplicativo" title="Voltar">
                 <i class="fa-solid fa-xmark"></i>
@@ -147,7 +136,7 @@
             <div class="auth-kicker" id="authGateKicker">
                 <i class="fa-solid fa-bolt"></i> ACESSO GRATUITO LIBERADO
             </div>
-            <h2 class="auth-main-title" id="authGateTitle">Teste grátis em 5 segundos</h2>
+            <h2 class="auth-main-title" id="authGateTitle">Libere Seus 2 Scans + 5 Armas Grátis</h2>
 
             <div id="webviewAuthBanner" class="webview-escape-banner webview-escape-compact hidden" data-webview-view=""></div>
 
@@ -164,19 +153,23 @@
                 </button>
             </div>
 
-            <!-- TELA 0: DEGUSTAÇÃO / DEMO GRÁTIS (POP-UP ENXUTO SÓ COM E-MAIL) -->
+            <!-- TELA 0: DEGUSTAÇÃO / DEMO GRÁTIS (POP-UP ENXUTO COM E-MAIL + WHATSAPP) -->
             <div id="authViewDemo" class="auth-view-pane">
-                <p class="auth-subtitle">Digite seu e-mail para liberar seu teste grátis:</p>
+                <p class="auth-subtitle">Digite seu e-mail e WhatsApp para testar grátis agora (sem senha e sem cartão):</p>
 
                 <form id="authDemoForm" class="auth-form" autocomplete="on">
                     <div class="auth-field auth-field-compact">
                         <input type="email" id="authDemoEmail" class="auth-input" placeholder="Seu melhor e-mail" required autocomplete="email" inputmode="email" aria-label="Seu melhor e-mail">
                     </div>
 
+                    <div class="auth-field auth-field-compact">
+                        <input type="tel" id="authDemoPhone" class="auth-input" placeholder="Seu WhatsApp com DDD (opcional)" autocomplete="tel" inputmode="tel" aria-label="Seu WhatsApp com DDD">
+                    </div>
+
                     <div id="authDemoError" class="auth-error-box hidden"></div>
 
                     <button type="submit" id="btnAuthDemoSubmit" class="auth-btn-primary auth-btn-glow">
-                        <span>LIBERAR APP GRÁTIS ⚡</span>
+                        <span>ABRIR APP E TESTAR GRÁTIS ⚡</span>
                     </button>
                 </form>
 
@@ -313,7 +306,7 @@
         </div>
     </div>
 
-    <div id="app" class="app-container auth-locked">
+    <div id="app" class="app-container">
         <!-- Top App Bar -->
         <header class="app-header">
             <div class="brand">
@@ -2288,7 +2281,7 @@
         <span id="toastMsg">Script copiado!</span>
     </div>
 
-    <script src="app.js?v=72.0"></script>
+    <script src="app.js?v=73.0"></script>
     <!-- VeroTrack Tracker -->
     <script src="https://api.ordemocultaclub.com/vt.js" data-page="app" defer></script>
 </body>

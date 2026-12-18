@@ -1150,17 +1150,17 @@ document.addEventListener('DOMContentLoaded', () => {
             if (gateTitle) {
                 gateTitle.textContent = (opts && opts.customTitle)
                     ? opts.customTitle
-                    : 'Teste grátis em 5 segundos';
+                    : 'Libere Seus 2 Scans + 5 Armas Grátis';
             }
             if (demoSubtitle) {
                 demoSubtitle.textContent = (opts && opts.customSubtitle)
                     ? opts.customSubtitle
-                    : 'Digite seu e-mail para liberar seu teste grátis:';
+                    : 'Digite seu e-mail e WhatsApp para testar grátis agora (sem senha e sem cartão):';
             }
             if (demoSubmitSpan) {
                 demoSubmitSpan.textContent = (opts && opts.customBtnLabel)
                     ? opts.customBtnLabel
-                    : 'LIBERAR APP GRÁTIS ⚡';
+                    : 'ABRIR APP E TESTAR GRÁTIS ⚡';
             }
         }
     }
@@ -1869,7 +1869,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Verifica sessão existente ao abrir o app
         const savedToken = localStorage.getItem('ordem_auth_token') || '';
         if (!savedToken) {
-            lockAppWithAuthGate(initialView);
+            if (initialView === 'demo') enterGuestPreviewMode();
+            else lockAppWithAuthGate(initialView);
             return;
         }
 
@@ -1891,10 +1892,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     ['ordem_auth_token', 'ordem_vip_email', 'ordem_vip_name', 'ordem_vip_phone', 'ordem_vip_rank', 'ordem_is_demo', 'ordem_demo_quotas', 'ordem_last_oracle_scan', 'ordem_activity_history'].forEach((k) => {
                         try { localStorage.removeItem(k); } catch (eLs) {}
                     });
-                    lockAppWithAuthGate(initialView);
+                    if (initialView === 'demo') enterGuestPreviewMode();
+                    else lockAppWithAuthGate(initialView);
                 }
             } catch (err) {
-                lockAppWithAuthGate(initialView);
+                if (initialView === 'demo') enterGuestPreviewMode();
+                else lockAppWithAuthGate(initialView);
             }
         })();
     }
@@ -3931,7 +3934,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!localStorage.getItem('ordem_auth_token')) {
             openAuthGateForUnlock({
-                kicker: 'QUASE LÁ · 3 RESPOSTAS ENGATILHADAS',
+                kicker: '2 SCANS + 5 ARMAS GRÁTIS · QUASE LÁ',
                 title: 'Onde liberamos suas 3 respostas prontas?',
                 subtitle: 'Coloque seu melhor e-mail e WhatsApp abaixo para o Mestre destravar suas 3 respostas na tela agora (100% grátis, sem cartão):',
                 btnLabel: 'LIBERAR MINHAS 3 RESPOSTAS AGORA ⚡',
