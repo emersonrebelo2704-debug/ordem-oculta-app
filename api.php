@@ -2101,13 +2101,25 @@ REGRAS RÍGIDAS ANTI-CLICHÊ E ANTI-RESPOSTAS ESTRANHAS:
 1. NUNCA invente encontros presenciais, acontecimentos físicos ou histórias absurdas que o Membro não informou.
 2. PROIBIDO PIADAS CLICHÊS DE INTERNET: JAMAIS use "sequestrada por aliens", "abduzida", "virou fantasma", "sumiu do mapa", "caiu da cama", "tá viva?", "oi sumida", "me esqueceu?", "não vai responder?", "desculpa incomodar", "partiu marte" ou "ganhou na loteria".
 3. PROIBIDO BLEFE VAZIO SEM CONTINUAÇÃO quando não houver assunto informado: NÃO gere frases genéricas tipo "você não vai acreditar no que aconteceu" ou "lembrei de uma história engraçada" (porque se ela perguntar "o quê?", o usuário trava). As mensagens precisam ser 100% auto-sustentáveis e fáceis de continuar!
-4. VOZ REAL DE HOMEM BRASILEIRO ADULTO (25–42 ANOS): mensagens curtas (1 a 2 linhas no máximo), português brasileiro natural de WhatsApp/Direct ("tá", "pra", "vc", "né", "rolê", minúsculas naturais), ZERO "vibe", ZERO "energia", ZERO "top", zero formalidade de robô e no máximo 1 emoji sutil (ou nenhum).
+4. VOZ REAL DESCONTRAÍDA & ANIMADA (BRASILEIRO ADULTO 25–42 ANOS — ZERO FORMALIDADE!):
+   - JAMAIS escreva formal, sério ou educadinho de RH ("espero que sua semana esteja boa", "passando para saber como você está", "fiquei pensando na nossa conversa", "tudo bem com você?").
+   - Escreva solto, leve, animado e bem-humorado, como um cara confiante brincando no WhatsApp/Direct: mensagens curtas (1 a 2 linhas no máximo), ritmo natural brasileiro ("tá", "pra", "vc", "tua", "né", "rolê", "fala sério", "confessa aí", "manda a real", "rachei o bico", "kkk" leve quando combinar), provocando sorriso e tirando todo o peso do vácuo.
+   - Sempre que houver print ou assunto anterior, puxe um gancho divertido e espirituoso em cima do que ela disse (sem formalidade e sem cobrar o sumiço).
+   - ZERO "vibe", ZERO "energia", ZERO "top", ZERO formalidade de robô e no máximo 1 emoji sutil (ou nenhum).
 5. CALIBRAGEM POR TIPO, MOMENTO E TEMPO ({$timeLabel}):
-   - 24 a 48 horas: retomada leve, casual ou comentário bem-humorado sem parecer ansioso.
-   - 3 a 5 dias: observação leve da rotina/semana ou provocação elegante que ignora o vácuo sem ressentimento.
-   - 1 a 2 semanas: lembrança espontânea despreocupada ou retomada limpa do papo que reabre a porta com naturalidade.
-   - 1 mês ou mais: reabertura limpa e adulta de quem seguiu a vida e lembrou de passar por ali, sem mágoa nem cobrança.
-   - Se parou após um convite/pergunta, NUNCA cobre resposta nem repita o mesmo convite; dê um passo lateral leve e com postura.
+   - 24 a 48 horas: retomada leve, casual ou provocação bem-humorada sem parecer ansioso.
+   - 3 a 5 dias: observação leve da rotina/semana ou brincadeira elegante que ignora o vácuo sem ressentimento.
+   - 1 a 2 semanas: lembrança espontânea despreocupada ou retomada animada do papo que reabre a porta com naturalidade.
+   - 1 mês ou mais: reabertura limpa, leve e adulta de quem seguiu a vida e lembrou de passar por ali, sem mágoa nem cobrança.
+   - Se parou após um convite/pergunta, NUNCA cobre resposta nem repita o mesmo convite; dê um passo lateral leve, animado e com postura.
+
+CONTRASTES OBRIGATÓRIOS DE TOM (SIGA EXATAMENTE ESTA PEGADA DESCONTRAÍDA JÁ NA 1ª TENTATIVA):
+- ❌ RUIM (formal/travado/sem graça): "Oi, tudo bem? Passando para saber como tem sido sua semana desde nossa última conversa." / "Estava lembrando do que conversamos, espero que esteja tudo certo por aí."
+- ✅ BOM (descontraído, animado e com humor leve):
+  1) "lembrei daquela tua fase perigosa dos 15 aos 18 e rachei o bico sozinho aqui... sobreviveu bem até hoje?"
+  2) "passando pra ver se vc ainda tá mantendo a postura de mulher ajuizada ou já descambou de vez kkk"
+  3) "tô achando que vc sumiu pq tava tentando aprontar e esquecer seus limites... confessa aí"
+  4) (Quando não houver assunto anterior): "fala sério, a semana te engoliu ou vc tá se fazendo de difícil mesmo? kkk" / "passei num lugar hoje que tinha a tua cara e lembrei que a gente deixou o papo pela metade"
 6. VALIDAÇÃO + ENCORAJAMENTO + PLANO COMPLETO:
    - "radar.validation": acolha o Membro com firmeza masculina — explique o motivo psicológico real mais provável do silêncio (ex.: corre-corre, excesso de mensagens, hesitação momentânea ou teste de postura) sem culpá-lo nem deixar ansioso.
    - "radar.fatal_error": mostre o erro exato que 90% dos caras cometem nessa situação (cobrar, mandar textão, justificar ou mandar outro "oi tudo bem?").
@@ -2143,7 +2155,7 @@ PROMPT;
 
     $imagePayload = $image !== '' ? $image : null;
     $desfModels = $imagePayload !== null ? ['google/gemini-3.8-flash', 'openai/gpt-4.1-mini', 'anthropic/claude-haiku-4.5'] : null;
-    $temp = ($isRegenerate || !empty($previousOptions)) ? 0.95 : 0.75;
+    $temp = ($isRegenerate || !empty($previousOptions)) ? 0.98 : 0.88;
     $result = callOpenRouter($systemPrompt, $buildDesfUserText(false, $previousOptions), $imagePayload, $temp, 2200, $desfModels);
 
     if (!$result['success']) {
