@@ -119,7 +119,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <link rel="stylesheet" href="style.css?v=64.0">
+    <link rel="stylesheet" href="style.css?v=65.0">
 </head>
 <body>
     <!-- ====================================================================
@@ -321,7 +321,7 @@
             <div class="header-status">
                 <button type="button" id="btnHeaderGuestLogin" class="btn-header-guest-login hidden" data-hm-label="Header: Já é membro (Entrar)">
                     <i class="fa-solid fa-unlock-keyhole"></i>
-                    <span>Já é membro? Entrar</span>
+                    <span>Já comprei · Entrar</span>
                 </button>
                 <span class="status-pulse"></span>
                 <span class="status-credits" id="headerCreditsBadge"><i class="fa-solid fa-bolt"></i> <strong id="userCreditsCount">10</strong></span>
@@ -699,6 +699,10 @@
                             <span class="oraculo-text-hint"><i class="fa-solid fa-bolt"></i> O Mestre analisa e entrega as mesmas 3 respostas prontas.</span>
                             <button type="button" class="oraculo-text-clear hidden" id="btnClearOraculoText">Limpar</button>
                         </div>
+                        <button type="button" class="btn-oraculo-text-submit" id="btnOraculoTextSubmit" disabled data-hm-label="Oráculo: Decodificar Texto">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>DECODIFICAR CONVERSA AGORA ⚡</span>
+                        </button>
                     </div>
                 </div>
 
@@ -982,6 +986,19 @@
                         </div>
                     </div>
 
+                    <div class="oraculo-demo-upgrade-card hidden" id="coachPostDemoUpgradeCard">
+                        <div class="demo-upg-head">
+                            <span class="demo-upg-pill"><i class="fa-solid fa-crown"></i> 1/1 CONSULTA GRÁTIS USADA</span>
+                        </div>
+                        <h4 class="demo-upg-title">Quer continuar esse caso com O Mestre sem limites?</h4>
+                        <p class="demo-upg-desc">Libere acesso completo ao <strong>Mestre da Sedução</strong>, Scans Ilimitados no Oráculo e todas as 5 armas a partir de <strong>R$&nbsp;16,49/mês</strong>.</p>
+                        <button type="button" class="btn-demo-upg-cta" id="btnCoachPostUpgrade" data-hm-label="Coach: Card Oferta Pós-Uso">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>DESBLOQUEAR ACESSO COMPLETO</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
                     <div class="thread-reset-row">
                         <button class="btn-reset-thread" id="btnResetCoachThread">
                             <i class="fa-solid fa-arrow-rotate-left"></i>
@@ -1221,6 +1238,19 @@
                             <i class="fa-solid fa-arrow-right"></i>
                         </button>
                     </div>
+
+                    <div class="oraculo-demo-upgrade-card hidden" id="desfPostDemoUpgradeCard">
+                        <div class="demo-upg-head">
+                            <span class="demo-upg-pill"><i class="fa-solid fa-bolt"></i> 1/1 PROTOCOLO GRÁTIS USADO</span>
+                        </div>
+                        <h4 class="demo-upg-title">Quer gerar gatilhos anti-vácuo sempre que precisar?</h4>
+                        <p class="demo-upg-desc">Desbloqueie o <strong>Desfibrilador</strong>, Scans Ilimitados no Oráculo e todas as 5 armas da Ordem a partir de <strong>R$&nbsp;16,49/mês</strong>.</p>
+                        <button type="button" class="btn-demo-upg-cta" id="btnDesfPostUpgrade" data-hm-label="Desfibrilador: Card Oferta Pós-Uso">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>DESBLOQUEAR ACESSO COMPLETO</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -1306,6 +1336,19 @@
                             <p>Se ela insiste em te manter só como amigo, o movimento mais poderoso é parar de investir. A atenção que você dava a ela agora vai para quem te enxerga como homem. <b>O Oráculo te ajuda a abrir conversas novas</b> do jeito certo desde a primeira mensagem.</p>
                             <button class="pm-cs-btn" data-action="open-oraculo">Começar do zero com outra pessoa <i class="fa-solid fa-arrow-right"></i></button>
                         </div>
+                    </div>
+
+                    <div class="oraculo-demo-upgrade-card hidden" id="fzPostDemoUpgradeCard">
+                        <div class="demo-upg-head">
+                            <span class="demo-upg-pill"><i class="fa-solid fa-door-open"></i> 1/1 DESARME GRÁTIS USADO</span>
+                        </div>
+                        <h4 class="demo-upg-title">Quer virar o jogo em todas as respostas dela?</h4>
+                        <p class="demo-upg-desc">Desbloqueie a <strong>Rota de Fuga</strong>, Scans Ilimitados no Oráculo e todas as 5 armas da Ordem a partir de <strong>R$&nbsp;16,49/mês</strong>.</p>
+                        <button type="button" class="btn-demo-upg-cta" id="btnFzPostUpgrade" data-hm-label="Rota de Fuga: Card Oferta Pós-Uso">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>DESBLOQUEAR ACESSO COMPLETO</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
                     </div>
 
                     <div class="thread-reset-row">
@@ -2281,7 +2324,7 @@
         <span id="toastMsg">Script copiado!</span>
     </div>
 
-    <script src="app.js?v=75.0"></script>
+    <script src="app.js?v=76.0"></script>
     <!-- VeroTrack Tracker -->
     <script src="https://api.ordemocultaclub.com/vt.js" data-page="app" defer></script>
 </body>

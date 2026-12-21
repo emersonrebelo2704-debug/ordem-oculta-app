@@ -573,6 +573,14 @@ document.addEventListener('DOMContentLoaded', () => {
         bindGroup('.pw-recharge-option', 'btnPaywallRechargeContinue', 'btnPaywallRechargeLabel');
     }
 
+    function trackAppFunnelEvent(eventName, extraProps) {
+        try {
+            if (window.VT && typeof window.VT.track === 'function') {
+                window.VT.track(eventName, Object.assign({ page: 'app' }, extraProps || {}), { immediate: true });
+            }
+        } catch (eVt) {}
+    }
+
     function openGlobalPaywallModal(opts = {}) {
         initPaywallPlanSelectors();
         const paywallModal = document.getElementById('paywallLockModal');
@@ -623,6 +631,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         paywallModal.classList.remove('hidden');
+        trackAppFunnelEvent('OfferModalOpen', {
+            source: opts.tool || (cooldownSec > 0 ? 'oraculo_cooldown' : 'paywall_modal'),
+            is_demo: isDemo
+        });
     }
 
     function syncDemoQuotasUI() {
@@ -642,6 +654,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const oraculoStripBtn = document.getElementById('oraculoDemoStripBtn');
         const rechargeCard = document.getElementById('card-credit-recharge');
         const postScanUpgradeCard = document.getElementById('oraculoPostScanUpgradeCard');
+        const coachPostCard = document.getElementById('coachPostDemoUpgradeCard');
+        const desfPostCard = document.getElementById('desfPostDemoUpgradeCard');
+        const fzPostCard = document.getElementById('fzPostDemoUpgradeCard');
         const postScanBadgeEl = document.getElementById('postScanCooldownBadge');
         const postScanTitleEl = document.getElementById('postScanUpgradeTitle');
         const postScanSubEl = document.getElementById('postScanUpgradeSub');
@@ -665,6 +680,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (peDemoBanner) peDemoBanner.classList.add('hidden');
             if (oraculoStrip) oraculoStrip.classList.add('hidden');
             if (postScanUpgradeCard) postScanUpgradeCard.classList.add('hidden');
+            if (coachPostCard) coachPostCard.classList.add('hidden');
+            if (desfPostCard) desfPostCard.classList.add('hidden');
+            if (fzPostCard) fzPostCard.classList.add('hidden');
             if (rechargeCard) rechargeCard.classList.remove('hidden');
             if (profileDemoList) profileDemoList.classList.add('hidden');
             if (profilePaidBreakdown) profilePaidBreakdown.classList.remove('hidden');
@@ -811,6 +829,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (postScanSubEl) postScanSubEl.innerHTML = 'Continue destravando suas conversas todos os dias com <strong>Scans Ilimitados + 4 armas</strong> a partir de R$&nbsp;32,63/mês.';
             }
         }
+        if (coachPostCard) coachPostCard.classList.toggle('hidden', (dq.coach_used || 0) <= 0);
+        if (desfPostCard) desfPostCard.classList.toggle('hidden', (dq.desfibrilador_used || 0) <= 0);
+        if (fzPostCard) fzPostCard.classList.toggle('hidden', (dq.friendzone_used || 0) <= 0);
 
         // 4. Atualiza Checklist no Drawer de Perfil + contadores internos de Coach e Friendzone
         const dqScanEl = document.getElementById('dqStatusScan');
@@ -1071,6 +1092,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function openAuthGateForUnlock(opts = {}) {
+        trackAppFunnelEvent('AuthGateOpen', { source: opts.source || 'unlock_tool' });
         pendingPostAuthAction = typeof opts.onUnlocked === 'function' ? opts.onUnlocked : null;
         lockAppWithAuthGate('demo', {
             allowGuestClose: state.isGuestPreview,
@@ -3335,6 +3357,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 state.activeTab = targetTab;
+                if (targetTab === 'tab-protocolos') {
+                    trackAppFunnelEvent('OfferModalOpen', {
+                        source: 'planos_tab',
+                        is_demo: localStorage.getItem('ordem_is_demo') === '1'
+                    });
+                }
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
         });
@@ -3497,6 +3525,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!rescueModal) return;
             triggerHaptic(18);
             rescueModal.classList.remove('hidden');
+            trackAppFunnelEvent('GalleryRescueOpen', { source: 'oraculo_picker' });
         }
 
         function closeGalleryRescueModal() {
@@ -3512,7 +3541,7 @@ document.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => {
                 if (awaitingPickerFile) {
                     awaitingPickerFile = false;
-                    if (isInAppWebView() && !state.selectedBase64) {
+                    if ((isInAppWebView() || isAndroidDevice() || isIOSDevice()) && !state.selectedBase64) {
                         openGalleryRescueModal();
                     }
                 }
@@ -3551,6 +3580,13 @@ document.addEventListener('DOMContentLoaded', () => {
             closeGalleryRescueModal();
             if (e.target.files && e.target.files[0]) {
                 handleFile(e.target.files[0]);
+            }
+        });
+
+        fileInput.addEventListener('cancel', () => {
+            awaitingPickerFile = false;
+            if ((isInAppWebView() || isAndroidDevice() || isIOSDevice()) && !state.selectedBase64) {
+                openGalleryRescueModal();
             }
         });
 
@@ -3612,6 +3648,28 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
+        const btnCoachPostUpgrade = document.getElementById('btnCoachPostUpgrade');
+        if (btnCoachPostUpgrade) {
+            btnCoachPostUpgrade.addEventListener('click', () => {
+                triggerHaptic(20);
+                openGlobalPaywallModal({ isDemo: true, tool: 'coach_post_result' });
+            });
+        }
+        const btnDesfPostUpgrade = document.getElementById('btnDesfPostUpgrade');
+        if (btnDesfPostUpgrade) {
+            btnDesfPostUpgrade.addEventListener('click', () => {
+                triggerHaptic(20);
+                openGlobalPaywallModal({ isDemo: true, tool: 'desfibrilador_post_result' });
+            });
+        }
+        const btnFzPostUpgrade = document.getElementById('btnFzPostUpgrade');
+        if (btnFzPostUpgrade) {
+            btnFzPostUpgrade.addEventListener('click', () => {
+                triggerHaptic(20);
+                openGlobalPaywallModal({ isDemo: true, tool: 'friendzone_post_result' });
+            });
+        }
+
         const clearWarnModalEl = document.getElementById('clearImageCooldownModal');
         const closeClearWarn = () => {
             if (clearWarnModalEl) clearWarnModalEl.classList.add('hidden');
@@ -3669,13 +3727,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function syncOraculoActionBtn() {
+        const txtBtn = document.getElementById('btnOraculoTextSubmit');
+        const hasText = !!(state.oraculoText && state.oraculoText.trim().length >= 3);
+        if (txtBtn) txtBtn.disabled = !hasText;
         if (!elements.btnScan || !elements.btnLabel) return;
         if (hasOraculoInput()) {
             elements.btnScan.disabled = false;
             elements.btnLabel.textContent = `DECODIFICAR ${phaseDefinitions[state.selectedPhase].badge}`;
         } else {
             elements.btnScan.disabled = true;
-            elements.btnLabel.textContent = 'ENVIE O PRINT PARA DECODIFICAR';
+            const txtPanel = document.getElementById('oraculoTextPanel');
+            const txtOpen = !!(txtPanel && !txtPanel.classList.contains('hidden'));
+            elements.btnLabel.textContent = txtOpen
+                ? 'DIGITE A CONVERSA ACIMA PARA DECODIFICAR'
+                : 'ENVIE O PRINT PARA DECODIFICAR';
         }
     }
 
@@ -3685,6 +3750,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const chevron = document.getElementById('oraculoTextChevron');
         const textInput = document.getElementById('oraculoTextInput');
         const clearBtn = document.getElementById('btnClearOraculoText');
+        const btnTextSubmit = document.getElementById('btnOraculoTextSubmit');
         const rescueModal = document.getElementById('galleryRescueModal');
         const btnModalText = document.getElementById('btnModalRescueText');
         if (!panel || !textInput) return;
@@ -3693,12 +3759,21 @@ document.addEventListener('DOMContentLoaded', () => {
             panel.classList.toggle('hidden', !shouldOpen);
             if (toggleBtn) toggleBtn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
             if (chevron) chevron.style.transform = shouldOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+            syncOraculoActionBtn();
             if (shouldOpen) {
                 setTimeout(() => {
                     textInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     textInput.focus();
                 }, 60);
             }
+        }
+
+        if (btnTextSubmit) {
+            btnTextSubmit.addEventListener('click', () => {
+                if (!hasOraculoInput() || state.isScanning) return;
+                if (textInput) textInput.blur();
+                runScanSequence();
+            });
         }
 
         if (toggleBtn) {
