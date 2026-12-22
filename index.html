@@ -1777,71 +1777,16 @@
                 </div>
 
                 <div class="arsenal-feed">
-                    <!-- Card 0: Comprar Mais Créditos (Recarga para Coach & Friendzone) -->
-                    <div class="arsenal-card featured credit-recharge-card" id="card-credit-recharge">
-                        <div class="arsenal-badge recharge-badge"><i class="fa-solid fa-bolt"></i> RECARGA DE EMERGÊNCIA</div>
-                        <div class="arsenal-header">
-                            <div class="arsenal-icon-box recharge-icon">
-                                <i class="fa-solid fa-battery-three-quarters"></i>
-                            </div>
-                            <div>
-                                <h3 class="arsenal-name">Comprar Mais Créditos</h3>
-                                <p class="arsenal-status">Consultas extras para O Mestre & Rota de Fuga</p>
-                            </div>
+                    <!-- Faixa de Destaque: Os 3 materiais inclusos no Anual PRO -->
+                    <div class="pm-annual-strip" id="arsenalAnnualPromoStrip" data-goto-plans="1" data-hm-label="Arsenal: Faixa Bônus Anual PRO">
+                        <div class="pm-annual-left">
+                            <i class="fa-solid fa-crown"></i>
                         </div>
-                        <p class="arsenal-desc">
-                            Os créditos acabaram justo quando ela respondeu? Não deixe a conversa esfriar. Recarregue agora e continue de onde parou com O Mestre da Sedução e a Rota de Fuga:
-                        </p>
-
-                        <!-- Seletor dos 3 Pacotes de Créditos (Eternos / Não Expiram) -->
-                        <div class="credit-packages-selector">
-                            <!-- Pacote 1: Recarga de Emergência — 8 Créditos Táticos (R$ 9,90) -->
-                            <div class="credit-package-option" data-credits="8" data-price="9,90" data-checkout="https://pay.kiwify.com.br/JszvJNU">
-                                <div class="pack-radio-indicator"></div>
-                                <div class="pack-details">
-                                    <div class="pack-title-row">
-                                        <span class="pack-qty"><i class="fa-solid fa-bolt"></i> +8 Créditos Táticos</span>
-                                        <span class="pack-tag">RECARGA DE EMERGÊNCIA</span>
-                                    </div>
-                                    <span class="pack-desc">Ideal para destravar uma conversa agora</span>
-                                </div>
-                                <div class="pack-price">R$ 9,90</div>
-                            </div>
-
-                            <!-- Pacote 2: Recarga Tática — 15 Créditos Táticos (R$ 14,90) -->
-                            <div class="credit-package-option" data-credits="15" data-price="14,90" data-checkout="https://pay.kiwify.com.br/MBeUN4x">
-                                <div class="pack-radio-indicator"></div>
-                                <div class="pack-details">
-                                    <div class="pack-title-row">
-                                        <span class="pack-qty"><i class="fa-solid fa-bolt"></i> +15 Créditos Táticos</span>
-                                        <span class="pack-tag tag-popular">RECARGA TÁTICA</span>
-                                    </div>
-                                    <span class="pack-desc">Economia de 20% por consulta</span>
-                                </div>
-                                <div class="pack-price">R$ 14,90</div>
-                            </div>
-
-                            <!-- Pacote 3: Recarga Arsenal — 25 Créditos Táticos (R$ 19,90) [Destaque] -->
-                            <div class="credit-package-option active" data-credits="25" data-price="19,90" data-checkout="https://pay.kiwify.com.br/f8sgCLT">
-                                <div class="pack-radio-indicator"></div>
-                                <div class="pack-details">
-                                    <div class="pack-title-row">
-                                        <span class="pack-qty"><i class="fa-solid fa-bolt"></i> +25 Créditos Táticos</span>
-                                        <span class="pack-tag tag-best-val">+5 BÔNUS · MELHOR VALOR</span>
-                                    </div>
-                                    <span class="pack-desc">Recarga Arsenal · 20 créditos + 5 bônus de presente</span>
-                                </div>
-                                <div class="pack-price">R$ 19,90</div>
-                            </div>
+                        <div class="pm-annual-text">
+                            <strong>Os 3 materiais abaixo vêm inclusos GRÁTIS no Anual PRO.</strong>
+                            <span>Livro Perfil Magnético + Mente Feminina + Curso 10 Aulas (<b>R$&nbsp;94,80 em bônus</b>).</span>
                         </div>
-
-                        <!-- Botão CTA de Compra de Créditos -->
-                        <div class="recharge-cta-row">
-                            <a href="https://pay.kiwify.com.br/f8sgCLT" class="btn-buy-credits kiwify-dynamic-link" id="btnBuyCredits" data-base-href="https://pay.kiwify.com.br/f8sgCLT">
-                                <span>Comprar 25 Créditos · R$ 19,90</span>
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </a>
-                        </div>
+                        <i class="fa-solid fa-chevron-right pm-annual-arrow"></i>
                     </div>
 
                     <!-- E-book 1: Como Criar um Perfil Magnético (Leitura Direta no App) -->
@@ -1967,6 +1912,73 @@
                                     <i class="fa-solid fa-play"></i>
                                 </button>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Card de Recarga (No final e visível apenas para assinantes ativos) -->
+                    <div class="arsenal-card featured credit-recharge-card hidden" id="card-credit-recharge">
+                        <div class="arsenal-badge recharge-badge"><i class="fa-solid fa-bolt"></i> RECARGA DE EMERGÊNCIA</div>
+                        <div class="arsenal-header">
+                            <div class="arsenal-icon-box recharge-icon">
+                                <i class="fa-solid fa-battery-three-quarters"></i>
+                            </div>
+                            <div>
+                                <h3 class="arsenal-name">Comprar Mais Créditos</h3>
+                                <p class="arsenal-status">Consultas extras para O Mestre, Anti-Vácuo, Rota de Fuga e Avaliador</p>
+                            </div>
+                        </div>
+                        <p class="arsenal-desc">
+                            Os créditos do mês acabaram justo quando ela respondeu? Não deixe a conversa esfriar. Recarregue agora e continue usando todas as ferramentas da Ordem:
+                        </p>
+
+                        <!-- Seletor dos 3 Pacotes de Créditos (Eternos / Não Expiram) -->
+                        <div class="credit-packages-selector">
+                            <!-- Pacote 1: Recarga de Emergência — 8 Créditos Táticos (R$ 9,90) -->
+                            <div class="credit-package-option" data-credits="8" data-price="9,90" data-checkout="https://pay.kiwify.com.br/JszvJNU">
+                                <div class="pack-radio-indicator"></div>
+                                <div class="pack-details">
+                                    <div class="pack-title-row">
+                                        <span class="pack-qty"><i class="fa-solid fa-bolt"></i> +8 Créditos Táticos</span>
+                                        <span class="pack-tag">RECARGA DE EMERGÊNCIA</span>
+                                    </div>
+                                    <span class="pack-desc">Ideal para destravar uma conversa agora</span>
+                                </div>
+                                <div class="pack-price">R$ 9,90</div>
+                            </div>
+
+                            <!-- Pacote 2: Recarga Tática — 15 Créditos Táticos (R$ 14,90) -->
+                            <div class="credit-package-option" data-credits="15" data-price="14,90" data-checkout="https://pay.kiwify.com.br/MBeUN4x">
+                                <div class="pack-radio-indicator"></div>
+                                <div class="pack-details">
+                                    <div class="pack-title-row">
+                                        <span class="pack-qty"><i class="fa-solid fa-bolt"></i> +15 Créditos Táticos</span>
+                                        <span class="pack-tag tag-popular">RECARGA TÁTICA</span>
+                                    </div>
+                                    <span class="pack-desc">Economia de 20% por consulta</span>
+                                </div>
+                                <div class="pack-price">R$ 14,90</div>
+                            </div>
+
+                            <!-- Pacote 3: Recarga Arsenal — 25 Créditos Táticos (R$ 19,90) [Destaque] -->
+                            <div class="credit-package-option active" data-credits="25" data-price="19,90" data-checkout="https://pay.kiwify.com.br/f8sgCLT">
+                                <div class="pack-radio-indicator"></div>
+                                <div class="pack-details">
+                                    <div class="pack-title-row">
+                                        <span class="pack-qty"><i class="fa-solid fa-bolt"></i> +25 Créditos Táticos</span>
+                                        <span class="pack-tag tag-best-val">+5 BÔNUS · MELHOR VALOR</span>
+                                    </div>
+                                    <span class="pack-desc">Recarga Arsenal · 20 créditos + 5 bônus de presente</span>
+                                </div>
+                                <div class="pack-price">R$ 19,90</div>
+                            </div>
+                        </div>
+
+                        <!-- Botão CTA de Compra de Créditos -->
+                        <div class="recharge-cta-row">
+                            <a href="https://pay.kiwify.com.br/f8sgCLT" class="btn-buy-credits kiwify-dynamic-link" id="btnBuyCredits" data-base-href="https://pay.kiwify.com.br/f8sgCLT">
+                                <span>Comprar 25 Créditos · R$ 19,90</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </a>
                         </div>
                     </div>
 
@@ -2345,7 +2357,7 @@
         <span id="toastMsg">Script copiado!</span>
     </div>
 
-    <script src="app.js?v=77.0"></script>
+    <script src="app.js?v=78.0"></script>
     <!-- VeroTrack Tracker -->
     <script src="https://api.ordemocultaclub.com/vt.js" data-page="app" defer></script>
 </body>

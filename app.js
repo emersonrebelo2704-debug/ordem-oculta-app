@@ -653,6 +653,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const oraculoStripSub = document.getElementById('oraculoDemoStripSub');
         const oraculoStripBtn = document.getElementById('oraculoDemoStripBtn');
         const rechargeCard = document.getElementById('card-credit-recharge');
+        const arsenalPromoStrip = document.getElementById('arsenalAnnualPromoStrip');
         const postScanUpgradeCard = document.getElementById('oraculoPostScanUpgradeCard');
         const coachPostCard = document.getElementById('coachPostDemoUpgradeCard');
         const desfPostCard = document.getElementById('desfPostDemoUpgradeCard');
@@ -684,6 +685,16 @@ document.addEventListener('DOMContentLoaded', () => {
             if (desfPostCard) desfPostCard.classList.add('hidden');
             if (fzPostCard) fzPostCard.classList.add('hidden');
             if (rechargeCard) rechargeCard.classList.remove('hidden');
+            if (arsenalPromoStrip) {
+                const vipPlan = (localStorage.getItem('ordem_vip_plan') || '').toLowerCase();
+                let unlockedMods = [];
+                try { unlockedMods = JSON.parse(localStorage.getItem('ordem_unlocked_modules') || '[]'); } catch {}
+                const hasAllBonuses = Array.isArray(unlockedMods)
+                    && unlockedMods.includes('perfil-magnetico')
+                    && unlockedMods.includes('mente-feminina')
+                    && unlockedMods.includes('formula-seducao');
+                arsenalPromoStrip.classList.toggle('hidden', vipPlan === 'anual' || hasAllBonuses);
+            }
             if (profileDemoList) profileDemoList.classList.add('hidden');
             if (profilePaidBreakdown) profilePaidBreakdown.classList.remove('hidden');
             if (profileMainLbl) profileMainLbl.textContent = 'Consultas Disponíveis';
@@ -692,6 +703,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Oculta pacote avulso de R$ 9,90 no Arsenal para contas Demo (foco 100% nos 3 Planos Oficiais)
         if (rechargeCard) rechargeCard.classList.add('hidden');
+        if (arsenalPromoStrip) arsenalPromoStrip.classList.remove('hidden');
         if (profileDemoList) profileDemoList.classList.remove('hidden');
         if (profilePaidBreakdown) profilePaidBreakdown.classList.add('hidden');
         if (profileMainLbl) profileMainLbl.textContent = 'Testes Gratuitos Restantes';
@@ -1072,6 +1084,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (gateOverlay) gateOverlay.classList.add('hidden');
         if (appContainer) appContainer.classList.remove('auth-locked');
         syncGuestHeaderUI(true);
+        const guestRechargeCard = document.getElementById('card-credit-recharge');
+        const guestArsenalPromo = document.getElementById('arsenalAnnualPromoStrip');
+        if (guestRechargeCard) guestRechargeCard.classList.add('hidden');
+        if (guestArsenalPromo) guestArsenalPromo.classList.remove('hidden');
 
         const strip = document.getElementById('oraculoDemoStatusStrip');
         const stripTitle = document.getElementById('oraculoDemoStripTitle');
