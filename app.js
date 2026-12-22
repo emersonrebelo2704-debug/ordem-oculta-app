@@ -816,17 +816,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 postScanUpgradeCard.classList.remove('hidden');
                 if (postScanBadgeEl) postScanBadgeEl.innerHTML = `2º SCAN EM <strong id="postScanCooldownClock">${mmss}</strong>`;
                 if (postScanTitleEl) postScanTitleEl.textContent = 'Quer escanear outro print agora sem esperar?';
-                if (postScanSubEl) postScanSubEl.innerHTML = 'Desbloqueie <strong>Scans Ilimitados no Oráculo</strong> + todas as 4 armas da Ordem a partir de R$&nbsp;32,63/mês.';
+                if (postScanSubEl) postScanSubEl.innerHTML = 'Desbloqueie <strong>Scans Ilimitados no Oráculo</strong> + todas as 5 ferramentas da Ordem a partir de R$&nbsp;16,49/mês (ou Trimestral R$&nbsp;97,90).';
             } else if (dq.scan_used === 1) {
                 postScanUpgradeCard.classList.remove('hidden');
                 if (postScanBadgeEl) postScanBadgeEl.textContent = '2º SCAN GRÁTIS LIBERADO · OU ILIMITADO';
-                if (postScanTitleEl) postScanTitleEl.textContent = 'Quer Scans Ilimitados + todas as 4 armas?';
-                if (postScanSubEl) postScanSubEl.innerHTML = 'Pare de depender de limites no teste grátis e use o arsenal completo a qualquer hora a partir de R$&nbsp;32,63/mês.';
+                if (postScanTitleEl) postScanTitleEl.textContent = 'Quer Scans Ilimitados + todas as 5 ferramentas?';
+                if (postScanSubEl) postScanSubEl.innerHTML = 'Pare de depender de limites no teste grátis e use o arsenal completo a qualquer hora a partir de R$&nbsp;16,49/mês (ou Trimestral R$&nbsp;97,90).';
             } else {
                 postScanUpgradeCard.classList.remove('hidden');
                 if (postScanBadgeEl) postScanBadgeEl.textContent = '2/2 SCANS GRATUITOS CONCLUÍDOS';
                 if (postScanTitleEl) postScanTitleEl.textContent = 'Desbloqueie Scans Ilimitados no Oráculo agora';
-                if (postScanSubEl) postScanSubEl.innerHTML = 'Continue destravando suas conversas todos os dias com <strong>Scans Ilimitados + 4 armas</strong> a partir de R$&nbsp;32,63/mês.';
+                if (postScanSubEl) postScanSubEl.innerHTML = 'Continue destravando suas conversas todos os dias com <strong>Scans Ilimitados + 5 ferramentas</strong> a partir de R$&nbsp;16,49/mês (ou Trimestral R$&nbsp;97,90).';
             }
         }
         if (coachPostCard) coachPostCard.classList.toggle('hidden', (dq.coach_used || 0) <= 0);
@@ -4394,15 +4394,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (planType === 'anual') {
                         ctaBtn.setAttribute('data-plan-name', 'Plano Anual PRO - Mestre da Ordem');
                         ctaBtn.setAttribute('data-plan-price', '197.90');
-                        ctaBtn.innerHTML = `<span>Assinar Anual PRO · R$ ${price}</span><i class="fa-solid fa-arrow-right"></i>`;
+                        ctaBtn.innerHTML = `<span>LIBERAR ANUAL COMPLETO · R$ ${price}</span><i class="fa-solid fa-arrow-right"></i>`;
                     } else if (planType === 'trimestral') {
                         ctaBtn.setAttribute('data-plan-name', 'Plano Trimestral - Membro Conselheiro');
                         ctaBtn.setAttribute('data-plan-price', '97.90');
-                        ctaBtn.innerHTML = `<span>Assinar Trimestral · R$ ${price}</span><i class="fa-solid fa-arrow-right"></i>`;
+                        ctaBtn.innerHTML = `<span>LIBERAR TRIMESTRAL · R$ ${price}</span><i class="fa-solid fa-arrow-right"></i>`;
                     } else {
                         ctaBtn.setAttribute('data-plan-name', 'Plano Mensal - Membro Guardiao');
                         ctaBtn.setAttribute('data-plan-price', '37.90');
-                        ctaBtn.innerHTML = `<span>Assinar Mensal Base · R$ ${price}</span><i class="fa-solid fa-arrow-right"></i>`;
+                        ctaBtn.innerHTML = `<span>LIBERAR MENSAL · R$ ${price}</span><i class="fa-solid fa-arrow-right"></i>`;
                     }
                 }
             });

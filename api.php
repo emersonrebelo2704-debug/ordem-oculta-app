@@ -2792,6 +2792,8 @@ if ($action === 'kiwify-webhook') {
             );
 
             if ($isAnualPlan) {
+                $modules[] = 'perfil-magnetico';
+                $modules[] = 'mente-feminina';
                 $modules[] = 'formula-seducao';
                 $planCredits = 40;
                 $planType = 'anual';

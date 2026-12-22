@@ -1432,8 +1432,53 @@ html, body {
 
 .plans-hero {
     text-align: center;
-    margin-bottom: 20px;
-    padding: 10px 0 6px;
+    margin-bottom: 14px;
+    padding: 6px 0 2px;
+}
+
+.plans-value-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    background: rgba(245, 158, 11, 0.06);
+    border: 1px solid rgba(245, 158, 11, 0.22);
+    border-radius: 14px;
+    padding: 11px 13px;
+    margin: 0 0 14px;
+}
+
+.plans-value-stack-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12.2px;
+    line-height: 1.38;
+    color: #e2e8f0;
+}
+
+.plans-value-stack-item i {
+    color: #10b981;
+    margin-top: 2px;
+    flex-shrink: 0;
+    font-size: 13px;
+}
+
+.plan-price-sub {
+    display: block;
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 2px;
+    white-space: nowrap;
+}
+
+.pw-price-sub {
+    display: block;
+    font-size: 9.5px;
+    color: #94a3b8;
+    margin-top: 2px;
+    line-height: 1.2;
+    text-align: right;
+    white-space: nowrap;
 }
 
 .plans-badge {
