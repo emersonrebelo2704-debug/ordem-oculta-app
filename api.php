@@ -2600,6 +2600,7 @@ if ($action === 'kiwify-webhook') {
     $customerName = trim((string)($body['Customer']['full_name'] ?? ($body['name'] ?? 'Membro Ordem Oculta')));
     $productName = strtolower(trim((string)($body['Product']['product_name'] ?? ($body['product_name'] ?? 'Ordem Oculta'))));
     $offerName = strtolower(trim((string)($body['Subscription']['plan']['name'] ?? ($body['Commissions']['product_name'] ?? ($body['offer_name'] ?? '')))));
+    $planFrequency = strtolower(trim((string)($body['Subscription']['plan']['frequency'] ?? ($body['subscription']['plan']['frequency'] ?? ''))));
     $offerCode = strtolower(trim((string)(
         $body['offer_code']
         ?? ($body['offer_id']
@@ -2777,11 +2778,17 @@ if ($action === 'kiwify-webhook') {
                 strpos($combinedTitle, 'anual') !== false
                 || strpos($combinedTitle, 'plano pro') !== false
                 || strpos($combinedTitle, 'vital') !== false
-                || $amountCents === 19790
+                || strpos($rawLower, 'zvkha3z') !== false
+                || in_array($planFrequency, ['yearly', 'annual', 'annually', 'year'], true)
+                || $amountCents >= 14000
             );
             $isTrimestralPlan = (
-                strpos($combinedTitle, 'trimestral') !== false
-                || $amountCents === 9790
+                !$isAnualPlan && (
+                    strpos($combinedTitle, 'trimestral') !== false
+                    || strpos($rawLower, 'q3mxfsv') !== false
+                    || in_array($planFrequency, ['quarterly', 'quarter', 'every_3_months', '3_months'], true)
+                    || ($amountCents >= 6500 && $amountCents < 14000)
+                )
             );
 
             if ($isAnualPlan) {
