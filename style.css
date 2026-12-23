@@ -8233,3 +8233,129 @@ html.auth-pre-check #authGateOverlay {
 .auth-gate-card {
     margin: auto 0;
 }
+
+/* =========================================================================
+   DEMO PAYWALL BLUR — O Oráculo (Opções 2 & 3 bloqueadas com cadeado)
+   ========================================================================= */
+.response-card.demo-blurred {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    border-color: rgba(212, 175, 55, 0.35);
+}
+
+.response-card.demo-blurred .oracle-lockable-body {
+    filter: blur(7px);
+    -webkit-filter: blur(7px);
+    opacity: 0.42;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: none;
+}
+
+.oracle-blur-overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 54px;
+    bottom: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 18px 16px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(10, 12, 20, 0.45) 0%, rgba(10, 12, 20, 0.88) 45%, rgba(10, 12, 20, 0.95) 100%);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    cursor: pointer;
+}
+
+.oracle-blur-overlay.hidden {
+    display: none !important;
+}
+
+.oracle-blur-lock-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(212, 175, 55, 0.16);
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    color: #f3d27a;
+    font-size: 16px;
+    box-shadow: 0 0 18px rgba(212, 175, 55, 0.22);
+}
+
+.oracle-blur-badge {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #f3d27a;
+    background: rgba(212, 175, 55, 0.12);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+.oracle-blur-copy {
+    font-size: 13px;
+    line-height: 1.4;
+    color: rgba(241, 245, 249, 0.92);
+    max-width: 300px;
+    margin: 2px 0 4px;
+}
+
+.btn-oracle-unlock {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #d4af37 0%, #a855f7 100%);
+    color: #0b0d14;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.btn-oracle-unlock:active {
+    transform: scale(0.98);
+}
+
+.pw-try-oracle-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: transparent;
+    border: none;
+    color: rgba(203, 213, 225, 0.82);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.pw-try-oracle-link:hover {
+    color: #f3d27a;
+}
+
+.pw-try-oracle-link.hidden {
+    display: none !important;
+}

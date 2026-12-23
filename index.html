@@ -119,7 +119,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <link rel="stylesheet" href="style.css?v=66.0">
+    <link rel="stylesheet" href="style.css?v=67.0">
 </head>
 <body>
     <!-- ====================================================================
@@ -136,7 +136,7 @@
             <div class="auth-kicker" id="authGateKicker">
                 <i class="fa-solid fa-bolt"></i> ACESSO GRATUITO LIBERADO
             </div>
-            <h2 class="auth-main-title" id="authGateTitle">Libere Seus 2 Scans + 5 Armas Grátis</h2>
+            <h2 class="auth-main-title" id="authGateTitle">Libere Sua Leitura Grátis do Oráculo</h2>
 
             <div id="webviewAuthBanner" class="webview-escape-banner webview-escape-compact hidden" data-webview-view=""></div>
 
@@ -644,13 +644,13 @@
                     </div>
                 </div>
 
-                <!-- Barra de Status do Modo Teste (2 Scans com 2º em 2 min) -->
+                <!-- Barra de Status do Modo Teste (1 Leitura Gratuita no Oráculo) -->
                 <div class="oraculo-demo-strip hidden" id="oraculoDemoStatusStrip">
                     <div class="oraculo-demo-strip-left">
                         <i class="fa-solid fa-bolt" id="oraculoDemoStripIcon"></i>
                         <div class="oraculo-demo-strip-text">
-                            <strong id="oraculoDemoStripTitle">Iniciação no Oráculo: 2 Scans Gratuitos</strong>
-                            <span id="oraculoDemoStripSub">1º Scan imediato · 2º Scan libera em 2 min para escanear a resposta dela</span>
+                            <strong id="oraculoDemoStripTitle">Iniciação no Oráculo: 1 Leitura Gratuita</strong>
+                            <span id="oraculoDemoStripSub">Diagnóstico completo + Opção 1 liberada na hora · Desbloqueie as 2 respostas mais fortes no plano oficial</span>
                         </div>
                     </div>
                     <button type="button" class="oraculo-demo-strip-btn hidden" id="oraculoDemoStripBtn">
@@ -801,57 +801,79 @@
                         </div>
 
                         <!-- Option 2 -->
-                        <div class="response-card" data-tone="humor">
+                        <div class="response-card" id="oracleCardOption2" data-tone="humor">
                             <div class="response-header">
                                 <span class="response-badge badge-cyan">
                                     <i class="fa-solid fa-shuffle"></i> Opção 2 · Quebra de Padrão
                                 </span>
                                 <span class="response-type">Desarma Defesas</span>
                             </div>
-                            <p class="response-text" id="textOption2">...</p>
+                            <div class="oracle-lockable-body">
+                                <p class="response-text" id="textOption2">...</p>
 
-                            <!-- Tactical Intel & Advice Box -->
-                            <div class="response-intel-box">
-                                <div class="intel-box-title">
-                                    <i class="fa-solid fa-brain"></i> PARECER DO EXPERT:
+                                <!-- Tactical Intel & Advice Box -->
+                                <div class="response-intel-box">
+                                    <div class="intel-box-title">
+                                        <i class="fa-solid fa-brain"></i> PARECER DO EXPERT:
+                                    </div>
+                                    <p class="intel-box-desc" id="intelDescOption2">
+                                        <strong>Quando usar:</strong> Ideal se ela respondeu seco ou você quer mudar o rumo da conversa tirando ela da zona de conforto com humor afiado.
+                                    </p>
                                 </div>
-                                <p class="intel-box-desc" id="intelDescOption2">
-                                    <strong>Quando usar:</strong> Ideal se ela respondeu seco ou você quer mudar o rumo da conversa tirando ela da zona de conforto com humor afiado.
-                                </p>
-                            </div>
 
-                            <div class="response-footer">
-                                <button class="btn-copy" data-target="textOption2">
-                                    <i class="fa-regular fa-copy"></i>
-                                    <span>Copiar Resposta</span>
+                                <div class="response-footer">
+                                    <button class="btn-copy" data-target="textOption2">
+                                        <i class="fa-regular fa-copy"></i>
+                                        <span>Copiar Resposta</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="oracle-blur-overlay hidden" id="oracleBlurOverlay2" data-unlock-oracle="2" data-hm-label="Oráculo: Desbloquear Opção 2">
+                                <div class="oracle-blur-lock-icon"><i class="fa-solid fa-lock"></i></div>
+                                <span class="oracle-blur-badge">RESPOSTA BLOQUEADA · QUEBRA DE PADRÃO</span>
+                                <p class="oracle-blur-copy">O Mestre gerou a jogada de humor e tensão pra essa conversa.</p>
+                                <button type="button" class="btn-oracle-unlock" data-unlock-oracle="2" data-hm-label="Oráculo: Desbloquear Opção 2">
+                                    <i class="fa-solid fa-unlock-keyhole"></i>
+                                    <span>DESBLOQUEAR AS 2 RESPOSTAS AGORA</span>
                                 </button>
                             </div>
                         </div>
 
                         <!-- Option 3 -->
-                        <div class="response-card highlight-glow" data-tone="avanco">
+                        <div class="response-card highlight-glow" id="oracleCardOption3" data-tone="avanco">
                             <div class="response-header">
                                 <span class="response-badge badge-emerald">
                                     <i class="fa-solid fa-arrow-trend-up"></i> Opção 3 · Avanço Direto
                                 </span>
                                 <span class="response-type" id="option3Type">Direcionada</span>
                             </div>
-                            <p class="response-text" id="textOption3">...</p>
+                            <div class="oracle-lockable-body">
+                                <p class="response-text" id="textOption3">...</p>
 
-                            <!-- Tactical Intel & Advice Box -->
-                            <div class="response-intel-box">
-                                <div class="intel-box-title">
-                                    <i class="fa-solid fa-brain"></i> PARECER DO EXPERT:
+                                <!-- Tactical Intel & Advice Box -->
+                                <div class="response-intel-box">
+                                    <div class="intel-box-title">
+                                        <i class="fa-solid fa-brain"></i> PARECER DO EXPERT:
+                                    </div>
+                                    <p class="intel-box-desc" id="intelDescOption3">
+                                        <strong>Quando usar:</strong> Use quando a receptividade dela estiver alta. Não fique enrolando no chat: dite o ritmo e puxe para o próximo passo.
+                                    </p>
                                 </div>
-                                <p class="intel-box-desc" id="intelDescOption3">
-                                    <strong>Quando usar:</strong> Use quando a receptividade dela estiver alta. Não fique enrolando no chat: dite o ritmo e puxe para o próximo passo.
-                                </p>
-                            </div>
 
-                            <div class="response-footer">
-                                <button class="btn-copy" data-target="textOption3">
-                                    <i class="fa-regular fa-copy"></i>
-                                    <span>Copiar Resposta</span>
+                                <div class="response-footer">
+                                    <button class="btn-copy" data-target="textOption3">
+                                        <i class="fa-regular fa-copy"></i>
+                                        <span>Copiar Resposta</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="oracle-blur-overlay hidden" id="oracleBlurOverlay3" data-unlock-oracle="3" data-hm-label="Oráculo: Desbloquear Opção 3">
+                                <div class="oracle-blur-lock-icon"><i class="fa-solid fa-fire"></i></div>
+                                <span class="oracle-blur-badge">RESPOSTA MAIS FORTE · AVANÇO DIRETO</span>
+                                <p class="oracle-blur-copy">A jogada que puxa ela pro próximo passo já está pronta aqui embaixo.</p>
+                                <button type="button" class="btn-oracle-unlock" data-unlock-oracle="3" data-hm-label="Oráculo: Desbloquear Opção 3">
+                                    <i class="fa-solid fa-unlock-keyhole"></i>
+                                    <span>DESBLOQUEAR AS 2 RESPOSTAS AGORA</span>
                                 </button>
                             </div>
                         </div>
@@ -891,8 +913,8 @@
                         <div class="demo-upg-head">
                             <span class="demo-upg-pill"><i class="fa-regular fa-clock"></i> <span id="postScanCooldownBadge">2º SCAN EM <strong id="postScanCooldownClock">30:00</strong></span></span>
                         </div>
-                        <h4 class="demo-upg-title" id="postScanUpgradeTitle">Quer escanear outro print agora sem esperar?</h4>
-                        <p class="demo-upg-desc" id="postScanUpgradeSub">Desbloqueie <strong>Scans Ilimitados no Oráculo</strong> + todas as 4 armas da Ordem a partir de R$&nbsp;32,63/mês.</p>
+                        <h4 class="demo-upg-title" id="postScanUpgradeTitle">Desbloqueie as 2 respostas borradas + Scans Ilimitados</h4>
+                        <p class="demo-upg-desc" id="postScanUpgradeSub">Libere agora a Quebra de Padrão, o Avanço Direto e todas as 5 ferramentas a partir de <strong>R$&nbsp;37,90/mês</strong>.</p>
                         <button type="button" class="btn-demo-upg-cta" id="btnPostScanUpgrade">
                             <i class="fa-solid fa-bolt"></i>
                             <span>LIBERAR SCANS ILIMITADOS AGORA</span>
@@ -1609,14 +1631,33 @@
 
                 <!-- Seleção de Planos (LOGO NO TOPO — acima da dobra no celular) -->
                 <div class="plans-selection-container">
-                    <!-- PLANO 1: TRIMESTRAL (Pré-selecionado — R$ 97,90) -->
-                    <div class="plan-card active" data-plan="trimestral" data-checkout="https://pay.kiwify.com.br/Q3mXfsV" data-price="97,90">
+                    <!-- PLANO 1: MENSAL (Pré-selecionado — Entrada sem risco R$ 37,90) -->
+                    <div class="plan-card active" data-plan="mensal" data-checkout="https://pay.kiwify.com.br/8X6hibI" data-price="37,90">
+                        <div class="plan-card-left">
+                            <div class="plan-radio"></div>
+                            <div class="plan-info">
+                                <div class="plan-title-row">
+                                    <span class="plan-name">Mensal</span>
+                                    <span class="plan-tag tag-best">ENTRADA SEM RISCO</span>
+                                    <span class="plan-tag tag-basic">10 CRÉDITOS/MÊS</span>
+                                </div>
+                                <span class="plan-billing-desc">Scans ilimitados no Oráculo + 10 créditos/mês nas 5 ferramentas. Cancele quando quiser, sem fidelidade.</span>
+                            </div>
+                        </div>
+                        <div class="plan-price-box">
+                            <span class="plan-price-val">R$&nbsp;37,90</span>
+                            <span class="plan-price-period">por mês</span>
+                            <span class="plan-price-sub">menos de R$&nbsp;1,27/dia</span>
+                        </div>
+                    </div>
+
+                    <!-- PLANO 2: TRIMESTRAL (R$ 97,90) -->
+                    <div class="plan-card" data-plan="trimestral" data-checkout="https://pay.kiwify.com.br/Q3mXfsV" data-price="97,90">
                         <div class="plan-card-left">
                             <div class="plan-radio"></div>
                             <div class="plan-info">
                                 <div class="plan-title-row">
                                     <span class="plan-name">Trimestral</span>
-                                    <span class="plan-tag tag-best">MAIS ESCOLHIDO</span>
                                     <span class="plan-tag tag-credits">20 CRÉDITOS/MÊS</span>
                                 </div>
                                 <span class="plan-billing-desc">Scans ilimitados no Oráculo + 20 créditos/mês nas 5 ferramentas (Mestre, Anti-Vácuo, Rota de Fuga e Avaliador de Perfil).</span>
@@ -1629,7 +1670,7 @@
                         </div>
                     </div>
 
-                    <!-- PLANO 2: ANUAL PRO · COMPLETO (R$ 197,90 + 2 Livros + Curso) -->
+                    <!-- PLANO 3: ANUAL PRO · COMPLETO (R$ 197,90 + 2 Livros + Curso) -->
                     <div class="plan-card" data-plan="anual" data-checkout="https://pay.kiwify.com.br/ZvKHa3Z" data-price="197,90">
                         <div class="plan-card-left">
                             <div class="plan-radio"></div>
@@ -1649,27 +1690,9 @@
                         </div>
                     </div>
 
-                    <!-- PLANO 3: MENSAL (Entrada - R$ 37,90) -->
-                    <div class="plan-card" data-plan="mensal" data-checkout="https://pay.kiwify.com.br/8X6hibI" data-price="37,90">
-                        <div class="plan-card-left">
-                            <div class="plan-radio"></div>
-                            <div class="plan-info">
-                                <div class="plan-title-row">
-                                    <span class="plan-name">Mensal</span>
-                                    <span class="plan-tag tag-basic">10 CRÉDITOS/MÊS</span>
-                                </div>
-                                <span class="plan-billing-desc">Scans ilimitados no Oráculo + 10 créditos/mês nas 5 ferramentas. Cancele quando quiser, sem fidelidade.</span>
-                            </div>
-                        </div>
-                        <div class="plan-price-box">
-                            <span class="plan-price-val">R$&nbsp;37,90</span>
-                            <span class="plan-price-period">por mês</span>
-                        </div>
-                    </div>
-
                     <!-- Botão CTA Gigante de Pagamento -->
-                    <a href="https://pay.kiwify.com.br/Q3mXfsV" class="btn-subscribe-cta kiwify-dynamic-link" id="btnSubscribeCTA" data-base-href="https://pay.kiwify.com.br/Q3mXfsV" data-plan-ic="1" data-plan-name="Plano Trimestral - Membro Conselheiro" data-plan-price="97.90">
-                        <span>LIBERAR TRIMESTRAL · R$ 97,90</span>
+                    <a href="https://pay.kiwify.com.br/8X6hibI" class="btn-subscribe-cta kiwify-dynamic-link" id="btnSubscribeCTA" data-base-href="https://pay.kiwify.com.br/8X6hibI" data-plan-ic="1" data-plan-name="Plano Mensal - Membro Guardiao" data-plan-price="37.90">
+                        <span>LIBERAR MENSAL · R$ 37,90</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </a>
 
@@ -2041,7 +2064,22 @@
                 <!-- MODO INICIADO (DEMO): SELEÇÃO LIMPA + BOTÃO ÚNICO CONTINUAR -->
                 <div class="lock-plan-cta-box" id="lockDemoPlansBox">
                     <div class="pw-plans-list" role="radiogroup" aria-label="Escolha seu plano">
-                        <button type="button" class="pw-plan-option selected" role="radio" aria-checked="true" data-checkout="https://pay.kiwify.com.br/Q3mXfsV" data-plan-name="Plano Trimestral - Membro Conselheiro" data-plan-price="97.90" data-cta="LIBERAR TRIMESTRAL · R$ 97,90">
+                        <button type="button" class="pw-plan-option selected" role="radio" aria-checked="true" data-checkout="https://pay.kiwify.com.br/8X6hibI" data-plan-name="Plano Mensal - Membro Guardiao" data-plan-price="37.90" data-cta="LIBERAR MENSAL · R$ 37,90">
+                            <span class="pw-plan-badge">ENTRADA SEM RISCO · CANCELE QUANDO QUISER</span>
+                            <div class="pw-plan-left">
+                                <span class="pw-radio-circle"><i class="fa-solid fa-check"></i></span>
+                                <div class="pw-plan-meta">
+                                    <strong>Mensal</strong>
+                                    <span>10 créditos/mês · Scans ilimitados · Cancele quando quiser</span>
+                                </div>
+                            </div>
+                            <div class="pw-plan-price">
+                                <strong>R$ 37,90<small>/mês</small></strong>
+                                <span class="pw-price-sub">menos de R$ 1,27/dia</span>
+                            </div>
+                        </button>
+
+                        <button type="button" class="pw-plan-option" role="radio" aria-checked="false" data-checkout="https://pay.kiwify.com.br/Q3mXfsV" data-plan-name="Plano Trimestral - Membro Conselheiro" data-plan-price="97.90" data-cta="LIBERAR TRIMESTRAL · R$ 97,90">
                             <span class="pw-plan-badge">MAIS ESCOLHIDO · 3 MESES DE ACESSO</span>
                             <div class="pw-plan-left">
                                 <span class="pw-radio-circle"><i class="fa-solid fa-check"></i></span>
@@ -2070,29 +2108,19 @@
                                 <span class="pw-price-sub">12x R$ 19,70 (R$ 16,49/mês)</span>
                             </div>
                         </button>
-
-                        <button type="button" class="pw-plan-option" role="radio" aria-checked="false" data-checkout="https://pay.kiwify.com.br/8X6hibI" data-plan-name="Plano Mensal - Membro Guardiao" data-plan-price="37.90" data-cta="LIBERAR MENSAL · R$ 37,90">
-                            <div class="pw-plan-left">
-                                <span class="pw-radio-circle"><i class="fa-solid fa-check"></i></span>
-                                <div class="pw-plan-meta">
-                                    <strong>Mensal</strong>
-                                    <span>10 créditos/mês · Scans ilimitados · Cancele quando quiser</span>
-                                </div>
-                            </div>
-                            <div class="pw-plan-price">
-                                <strong>R$ 37,90<small>/mês</small></strong>
-                            </div>
-                        </button>
                     </div>
 
-                    <a id="btnPaywallContinue" href="https://pay.kiwify.com.br/Q3mXfsV" class="pw-cta-btn kiwify-dynamic-link" data-base-href="https://pay.kiwify.com.br/Q3mXfsV" data-plan-ic="1" data-plan-name="Plano Trimestral - Membro Conselheiro" data-plan-price="97.90" data-hm-label="Paywall: Continuar Checkout">
-                        <span id="btnPaywallContinueLabel">LIBERAR TRIMESTRAL · R$ 97,90</span>
+                    <a id="btnPaywallContinue" href="https://pay.kiwify.com.br/8X6hibI" class="pw-cta-btn kiwify-dynamic-link" data-base-href="https://pay.kiwify.com.br/8X6hibI" data-plan-ic="1" data-plan-name="Plano Mensal - Membro Guardiao" data-plan-price="37.90" data-hm-label="Paywall: Continuar Checkout">
+                        <span id="btnPaywallContinueLabel">LIBERAR MENSAL · R$ 37,90</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </a>
 
                     <div class="pw-trust-note">
                         <i class="fa-solid fa-shield-halved"></i> 7 dias de garantia · Acesso imediato · Pagamento seguro
                     </div>
+                    <button type="button" class="pw-try-oracle-link hidden" id="btnPaywallTryOracleFirst" data-hm-label="Paywall: Testar Oráculo Grátis Primeiro">
+                        Ou teste O Oráculo grátis primeiro <i class="fa-solid fa-arrow-right"></i>
+                    </button>
                 </div>
 
                 <!-- MODO ASSINANTE ATIVO: SELEÇÃO LIMPA DE RECARGA + BOTÃO ÚNICO CONTINUAR -->
@@ -2234,7 +2262,7 @@
                             <div class="profile-credits-number" id="profileDrawerTotalCredits">5</div>
                             <div class="profile-credits-text">
                                 <strong id="profileDrawerCreditsMainLbl">Testes Gratuitos Restantes</strong>
-                                <span id="profileDrawerCreditsSub">2 Scans no Oráculo + 1 uso em cada ferramenta</span>
+                                <span id="profileDrawerCreditsSub">1 Leitura no Oráculo + Avaliação de Perfil</span>
                             </div>
                         </div>
 
@@ -2242,19 +2270,19 @@
                         <div class="profile-demo-quotas" id="profileDemoQuotasList">
                             <div class="demo-quota-row">
                                 <span><i class="fa-solid fa-camera"></i> O Oráculo (Prints):</span>
-                                <strong id="dqStatusScan">2/2 disponíveis</strong>
+                                <strong id="dqStatusScan">1/1 disponível</strong>
                             </div>
                             <div class="demo-quota-row">
                                 <span><i class="fa-solid fa-chess-king"></i> Mestre da Sedução:</span>
-                                <strong id="dqStatusCoach">1/1 disponível</strong>
+                                <strong id="dqStatusCoach">🔒 Membros</strong>
                             </div>
                             <div class="demo-quota-row">
                                 <span><i class="fa-solid fa-bolt"></i> O Desfibrilador:</span>
-                                <strong id="dqStatusDesf">1/1 disponível</strong>
+                                <strong id="dqStatusDesf">🔒 Membros</strong>
                             </div>
                             <div class="demo-quota-row">
                                 <span><i class="fa-solid fa-door-open"></i> A Rota de Fuga:</span>
-                                <strong id="dqStatusFz">1/1 disponível</strong>
+                                <strong id="dqStatusFz">🔒 Membros</strong>
                             </div>
                         </div>
 
@@ -2357,7 +2385,7 @@
         <span id="toastMsg">Script copiado!</span>
     </div>
 
-    <script src="app.js?v=78.0"></script>
+    <script src="app.js?v=79.0"></script>
     <!-- VeroTrack Tracker -->
     <script src="https://api.ordemocultaclub.com/vt.js" data-page="app" defer></script>
 </body>

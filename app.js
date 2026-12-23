@@ -516,7 +516,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function getLiveScanCooldownSeconds(dq) {
-        if (!dq || dq.scan_used !== 1 || !dq.next_scan_unlock_at) return 0;
+        if (!dq || (dq.scan_limit || 1) <= 1 || dq.scan_used !== 1 || !dq.next_scan_unlock_at) return 0;
         const nowSec = Math.floor(Date.now() / 1000);
         return Math.max(0, dq.next_scan_unlock_at - nowSec);
     }
@@ -571,6 +571,49 @@ document.addEventListener('DOMContentLoaded', () => {
 
         bindGroup('.pw-plan-option', 'btnPaywallContinue', 'btnPaywallContinueLabel');
         bindGroup('.pw-recharge-option', 'btnPaywallRechargeContinue', 'btnPaywallRechargeLabel');
+
+        const btnTryOracle = document.getElementById('btnPaywallTryOracleFirst');
+        if (btnTryOracle) {
+            btnTryOracle.addEventListener('click', () => {
+                triggerHaptic(15);
+                const pm = document.getElementById('paywallLockModal');
+                if (pm) pm.classList.add('hidden');
+                const homeTab = document.querySelector('.nav-item[data-tab="tab-scanner"]');
+                if (homeTab) homeTab.click();
+                if (typeof window.__ordemOpenToolByKey === 'function') {
+                    window.__ordemOpenToolByKey('oraculo');
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+
+        document.querySelectorAll('#oracleBlurOverlay2, #oracleBlurOverlay3, .btn-oracle-unlock').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                triggerHaptic(22);
+                openOracleBlurredUnlockModal();
+            });
+        });
+    }
+
+    function openOracleBlurredUnlockModal() {
+        openGlobalPaywallModal({
+            isDemo: true,
+            tool: 'oracle_blurred_option',
+            customBadge: 'RESPOSTAS PRONTAS PARA ESTA CONVERSA',
+            customTitle: 'Desbloqueie as 2 Respostas Mais Fortes Agora.',
+            customDesc: 'A Quebra de Padrão e o Avanço Direto desta conversa já foram gerados pelo Mestre. Escolha seu plano abaixo para liberar na hora + Scans Ilimitados:'
+        });
+    }
+
+    function applyOracleDemoBlurState() {
+        const isDemo = localStorage.getItem('ordem_is_demo') === '1';
+        ['2', '3'].forEach(n => {
+            const card = document.getElementById('oracleCardOption' + n);
+            const overlay = document.getElementById('oracleBlurOverlay' + n);
+            if (card) card.classList.toggle('demo-blurred', isDemo);
+            if (overlay) overlay.classList.toggle('hidden', !isDemo);
+        });
     }
 
     function trackAppFunnelEvent(eventName, extraProps) {
@@ -610,7 +653,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (subRechargeBox) subRechargeBox.classList.add('hidden');
         } else if (isDemo) {
             if (iconEl) iconEl.className = 'fa-solid fa-crown';
-            if (badgeEl) badgeEl.textContent = 'DEGUSTAÇÃO CONCLUÍDA NESTA FERRAMENTA';
+            if (badgeEl) badgeEl.textContent = opts.customBadge || 'ACESSO EXCLUSIVO DE MEMBROS';
             if (titleEl) titleEl.textContent = opts.customTitle || 'Suba de Patente na Ordem Oculta.';
             if (descEl) {
                 descEl.innerHTML = opts.customDesc
@@ -628,6 +671,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (cooldownBox) cooldownBox.classList.add('hidden');
             if (demoPlansBox) demoPlansBox.classList.add('hidden');
             if (subRechargeBox) subRechargeBox.classList.remove('hidden');
+        }
+
+        const btnTryOracle = document.getElementById('btnPaywallTryOracleFirst');
+        if (btnTryOracle) {
+            const isGuest = !localStorage.getItem('ordem_auth_token');
+            btnTryOracle.classList.toggle('hidden', !(isGuest && opts.tool !== 'oracle_blurred_option'));
         }
 
         paywallModal.classList.remove('hidden');
@@ -673,10 +722,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 clearInterval(demoCooldownIntervalId);
                 demoCooldownIntervalId = null;
             }
-            if (hubTagOraculo) hubTagOraculo.innerHTML = '<i class="fa-solid fa-infinity"></i> ILIMITADO';
-            if (hubTagCoach) hubTagCoach.innerHTML = '<i class="fa-solid fa-crown"></i> MENTOR DE BOLSO';
-            if (hubTagDesf) hubTagDesf.innerHTML = '<i class="fa-solid fa-bolt"></i> ANTI-GHOSTING';
-            if (hubTagFz) hubTagFz.innerHTML = '<i class="fa-solid fa-door-open"></i> ANTI-FRIENDZONE';
+            const isGuest = !localStorage.getItem('ordem_auth_token');
+            if (isGuest) {
+                if (hubTagOraculo) hubTagOraculo.innerHTML = '<i class="fa-solid fa-bolt"></i> 1 LEITURA GRÁTIS';
+                if (hubTagCoach) hubTagCoach.innerHTML = '<i class="fa-solid fa-lock"></i> EXCLUSIVO MEMBROS';
+                if (hubTagDesf) hubTagDesf.innerHTML = '<i class="fa-solid fa-lock"></i> EXCLUSIVO MEMBROS';
+                if (hubTagFz) hubTagFz.innerHTML = '<i class="fa-solid fa-lock"></i> EXCLUSIVO MEMBROS';
+            } else {
+                if (hubTagOraculo) hubTagOraculo.innerHTML = '<i class="fa-solid fa-infinity"></i> ILIMITADO';
+                if (hubTagCoach) hubTagCoach.innerHTML = '<i class="fa-solid fa-crown"></i> MENTOR DE BOLSO';
+                if (hubTagDesf) hubTagDesf.innerHTML = '<i class="fa-solid fa-bolt"></i> ANTI-GHOSTING';
+                if (hubTagFz) hubTagFz.innerHTML = '<i class="fa-solid fa-door-open"></i> ANTI-FRIENDZONE';
+            }
+            applyOracleDemoBlurState();
             if (hubTagProfileEval) hubTagProfileEval.innerHTML = '<i class="fa-solid fa-star"></i> 2 CRÉDITOS · INSTA & TINDER';
             if (peDemoBanner) peDemoBanner.classList.add('hidden');
             if (oraculoStrip) oraculoStrip.classList.add('hidden');
@@ -711,32 +769,22 @@ document.addEventListener('DOMContentLoaded', () => {
         const cooldownSec = getLiveScanCooldownSeconds(dq);
         const mmss = formatMmSs(cooldownSec);
 
-        // 1. Tags nos 4 Cards da Home
+        // 1. Tags nos 5 Cards da Home
         if (hubTagOraculo) {
             if (dq.scan_used === 0) {
-                hubTagOraculo.innerHTML = '<i class="fa-solid fa-bolt"></i> 2 SCANS GRÁTIS';
-            } else if (dq.scan_used === 1 && cooldownSec > 0) {
-                hubTagOraculo.innerHTML = `<i class="fa-regular fa-clock"></i> 2º SCAN EM ${mmss}`;
-            } else if (dq.scan_used === 1) {
-                hubTagOraculo.innerHTML = '<i class="fa-solid fa-bolt"></i> 2º SCAN LIBERADO';
+                hubTagOraculo.innerHTML = '<i class="fa-solid fa-bolt"></i> 1 LEITURA GRÁTIS';
             } else {
-                hubTagOraculo.innerHTML = '<i class="fa-solid fa-lock"></i> TESTE CONCLUÍDO';
+                hubTagOraculo.innerHTML = '<i class="fa-solid fa-lock"></i> 2 RESPOSTAS BLOQUEADAS';
             }
         }
         if (hubTagCoach) {
-            hubTagCoach.innerHTML = dq.coach_remaining > 0
-                ? '<i class="fa-solid fa-bolt"></i> 1 TESTE GRÁTIS'
-                : '<i class="fa-solid fa-lock"></i> TESTE CONCLUÍDO';
+            hubTagCoach.innerHTML = '<i class="fa-solid fa-lock"></i> EXCLUSIVO MEMBROS';
         }
         if (hubTagDesf) {
-            hubTagDesf.innerHTML = dq.desfibrilador_remaining > 0
-                ? '<i class="fa-solid fa-bolt"></i> 1 TESTE GRÁTIS'
-                : '<i class="fa-solid fa-lock"></i> TESTE CONCLUÍDO';
+            hubTagDesf.innerHTML = '<i class="fa-solid fa-lock"></i> EXCLUSIVO MEMBROS';
         }
         if (hubTagFz) {
-            hubTagFz.innerHTML = dq.friendzone_remaining > 0
-                ? '<i class="fa-solid fa-bolt"></i> 1 TESTE GRÁTIS'
-                : '<i class="fa-solid fa-lock"></i> TESTE CONCLUÍDO';
+            hubTagFz.innerHTML = '<i class="fa-solid fa-lock"></i> EXCLUSIVO MEMBROS';
         }
         if (hubTagProfileEval) {
             const peRem = typeof dq.profile_eval_remaining === 'number' ? dq.profile_eval_remaining : 1;
@@ -769,30 +817,15 @@ document.addEventListener('DOMContentLoaded', () => {
             oraculoStrip.classList.remove('hidden', 'cooldown-active', 'ready-unlocked');
             if (dq.scan_used === 0) {
                 if (oraculoStripIcon) oraculoStripIcon.className = 'fa-solid fa-bolt';
-                if (oraculoStripTitle) oraculoStripTitle.textContent = 'Iniciação no Oráculo: 2 Scans Gratuitos';
-                if (oraculoStripSub) oraculoStripSub.textContent = '1º Scan imediato · O 2º libera em 2 min para você escanear a resposta dela';
-                if (oraculoStripBtn) oraculoStripBtn.classList.add('hidden');
-            } else if (dq.scan_used === 1 && cooldownSec > 0) {
-                oraculoStrip.classList.add('cooldown-active');
-                if (oraculoStripIcon) oraculoStripIcon.className = 'fa-regular fa-clock';
-                if (oraculoStripTitle) oraculoStripTitle.textContent = `⏳ 2º Scan Gratuito libera em ${mmss}`;
-                if (oraculoStripSub) oraculoStripSub.textContent = 'Após 2 min você pode escanear de novo — aproveite agora para testar grátis o Mestre ou o Anti-Vácuo, ou libere ilimitado:';
-                if (oraculoStripBtn) {
-                    oraculoStripBtn.textContent = 'Liberar Agora';
-                    oraculoStripBtn.classList.remove('hidden');
-                }
-            } else if (dq.scan_used === 1) {
-                oraculoStrip.classList.add('ready-unlocked');
-                if (oraculoStripIcon) oraculoStripIcon.className = 'fa-solid fa-circle-check';
-                if (oraculoStripTitle) oraculoStripTitle.textContent = '🔥 Seu 2º Scan Gratuito está LIBERADO!';
-                if (oraculoStripSub) oraculoStripSub.textContent = 'Envie abaixo o print do que ela respondeu para o Mestre dar o xeque-mate';
+                if (oraculoStripTitle) oraculoStripTitle.textContent = 'Iniciação no Oráculo: 1 Leitura Gratuita';
+                if (oraculoStripSub) oraculoStripSub.textContent = 'Diagnóstico completo + Opção 1 liberada na hora · Desbloqueie as 2 respostas mais fortes no plano oficial';
                 if (oraculoStripBtn) oraculoStripBtn.classList.add('hidden');
             } else {
                 if (oraculoStripIcon) oraculoStripIcon.className = 'fa-solid fa-lock';
-                if (oraculoStripTitle) oraculoStripTitle.textContent = '2/2 Scans de Iniciação Concluídos';
-                if (oraculoStripSub) oraculoStripSub.textContent = 'Suba de patente para desbloquear Scans de Prints Ilimitados';
+                if (oraculoStripTitle) oraculoStripTitle.textContent = 'Leitura Gratuita Concluída · 2 Respostas Bloqueadas';
+                if (oraculoStripSub) oraculoStripSub.textContent = 'Desbloqueie as 2 respostas mais fortes + Scans Ilimitados a partir de R$ 37,90/mês';
                 if (oraculoStripBtn) {
-                    oraculoStripBtn.textContent = 'Ver Planos';
+                    oraculoStripBtn.textContent = 'Desbloquear Agora';
                     oraculoStripBtn.classList.remove('hidden');
                 }
             }
@@ -824,23 +857,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (postScanUpgradeCard) {
             if (dq.scan_used === 0) {
                 postScanUpgradeCard.classList.add('hidden');
-            } else if (dq.scan_used === 1 && cooldownSec > 0) {
-                postScanUpgradeCard.classList.remove('hidden');
-                if (postScanBadgeEl) postScanBadgeEl.innerHTML = `2º SCAN EM <strong id="postScanCooldownClock">${mmss}</strong>`;
-                if (postScanTitleEl) postScanTitleEl.textContent = 'Quer escanear outro print agora sem esperar?';
-                if (postScanSubEl) postScanSubEl.innerHTML = 'Desbloqueie <strong>Scans Ilimitados no Oráculo</strong> + todas as 5 ferramentas da Ordem a partir de R$&nbsp;16,49/mês (ou Trimestral R$&nbsp;97,90).';
-            } else if (dq.scan_used === 1) {
-                postScanUpgradeCard.classList.remove('hidden');
-                if (postScanBadgeEl) postScanBadgeEl.textContent = '2º SCAN GRÁTIS LIBERADO · OU ILIMITADO';
-                if (postScanTitleEl) postScanTitleEl.textContent = 'Quer Scans Ilimitados + todas as 5 ferramentas?';
-                if (postScanSubEl) postScanSubEl.innerHTML = 'Pare de depender de limites no teste grátis e use o arsenal completo a qualquer hora a partir de R$&nbsp;16,49/mês (ou Trimestral R$&nbsp;97,90).';
             } else {
                 postScanUpgradeCard.classList.remove('hidden');
-                if (postScanBadgeEl) postScanBadgeEl.textContent = '2/2 SCANS GRATUITOS CONCLUÍDOS';
-                if (postScanTitleEl) postScanTitleEl.textContent = 'Desbloqueie Scans Ilimitados no Oráculo agora';
-                if (postScanSubEl) postScanSubEl.innerHTML = 'Continue destravando suas conversas todos os dias com <strong>Scans Ilimitados + 5 ferramentas</strong> a partir de R$&nbsp;16,49/mês (ou Trimestral R$&nbsp;97,90).';
+                if (postScanBadgeEl) postScanBadgeEl.textContent = '2 RESPOSTAS MAIS FORTES BLOQUEADAS';
+                if (postScanTitleEl) postScanTitleEl.textContent = 'Quer destravar as 2 respostas borradas + Scans Ilimitados?';
+                if (postScanSubEl) postScanSubEl.innerHTML = 'Libere agora a Quebra de Padrão, o Avanço Direto e todas as 5 ferramentas a partir de <strong>R$&nbsp;37,90/mês</strong>.';
             }
         }
+        applyOracleDemoBlurState();
         if (coachPostCard) coachPostCard.classList.toggle('hidden', (dq.coach_used || 0) <= 0);
         if (desfPostCard) desfPostCard.classList.toggle('hidden', (dq.desfibrilador_used || 0) <= 0);
         if (fzPostCard) fzPostCard.classList.toggle('hidden', (dq.friendzone_used || 0) <= 0);
@@ -852,35 +876,26 @@ document.addEventListener('DOMContentLoaded', () => {
         const dqFzEl = document.getElementById('dqStatusFz');
 
         if (dqScanEl) {
-            dqScanEl.className = '';
-            if (dq.scan_used === 0) dqScanEl.textContent = '2/2 disponíveis';
-            else if (dq.scan_used === 1 && cooldownSec > 0) {
-                dqScanEl.className = 'quota-cooldown';
-                dqScanEl.textContent = `⏳ 2º em ${mmss}`;
-            } else if (dq.scan_used === 1) {
-                dqScanEl.textContent = '1/2 liberado agora';
-            } else {
-                dqScanEl.className = 'quota-used';
-                dqScanEl.textContent = 'Concluído (2/2)';
-            }
+            dqScanEl.className = dq.scan_used === 0 ? '' : 'quota-used';
+            dqScanEl.textContent = dq.scan_used === 0 ? '1/1 disponível' : 'Concluído (1/1)';
         }
         if (dqCoachEl) {
-            dqCoachEl.className = dq.coach_remaining > 0 ? '' : 'quota-used';
-            dqCoachEl.textContent = dq.coach_remaining > 0 ? '1/1 disponível' : 'Concluído (1/1)';
+            dqCoachEl.className = 'quota-used';
+            dqCoachEl.textContent = '🔒 Membros';
         }
         if (dqDesfEl) {
-            dqDesfEl.className = dq.desfibrilador_remaining > 0 ? '' : 'quota-used';
-            dqDesfEl.textContent = dq.desfibrilador_remaining > 0 ? '1/1 disponível' : 'Concluído (1/1)';
+            dqDesfEl.className = 'quota-used';
+            dqDesfEl.textContent = '🔒 Membros';
         }
         if (dqFzEl) {
-            dqFzEl.className = dq.friendzone_remaining > 0 ? '' : 'quota-used';
-            dqFzEl.textContent = dq.friendzone_remaining > 0 ? '1/1 disponível' : 'Concluído (1/1)';
+            dqFzEl.className = 'quota-used';
+            dqFzEl.textContent = '🔒 Membros';
         }
 
         if (profileTotalEl) profileTotalEl.textContent = String(dq.total_remaining ?? 0);
         if (profileSubLbl) {
-            profileSubLbl.textContent = dq.total_remaining > 0
-                ? '1 teste em cada ferramenta + 2 Scans no Oráculo'
+            profileSubLbl.textContent = dq.scan_used === 0
+                ? '1 Leitura no Oráculo + Avaliação de Perfil'
                 : 'Iniciação concluída · Suba para Membro Oficial';
         }
 
@@ -1194,7 +1209,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (gateTitle) {
                 gateTitle.textContent = (opts && opts.customTitle)
                     ? opts.customTitle
-                    : 'Libere Seus 2 Scans + 5 Armas Grátis';
+                    : 'Libere Sua Leitura Grátis do Oráculo';
             }
             if (demoSubtitle) {
                 demoSubtitle.textContent = (opts && opts.customSubtitle)
@@ -1762,7 +1777,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 }
                             } catch (fbErr) {}
                         }
-                        showToast('⚡ Acesso liberado! Seus 2 Scans + 5 Armas grátis estão prontos.');
+                        showToast('⚡ Acesso liberado! Sua leitura gratuita no Oráculo está pronta.');
                     } else if (data.demo_expired) {
                         showAuthError(demoErrBox, data.error || 'Sua consulta de Iniciação Gratuita já foi utilizada.');
                         setTimeout(() => {
@@ -2544,16 +2559,14 @@ document.addEventListener('DOMContentLoaded', () => {
         function canRunCoachClientCheck() {
             const isDemo = localStorage.getItem('ordem_is_demo') === '1';
             if (isDemo) {
-                const dq = getStoredDemoQuotas();
-                if (dq && typeof dq.coach_remaining === 'number' && dq.coach_remaining <= 0) {
-                    openGlobalPaywallModal({
-                        isDemo: true,
-                        tool: 'coach',
-                        customDesc: 'Você concluiu sua consulta gratuita ao Mestre da Sedução. Escolha seu plano oficial abaixo para continuar este caso sem interrupções.'
-                    });
-                    return false;
-                }
-                return true;
+                openGlobalPaywallModal({
+                    isDemo: true,
+                    tool: 'coach_locked',
+                    customBadge: 'FERRAMENTA EXCLUSIVA DE MEMBROS',
+                    customTitle: 'Desbloqueie O Mestre da Sedução.',
+                    customDesc: 'O Mestre da Sedução é exclusivo para Membros Oficiais. Escolha seu plano abaixo (a partir de R$ 37,90/mês) para destravar agora:'
+                });
+                return false;
             }
             if (getGlobalCredits() <= 0) {
                 openGlobalPaywallModal({ isDemo: false });
@@ -2572,13 +2585,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
-                if (!localStorage.getItem('ordem_auth_token')) {
-                    openAuthGateForUnlock({
-                        kicker: '2 SCANS + 5 ARMAS GRÁTIS · CONSELHO PRONTO',
-                        title: 'Onde liberamos a resposta do Mestre?',
-                        subtitle: 'Coloque seu melhor e-mail e WhatsApp abaixo para destravar sua consultoria gratuita agora (sem senha e sem cartão):',
-                        btnLabel: 'LIBERAR RESPOSTA DO MESTRE ⚡',
-                        onUnlocked: () => btnAskCoach.click()
+                if (!localStorage.getItem('ordem_auth_token') || localStorage.getItem('ordem_is_demo') === '1') {
+                    openGlobalPaywallModal({
+                        isDemo: true,
+                        tool: 'coach_locked',
+                        customBadge: 'FERRAMENTA EXCLUSIVA DE MEMBROS',
+                        customTitle: 'Desbloqueie O Mestre da Sedução.',
+                        customDesc: 'O Mestre da Sedução é exclusivo para Membros Oficiais. Escolha seu plano abaixo (a partir de R$ 37,90/mês) para destravar agora:'
                     });
                     return;
                 }
@@ -2882,27 +2895,18 @@ document.addEventListener('DOMContentLoaded', () => {
         async function executeDesfibrilador(isRegenerate = false) {
             if (isRunning) return;
 
-            if (!localStorage.getItem('ordem_auth_token')) {
-                openAuthGateForUnlock({
-                    kicker: '2 SCANS + 5 ARMAS GRÁTIS · PROTOCOLO PRONTO',
-                    title: 'Onde liberamos seu Protocolo Anti-Vácuo?',
-                    subtitle: 'Coloque seu melhor e-mail e WhatsApp abaixo para destravar suas 3 mensagens e o plano completo agora (100% grátis, sem cartão):',
-                    btnLabel: 'LIBERAR MEU ANTI-VÁCUO AGORA ⚡',
-                    onUnlocked: () => executeDesfibrilador(isRegenerate)
+            if (!localStorage.getItem('ordem_auth_token') || localStorage.getItem('ordem_is_demo') === '1') {
+                openGlobalPaywallModal({
+                    isDemo: true,
+                    tool: 'desfibrilador_locked',
+                    customBadge: 'FERRAMENTA EXCLUSIVA DE MEMBROS',
+                    customTitle: 'Desbloqueie O Desfibrilador Anti-Vácuo.',
+                    customDesc: 'O Desfibrilador é exclusivo para Membros Oficiais. Escolha seu plano abaixo (a partir de R$ 37,90/mês) para reviver qualquer conversa agora:'
                 });
                 return;
             }
 
-            const isDemo = localStorage.getItem('ordem_is_demo') === '1';
-            const dq = getStoredDemoQuotas();
-            if (isDemo && dq && typeof dq.desfibrilador_remaining === 'number' && dq.desfibrilador_remaining <= 0) {
-                openGlobalPaywallModal({
-                    isDemo: true,
-                    tool: 'desfibrilador',
-                    customDesc: 'Você concluiu seu teste gratuito no Desfibrilador. Escolha seu plano oficial abaixo para gerar gatilhos anti-vácuo ilimitados.'
-                });
-                return;
-            }
+            const isDemo = false;
             if (!isDemo && getGlobalCredits() < 1) {
                 openGlobalPaywallModal({
                     isDemo: false,
@@ -3152,16 +3156,14 @@ document.addEventListener('DOMContentLoaded', () => {
         function canRunFzClientCheck() {
             const isDemo = localStorage.getItem('ordem_is_demo') === '1';
             if (isDemo) {
-                const dq = getStoredDemoQuotas();
-                if (dq && typeof dq.friendzone_remaining === 'number' && dq.friendzone_remaining <= 0) {
-                    openGlobalPaywallModal({
-                        isDemo: true,
-                        tool: 'friendzone',
-                        customDesc: 'Você concluiu seu teste gratuito na Rota de Fuga. Escolha seu plano oficial abaixo para continuar desarmando os testes dela.'
-                    });
-                    return false;
-                }
-                return true;
+                openGlobalPaywallModal({
+                    isDemo: true,
+                    tool: 'friendzone_locked',
+                    customBadge: 'FERRAMENTA EXCLUSIVA DE MEMBROS',
+                    customTitle: 'Desbloqueie A Rota de Fuga.',
+                    customDesc: 'A Rota de Fuga (Anti-Friendzone) é exclusiva para Membros Oficiais. Escolha seu plano abaixo (a partir de R$ 37,90/mês) para virar o jogo agora:'
+                });
+                return false;
             }
             if (getGlobalCredits() <= 0) {
                 openGlobalPaywallModal({ isDemo: false });
@@ -3180,13 +3182,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
-                if (!localStorage.getItem('ordem_auth_token')) {
-                    openAuthGateForUnlock({
-                        kicker: '2 SCANS + 5 ARMAS GRÁTIS · RESPOSTA PRONTA',
-                        title: 'Onde liberamos seu contra-ataque?',
-                        subtitle: 'Coloque seu melhor e-mail e WhatsApp abaixo para destravar seu desarme gratuito agora (sem senha e sem cartão):',
-                        btnLabel: 'LIBERAR CONTRA-ATAQUE AGORA ⚡',
-                        onUnlocked: () => btnInvert.click()
+                if (!localStorage.getItem('ordem_auth_token') || localStorage.getItem('ordem_is_demo') === '1') {
+                    openGlobalPaywallModal({
+                        isDemo: true,
+                        tool: 'friendzone_locked',
+                        customBadge: 'FERRAMENTA EXCLUSIVA DE MEMBROS',
+                        customTitle: 'Desbloqueie A Rota de Fuga.',
+                        customDesc: 'A Rota de Fuga (Anti-Friendzone) é exclusiva para Membros Oficiais. Escolha seu plano abaixo (a partir de R$ 37,90/mês) para virar o jogo agora:'
                     });
                     return;
                 }
@@ -3659,8 +3661,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (btnPostScanUpgrade) {
             btnPostScanUpgrade.addEventListener('click', () => {
                 triggerHaptic(20);
-                const dq = getStoredDemoQuotas();
-                openGlobalPaywallModal({ isDemo: true, cooldownSeconds: getLiveScanCooldownSeconds(dq) });
+                openOracleBlurredUnlockModal();
             });
         }
 
@@ -4045,7 +4046,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateOracleRegenerateBar() {
         if (!elements.oracleRegenerateBox) return;
-        const canRegenerate = !!(hasOraculoInput() && elements.resultsContainer && !elements.resultsContainer.classList.contains('hidden'));
+        const isDemo = localStorage.getItem('ordem_is_demo') === '1';
+        const canRegenerate = !isDemo && !!(hasOraculoInput() && elements.resultsContainer && !elements.resultsContainer.classList.contains('hidden'));
         elements.oracleRegenerateBox.classList.toggle('hidden', !canRegenerate);
     }
 
@@ -4071,33 +4073,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!localStorage.getItem('ordem_auth_token')) {
             openAuthGateForUnlock({
-                kicker: '2 SCANS + 5 ARMAS GRÁTIS · QUASE LÁ',
-                title: 'Onde liberamos suas 3 respostas prontas?',
-                subtitle: 'Coloque seu melhor e-mail e WhatsApp abaixo para o Mestre destravar suas 3 respostas na tela agora (100% grátis, sem cartão):',
-                btnLabel: 'LIBERAR MINHAS 3 RESPOSTAS AGORA ⚡',
+                kicker: 'LEITURA GRÁTIS DO ORÁCULO · QUASE LÁ',
+                title: 'Onde liberamos a leitura da sua conversa?',
+                subtitle: 'Coloque seu melhor e-mail e WhatsApp abaixo para o Mestre destravar o diagnóstico e sua resposta agora (100% grátis, sem cartão):',
+                btnLabel: 'LIBERAR LEITURA DO MESTRE AGORA ⚡',
                 onUnlocked: () => runScanSequence(opts)
             });
             return;
         }
 
-        // Pré-checagem instantânea de cota/cooldown no modo Demo ou créditos para regenerar (+3 respostas)
+        // Pré-checagem instantânea de cota no modo Demo ou créditos para regenerar (+3 respostas)
         const isDemo = localStorage.getItem('ordem_is_demo') === '1';
         if (isDemo) {
             const dq = getStoredDemoQuotas();
             if (dq) {
-                if (dq.scan_used >= (dq.scan_limit || 2)) {
+                if (dq.scan_used >= (dq.scan_limit || 1)) {
                     openGlobalPaywallModal({
                         isDemo: true,
                         tool: 'scan',
-                        customDesc: 'Você concluiu seus 2 Scans gratuitos no Oráculo. Escolha seu plano oficial abaixo para liberar Scans de Prints ILIMITADOS agora mesmo.'
-                    });
-                    return;
-                }
-                const remCooldown = getLiveScanCooldownSeconds(dq);
-                if (dq.scan_used === 1 && remCooldown > 0) {
-                    openGlobalPaywallModal({
-                        isDemo: true,
-                        cooldownSeconds: remCooldown
+                        customBadge: 'LEITURA GRATUITA CONCLUÍDA',
+                        customTitle: 'Desbloqueie as 2 Respostas Mais Fortes + Scans Ilimitados.',
+                        customDesc: 'Você já concluiu sua leitura gratuita no Oráculo. Escolha seu plano abaixo (a partir de R$ 37,90/mês) para liberar na hora:'
                     });
                     return;
                 }
@@ -4181,10 +4177,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     }, 1200);
                 }
                 state.scanCount = (state.scanCount || 0) + 1;
-                if (isDemo && result.demo_quotas && result.demo_quotas.scan_used === 1) {
-                    showToast('⚡ 1º Scan concluído! Em 2 min o próximo libera — aproveite para testar grátis o Mestre ou o Anti-Vácuo!', 6000);
+                if (isDemo) {
+                    showToast('🔥 Leitura concluída! Opção 1 liberada — toque nas 2 respostas borradas abaixo para desbloquear!', 6500);
                 } else if (isRegenerate) {
-                    showToast(isDemo ? '✨ 3 novas respostas geradas!' : '✨ 3 novas respostas geradas (-1 token)!');
+                    showToast('✨ 3 novas respostas geradas (-1 token)!');
                 } else {
                     showToast('Decodificação do Mestre concluída!');
                 }
@@ -4287,7 +4283,8 @@ document.addEventListener('DOMContentLoaded', () => {
             elements.resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
         syncDemoQuotasUI();
-        showToast('📋 Últimas 3 respostas recarregadas!');
+        applyOracleDemoBlurState();
+        showToast('📋 Leitura anterior recarregada!');
     }
 
     function renderRealAIResponse(data) {
@@ -4357,6 +4354,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.saveActivityHistory('O ORÁCULO (SCANNER)', hookTitle, data.options[0].text, 'view-oraculo');
             }
         }
+        applyOracleDemoBlurState();
     }
 
     function applyPhaseResponses(phaseKey) {
@@ -4420,6 +4418,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         ctaBtn.setAttribute('data-plan-price', '37.90');
                         ctaBtn.innerHTML = `<span>LIBERAR MENSAL · R$ ${price}</span><i class="fa-solid fa-arrow-right"></i>`;
                     }
+                    ctaBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 }
             });
         });
@@ -5945,6 +5944,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 e.stopPropagation();
                 triggerHaptic(20);
                 const targetId = btn.dataset.target;
+                if ((targetId === 'textOption2' || targetId === 'textOption3') && localStorage.getItem('ordem_is_demo') === '1') {
+                    openOracleBlurredUnlockModal();
+                    return;
+                }
                 const targetEl = document.getElementById(targetId);
                 if (!targetEl) return;
 
@@ -6283,7 +6286,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (!localStorage.getItem('ordem_auth_token')) {
                     openAuthGateForUnlock({
-                        kicker: '2 SCANS + 5 ARMAS GRÁTIS · AUDITORIA PRONTA',
+                        kicker: 'AVALIAÇÃO GRÁTIS · AUDITORIA PRONTA',
                         title: 'Onde liberamos a nota do seu perfil?',
                         subtitle: 'Coloque seu melhor e-mail e WhatsApp abaixo para destravar sua avaliação gratuita agora (sem senha e sem cartão):',
                         btnLabel: 'LIBERAR AVALIAÇÃO GRÁTIS ⚡',

@@ -142,10 +142,10 @@ function getDemoQuotas(array $member): array {
     $fzUsed = max(0, (int)($dq['friendzone_used'] ?? 0));
     $peUsed = max(0, (int)($dq['profile_eval_used'] ?? 0));
 
-    $scanLimit = 2;
-    $coachLimit = 1;
-    $desfLimit = 1;
-    $fzLimit = 1;
+    $scanLimit = 1;
+    $coachLimit = 0;
+    $desfLimit = 0;
+    $fzLimit = 0;
     $peLimit = 1;
 
     $scanRem = max(0, $scanLimit - $scanUsed);
@@ -209,7 +209,7 @@ function checkDemoToolAccess(array $member, string $tool): void {
                 'tool_locked' => 'scan',
                 'demo_quotas' => $q,
                 'credits' => ['creditos_plano' => $q['total_remaining'], 'creditos_avulsos' => 0, 'total' => $q['total_remaining']],
-                'error' => 'Você concluiu seus 2 Scans gratuitos no Oráculo. Escolha seu plano oficial abaixo para liberar Scans de Prints ILIMITADOS agora mesmo.'
+                'error' => 'Você concluiu sua leitura gratuita no Oráculo. Escolha seu plano abaixo para desbloquear as 2 respostas mais fortes e Scans Ilimitados agora.'
             ], JSON_UNESCAPED_UNICODE);
             exit;
         }
@@ -234,17 +234,17 @@ function checkDemoToolAccess(array $member, string $tool): void {
         'coach' => [
             'used' => $q['coach_used'],
             'limit' => $q['coach_limit'],
-            'msg' => 'Você concluiu sua consulta gratuita ao Mestre da Sedução. Escolha seu plano oficial abaixo para continuar este caso sem interrupções.'
+            'msg' => 'O Mestre da Sedução é exclusivo para Membros Oficiais. Escolha seu plano abaixo (a partir de R$ 37,90/mês) para destravar agora.'
         ],
         'desfibrilador' => [
             'used' => $q['desfibrilador_used'],
             'limit' => $q['desfibrilador_limit'],
-            'msg' => 'Você concluiu seu teste gratuito no Desfibrilador. Escolha seu plano oficial abaixo para gerar gatilhos anti-vácuo ilimitados.'
+            'msg' => 'O Desfibrilador Anti-Vácuo é exclusivo para Membros Oficiais. Escolha seu plano abaixo (a partir de R$ 37,90/mês) para reviver qualquer conversa.'
         ],
         'friendzone' => [
             'used' => $q['friendzone_used'],
             'limit' => $q['friendzone_limit'],
-            'msg' => 'Você concluiu seu teste gratuito na Rota de Fuga. Escolha seu plano oficial abaixo para continuar desarmando os testes dela.'
+            'msg' => 'A Rota de Fuga (Anti-Friendzone) é exclusiva para Membros Oficiais. Escolha seu plano abaixo (a partir de R$ 37,90/mês) para virar o jogo agora.'
         ],
         'profile_eval' => [
             'used' => $q['profile_eval_used'],
