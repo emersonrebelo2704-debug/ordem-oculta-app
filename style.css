@@ -3374,19 +3374,37 @@ html, body {
     left: 50%;
     z-index: 100200;
     transform: translateX(-50%) translateY(0);
+    width: calc(100vw - 24px);
+    max-width: 420px;
     background: rgba(17, 17, 22, 0.96);
     border: 1px solid rgba(245, 158, 11, 0.35);
     color: #fff;
-    padding: 10px 18px;
-    border-radius: var(--radius-full);
-    font-size: 12px;
+    padding: 13px 16px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.42;
     font-weight: 700;
     display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: center;
+    text-align: center;
+    gap: 9px;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(245, 158, 11, 0.2);
     backdrop-filter: blur(12px);
     transition: all 0.25s ease;
+}
+
+.toast.toast-flash-urgent {
+    width: calc(100vw - 20px);
+    max-width: 440px;
+    padding: 15px 18px;
+    font-size: 14.5px;
+    line-height: 1.45;
+    font-weight: 800;
+    color: #fef9c3;
+    background: linear-gradient(135deg, rgba(95, 14, 14, 0.98) 0%, rgba(17, 24, 39, 0.98) 100%);
+    border: 1.5px solid rgba(250, 204, 21, 0.85);
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.9), 0 0 26px rgba(245, 158, 11, 0.38);
 }
 
 .toast.hidden {
@@ -8397,8 +8415,8 @@ html.auth-pre-check #authGateOverlay {
     align-items: center;
     gap: 7px;
     color: #fef3c7;
-    font-size: 11.5px;
-    line-height: 1.25;
+    font-size: 12.5px;
+    line-height: 1.3;
     min-width: 0;
 }
 
@@ -8635,6 +8653,8 @@ html.auth-pre-check #authGateOverlay {
 
 .flash-stage-dying .flash-countdown-warn {
     color: #fde047;
+    font-size: 13px;
+    line-height: 1.35;
     font-weight: 800;
     text-shadow: 0 0 10px rgba(250, 204, 21, 0.3);
 }
@@ -8765,9 +8785,9 @@ html.auth-pre-check #authGateOverlay {
 
 .flash-countdown-warn {
     margin: 4px 0 0;
-    font-size: 11px;
-    line-height: 1.25;
-    color: rgba(254, 226, 226, 0.9);
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: rgba(254, 226, 226, 0.92);
     text-align: center;
 }
 
@@ -9009,7 +9029,7 @@ html.auth-pre-check #authGateOverlay {
         gap: 6px;
     }
     .flash-topbar-info {
-        font-size: 10.5px;
+        font-size: 12px;
     }
     .flash-topbar-btn {
         padding: 5px 8px;
@@ -9099,4 +9119,143 @@ html.auth-pre-check #authGateOverlay {
         margin-top: 3px;
         padding: 3px 6px;
     }
+}
+
+/* =========================================================================
+   FOGOS NOS CARDS MAIS VENDIDOS DO POP-UP DE PLANOS (R$ 97 AZUL / R$ 197 LARANJA-VERMELHO)
+   ========================================================================= */
+.pw-plan-option.pw-plan-fire-blue,
+.pw-plan-option.pw-plan-fire-hot {
+    position: relative;
+    overflow: visible;
+    padding-bottom: 22px;
+}
+
+.pw-plan-option.pw-plan-fire-blue .pw-plan-left,
+.pw-plan-option.pw-plan-fire-blue .pw-plan-price,
+.pw-plan-option.pw-plan-fire-hot .pw-plan-left,
+.pw-plan-option.pw-plan-fire-hot .pw-plan-price {
+    position: relative;
+    z-index: 2;
+}
+
+.pw-plan-option.pw-plan-fire-blue {
+    border-color: rgba(56, 189, 248, 0.45);
+    box-shadow: 0 0 18px rgba(14, 165, 233, 0.14) inset;
+}
+
+.pw-plan-option.pw-plan-fire-hot {
+    border-color: rgba(249, 115, 22, 0.65);
+    box-shadow: 0 0 22px rgba(239, 68, 68, 0.2) inset, 0 4px 18px rgba(249, 115, 22, 0.18);
+}
+
+.pw-card-fire {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 22px;
+    border-radius: 0 0 11px 11px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.pw-card-fire-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    width: 100%;
+}
+
+.pw-card-fire-flames {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    bottom: 2px;
+    pointer-events: none;
+}
+
+.pw-card-fire-flames span {
+    display: block;
+    border-radius: 50% 50% 35% 35% / 72% 72% 28% 28%;
+    transform-origin: bottom center;
+    will-change: transform, opacity;
+}
+
+/* Fogo azul mais baixo — Trimestral (R$ 97,90) */
+.pw-card-fire-blue .pw-card-fire-bar {
+    background: linear-gradient(90deg, #1e3a8a 0%, #0284c7 50%, #38bdf8 75%, #1d4ed8 100%);
+    box-shadow: 0 -2px 10px rgba(56, 189, 248, 0.55);
+}
+
+.pw-card-fire-blue .pw-card-fire-flames span {
+    width: 7px;
+    height: 9px;
+    background: radial-gradient(circle at 50% 78%, #bae6fd 0%, #0284c7 50%, #1d4ed8 100%);
+    box-shadow: 0 0 7px rgba(56, 189, 248, 0.55);
+    animation: pwFireDanceBlue 0.85s ease-in-out infinite alternate;
+}
+
+.pw-card-fire-blue .pw-card-fire-flames span:nth-child(even) {
+    width: 6px;
+    height: 7.5px;
+    animation-duration: 1.02s;
+    animation-delay: -0.35s;
+}
+
+.pw-card-fire-blue .pw-card-fire-flames span:nth-child(3n) {
+    width: 8px;
+    height: 10px;
+    animation-duration: 0.78s;
+    animation-delay: -0.18s;
+}
+
+/* Fogo laranja e vermelho forte — Anual PRO (R$ 197,90) */
+.pw-card-fire-hot .pw-card-fire-bar {
+    background: linear-gradient(90deg, #dc2626 0%, #f97316 35%, #fef08a 52%, #f97316 70%, #dc2626 100%);
+    box-shadow: 0 -3px 14px rgba(249, 115, 22, 0.8);
+}
+
+.pw-card-fire-hot .pw-card-fire-flames span {
+    width: 10px;
+    height: 15px;
+    background: radial-gradient(circle at 50% 78%, #fef08a 0%, #f97316 46%, #dc2626 100%);
+    box-shadow: 0 0 10px rgba(249, 115, 22, 0.8);
+    animation: pwFireDanceHot 0.52s ease-in-out infinite alternate;
+}
+
+.pw-card-fire-hot .pw-card-fire-flames span:nth-child(odd) {
+    animation-duration: 0.46s;
+    animation-delay: -0.14s;
+}
+
+.pw-card-fire-hot .pw-card-fire-flames span:nth-child(even) {
+    width: 8px;
+    height: 13px;
+    animation-duration: 0.6s;
+    animation-delay: -0.28s;
+}
+
+.pw-card-fire-hot .pw-card-fire-flames span:nth-child(3n) {
+    width: 11px;
+    height: 17px;
+    animation-duration: 0.5s;
+    animation-delay: -0.4s;
+}
+
+@keyframes pwFireDanceBlue {
+    0% { transform: scaleY(0.78) scaleX(0.92) skewX(-4deg); opacity: 0.72; }
+    100% { transform: scaleY(1.12) scaleX(1.06) skewX(4deg); opacity: 0.95; }
+}
+
+@keyframes pwFireDanceHot {
+    0% { transform: scaleY(0.74) scaleX(0.9) skewX(-6deg); opacity: 0.82; }
+    50% { transform: scaleY(1.14) scaleX(1.08) skewX(5deg); opacity: 1; }
+    100% { transform: scaleY(0.9) scaleX(0.96) skewX(-3deg); opacity: 0.92; }
 }

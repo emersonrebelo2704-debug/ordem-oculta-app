@@ -748,7 +748,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!flashDyingWarningShown) {
                 flashDyingWarningShown = true;
                 triggerHaptic(35);
-                showToast('🔥 ÚLTIMO AVISO! Sua promoção de R$ 19,90 no Pix está prestes a expirar — depois que zerar você NÃO terá mais essa oportunidade!', 8500);
+                showToast('🔥 ÚLTIMO AVISO! Sua promoção de R$ 19,90 no Pix vai expirar agora — depois que zerar você NÃO terá mais essa oportunidade!', 9000, 'toast-flash-urgent');
                 trackAppFunnelEvent('FlashOfferFinalWarning', {
                     remaining_seconds: remainingSeconds,
                     preview: isFlashPreviewMode()
@@ -6717,12 +6717,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function showToast(message, durationMs = 2800) {
+    function showToast(message, durationMs = 2800, extraClass = '') {
         elements.toastMsg.textContent = message;
+        elements.toast.classList.remove('toast-flash-urgent');
+        if (extraClass) {
+            elements.toast.classList.add(extraClass);
+        }
         elements.toast.classList.remove('hidden');
         clearTimeout(elements.toastTimeout);
         elements.toastTimeout = setTimeout(() => {
             elements.toast.classList.add('hidden');
+            elements.toast.classList.remove('toast-flash-urgent');
         }, durationMs);
     }
 
