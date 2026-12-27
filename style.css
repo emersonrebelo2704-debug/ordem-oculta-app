@@ -3405,6 +3405,8 @@ html, body {
     background: linear-gradient(135deg, rgba(95, 14, 14, 0.98) 0%, rgba(17, 24, 39, 0.98) 100%);
     border: 1.5px solid rgba(250, 204, 21, 0.85);
     box-shadow: 0 14px 38px rgba(0, 0, 0, 0.9), 0 0 26px rgba(245, 158, 11, 0.38);
+    cursor: pointer;
+    pointer-events: auto;
 }
 
 .toast.hidden {
@@ -9147,6 +9149,36 @@ html.auth-pre-check #authGateOverlay {
 .pw-plan-option.pw-plan-fire-hot {
     border-color: rgba(249, 115, 22, 0.65);
     box-shadow: 0 0 22px rgba(239, 68, 68, 0.2) inset, 0 4px 18px rgba(249, 115, 22, 0.18);
+}
+
+/* Fogos nos cards da Aba Planos (Tab 2) */
+.plan-card.plan-card-fire-blue,
+.plan-card.plan-card-fire-hot {
+    position: relative;
+    overflow: visible;
+    padding-bottom: 24px;
+}
+
+.plan-card.plan-card-fire-blue .plan-card-left,
+.plan-card.plan-card-fire-blue .plan-price-box,
+.plan-card.plan-card-fire-hot .plan-card-left,
+.plan-card.plan-card-fire-hot .plan-price-box {
+    position: relative;
+    z-index: 2;
+}
+
+.plan-card.plan-card-fire-blue {
+    border-color: rgba(56, 189, 248, 0.45);
+    box-shadow: 0 0 18px rgba(14, 165, 233, 0.14) inset;
+}
+
+.plan-card.plan-card-fire-hot {
+    border-color: rgba(249, 115, 22, 0.65);
+    box-shadow: 0 0 22px rgba(239, 68, 68, 0.2) inset, 0 4px 18px rgba(249, 115, 22, 0.18);
+}
+
+.plan-card .pw-card-fire {
+    border-radius: 0 0 14px 14px;
 }
 
 .pw-card-fire {

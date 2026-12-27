@@ -745,10 +745,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (topInfoSpan) {
                 topInfoSpan.innerHTML = '<strong>ÚLTIMO AVISO:</strong> sua promoção vai expirar e você não terá mais essa oportunidade!';
             }
-            if (!flashDyingWarningShown) {
+            if (!flashDyingWarningShown && remainingSeconds >= 5) {
                 flashDyingWarningShown = true;
                 triggerHaptic(35);
-                showToast('🔥 ÚLTIMO AVISO! Sua promoção de R$ 19,90 no Pix vai expirar agora — depois que zerar você NÃO terá mais essa oportunidade!', 9000, 'toast-flash-urgent');
+                showToast('🔥 ÚLTIMO AVISO! Sua promoção de R$ 19,90 no Pix vai expirar agora — toque aqui para resgatar antes que acabe de vez!', 9000, 'toast-flash-urgent');
                 trackAppFunnelEvent('FlashOfferFinalWarning', {
                     remaining_seconds: remainingSeconds,
                     preview: isFlashPreviewMode()
@@ -800,7 +800,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (demoAccelerated) {
                         const fo = getStoredFlashOfferState();
                         if (fo && !fo.dismissed && fo.expires_at) {
-                            const nextExp = fo.expires_at - 29;
+                            const curLeft = getFlashRemainingSeconds();
+                            const stepBack = curLeft > 75 ? 29 : 9;
+                            const nextExp = fo.expires_at - stepBack;
                             try {
                                 localStorage.setItem('ordem_flash_offer', JSON.stringify(Object.assign({}, fo, { expires_at: nextExp })));
                             } catch (e) {}
@@ -819,6 +821,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         const md = document.getElementById('flashOfferModal');
                         const wasOpen = md && !md.classList.contains('hidden');
                         if (md) md.classList.add('hidden');
+                        if (elements.toast && elements.toast.classList.contains('toast-flash-urgent')) {
+                            elements.toast.classList.remove('toast-flash-urgent');
+                            elements.toast.classList.add('hidden');
+                            clearTimeout(elements.toastTimeout);
+                        }
                         if (wasOpen) {
                             showToast('O prazo da Oferta de Fim de Ano encerrou. Os planos padrão continuam disponíveis.', 5500);
                         }
@@ -873,6 +880,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!isFlashPreviewMode() && localStorage.getItem('ordem_auth_token')) {
             callOrdemEndpoint('flash-offer-dismiss', {}).catch(() => {});
         }
+        if (elements.toast && elements.toast.classList.contains('toast-flash-urgent')) {
+            elements.toast.classList.remove('toast-flash-urgent');
+            elements.toast.classList.add('hidden');
+            clearTimeout(elements.toastTimeout);
+        }
         syncFlashOfferUI();
         showToast('Oferta de Fim de Ano dispensada. Os planos padrão continuam disponíveis na aba Planos.', 5000);
     }
@@ -889,6 +901,17 @@ document.addEventListener('DOMContentLoaded', () => {
             topBtn.addEventListener('click', () => {
                 triggerHaptic(18);
                 openFlashOfferModal('topbar');
+            });
+        }
+        if (elements.toast) {
+            elements.toast.addEventListener('click', () => {
+                if (elements.toast.classList.contains('toast-flash-urgent') && isFlashOfferActive()) {
+                    triggerHaptic(18);
+                    elements.toast.classList.remove('toast-flash-urgent');
+                    elements.toast.classList.add('hidden');
+                    clearTimeout(elements.toastTimeout);
+                    openFlashOfferModal('urgent_toast_click');
+                }
             });
         }
         if (closeBtn) {
@@ -6303,20 +6326,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const textToCopy = targetEl.textContent.trim().replace(/^"|"$/g, '');
                 
+                const onCopied = () => {
+                    handleCopySuccess(btn);
+                    if (targetId === 'textOption1' && localStorage.getItem('ordem_is_demo') === '1' && isFlashOfferActive() && !flashAutoShownThisSession) {
+                        if (flashAutoOpenTimeoutId) {
+                            clearTimeout(flashAutoOpenTimeoutId);
+                            flashAutoOpenTimeoutId = null;
+                        }
+                        flashAutoShownThisSession = true;
+                        setTimeout(() => {
+                            if (isFlashOfferActive()) {
+                                openFlashOfferModal('copy_option1');
+                            }
+                        }, 1200);
+                    }
+                };
                 if (navigator.clipboard && window.isSecureContext) {
                     navigator.clipboard.writeText(textToCopy).then(() => {
-                        handleCopySuccess(btn);
+                        onCopied();
                     }).catch(() => {
-                        fallbackCopy(textToCopy, btn);
+                        fallbackCopy(textToCopy, btn, onCopied);
                     });
                 } else {
-                    fallbackCopy(textToCopy, btn);
+                    fallbackCopy(textToCopy, btn, onCopied);
                 }
             };
         });
     }
 
-    function fallbackCopy(text, btn) {
+    function fallbackCopy(text, btn, onSuccessCb) {
         const textArea = document.createElement("textarea");
         textArea.value = text;
         textArea.style.position = "fixed";
@@ -6326,7 +6364,8 @@ document.addEventListener('DOMContentLoaded', () => {
         textArea.select();
         try {
             document.execCommand('copy');
-            handleCopySuccess(btn);
+            if (typeof onSuccessCb === 'function') onSuccessCb();
+            else handleCopySuccess(btn);
         } catch (err) {
             showToast('Erro ao copiar.');
         }
