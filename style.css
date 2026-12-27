@@ -8626,32 +8626,41 @@ html.auth-pre-check #authGateOverlay {
 
 .flash-price-old {
     font-size: 11.5px;
-    color: rgba(148, 163, 184, 0.9);
-    text-decoration: line-through;
+    color: rgba(148, 163, 184, 0.92);
+    text-decoration: none;
     text-align: center;
 }
 
-.flash-price-main {
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
-    gap: 7px;
+.flash-price-old s {
+    text-decoration: line-through;
+    color: rgba(148, 163, 184, 0.85);
 }
 
 .flash-price-now {
-    font-size: 28px;
+    display: block;
+    font-size: 36px;
     font-weight: 900;
-    line-height: 1;
+    line-height: 1.05;
     color: #34d399;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.8px;
+    margin: 2px 0;
+    text-shadow: 0 0 18px rgba(52, 211, 153, 0.35);
 }
 
 .flash-price-tag {
-    font-size: 11px;
-    font-weight: 700;
+    display: block;
+    font-size: 11.5px;
+    font-weight: 800;
     color: #fde68a;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.45px;
+    text-align: center;
+}
+
+.flash-price-tag small {
+    font-weight: 600;
+    color: rgba(226, 232, 240, 0.8);
+    text-transform: none;
+    letter-spacing: 0;
 }
 
 .flash-benefits-list {
@@ -8801,7 +8810,7 @@ html.auth-pre-check #authGateOverlay {
         font-size: 15.5px;
     }
     .flash-price-now {
-        font-size: 26px;
+        font-size: 34px;
     }
     .flash-cta-btn {
         font-size: 12.8px;
@@ -8846,6 +8855,9 @@ html.auth-pre-check #authGateOverlay {
     .flash-price-row {
         padding-bottom: 6px;
         margin-bottom: 6px;
+    }
+    .flash-price-now {
+        font-size: 31px;
     }
     .flash-benefits-list {
         gap: 4px;
