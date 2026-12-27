@@ -119,7 +119,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <link rel="stylesheet" href="style.css?v=68.0">
+    <link rel="stylesheet" href="style.css?v=69.0">
 </head>
 <body>
     <!-- ====================================================================
@@ -2195,30 +2195,28 @@
         <div class="paywall-lock-modal hidden" id="flashOfferModal" role="dialog" aria-modal="true" aria-labelledby="flashOfferTitle">
             <div class="paywall-lock-overlay" id="flashOfferOverlay"></div>
             <div class="paywall-lock-card flash-offer-card">
+                <button type="button" class="btn-close-lock flash-close-btn" id="btnCloseFlashModal" aria-label="Minimizar oferta" data-hm-label="Flash Oferta: Minimizar (X)">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
                 <div class="lock-header flash-offer-header">
                     <span class="flash-badge-pill">
-                        <i class="fa-solid fa-fire"></i> CONDIÇÃO ESPECIAL DE FIM DE ANO · SÓ AGORA
+                        <i class="fa-solid fa-fire"></i> CONDIÇÃO ESPECIAL: PROMOÇÃO DE FIM DE ANO
                     </span>
-                    <button type="button" class="btn-close-lock" id="btnCloseFlashModal" aria-label="Minimizar oferta" data-hm-label="Flash Oferta: Minimizar (X)">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
                 </div>
 
                 <div class="flash-countdown-box" id="flashOfferCountdownBox">
                     <div class="flash-countdown-row">
                         <i class="fa-regular fa-clock"></i>
-                        <div class="flash-countdown-meta">
-                            <span>ESTA CONDIÇÃO ÚNICA EXPIRA EM:</span>
-                            <strong id="flashModalClock">15:00</strong>
-                        </div>
+                        <span>EXPIRA EM</span>
+                        <strong id="flashModalClock">15:00</strong>
                     </div>
-                    <p class="flash-countdown-warn">Se o relógio zerar ou você sair sem resgatar, o acesso volta automaticamente para R$ 37,90/mês.</p>
+                    <p class="flash-countdown-warn">Saiu sem resgatar, volta para R$ 37,90/mês.</p>
                 </div>
 
-                <h3 class="flash-offer-title" id="flashOfferTitle">Desbloqueie as 2 Respostas + 30 Dias Completos por R$ 19,90</h3>
+                <h3 class="flash-offer-title" id="flashOfferTitle">Desbloqueie as 2 Respostas + 30 Dias por R$ 19,90</h3>
 
                 <p class="flash-reason-box">
-                    <strong>Por que essa condição existe?</strong> Como condição especial de virada de ano, liberamos um lote limitado de acesso completo <strong>sem assinatura</strong> para quem acabou de testar o Oráculo — pra você começar o ano sem travar nem levar vácuo nas suas conversas.
+                    Lote especial de virada de ano: acesso completo <strong>sem assinatura</strong> para você testar tudo sem compromisso.
                 </p>
 
                 <div class="flash-single-offer-box">
@@ -2235,37 +2233,37 @@
                     <ul class="flash-benefits-list">
                         <li>
                             <i class="fa-solid fa-check"></i>
-                            <span><strong>Desbloqueia agora</strong> as 2 respostas mais fortes que ficaram borradas</span>
+                            <span><strong>Desbloqueia na hora</strong> as 2 respostas borradas</span>
                         </li>
                         <li>
                             <i class="fa-solid fa-check"></i>
-                            <span><strong>Scans ilimitados no Oráculo + 10 créditos</strong> nas 5 ferramentas por 30 dias</span>
+                            <span><strong>30 dias de Scans ilimitados</strong> + 10 créditos</span>
                         </li>
                         <li>
                             <i class="fa-solid fa-check"></i>
-                            <span><strong>Pague no Pix em 10 segundos</strong> (ou cartão) com liberação imediata</span>
+                            <span><strong>Pague no Pix em 10s</strong> — acesso imediato</span>
                         </li>
                         <li>
                             <i class="fa-solid fa-check"></i>
-                            <span><strong>Sem assinatura e sem renovação automática</strong> — você paga 1 vez e nunca leva cobrança surpresa</span>
+                            <span><strong>Sem assinatura</strong> e sem renovação automática</span>
                         </li>
                     </ul>
                 </div>
 
                 <a id="btnFlashOfferCheckout" href="#" class="flash-cta-btn kiwify-dynamic-link" data-plan-ic="1" data-plan-name="Passe de Fim de Ano - 30 Dias (Pagamento Unico)" data-plan-price="19.90" data-hm-label="Flash Oferta: Desbloquear R$ 19,90 Pix">
-                    <span>DESBLOQUEAR AGORA NO PIX · R$ 19,90</span>
+                    <span>DESBLOQUEAR NO PIX · R$ 19,90</span>
                     <i class="fa-solid fa-arrow-right"></i>
                 </a>
 
                 <div class="flash-trust-line">
-                    <i class="fa-solid fa-shield-halved"></i> 7 dias de garantia · Pix instantâneo · Zero renovação automática
+                    <i class="fa-solid fa-shield-halved"></i> 7 dias de garantia · Pix na hora · Sem renovação
                 </div>
 
                 <button type="button" class="flash-link-other-plans" id="btnFlashSeeOtherPlans" data-hm-label="Flash Oferta: Ver Outros Planos">
-                    Prefere Trimestral ou Anual com os 2 Livros? Ver todos os planos →
+                    Ver planos Trimestral e Anual (com Livros) →
                 </button>
                 <button type="button" class="flash-link-decline" id="btnFlashDecline" data-hm-label="Flash Oferta: Recusar Definitivamente">
-                    Não quero aproveitar — prefiro pagar R$ 37,90/mês depois
+                    Não quero — prefiro pagar R$ 37,90/mês depois
                 </button>
             </div>
         </div>
