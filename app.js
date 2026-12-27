@@ -637,6 +637,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let flashOfferIntervalId = null;
     let flashAutoOpenTimeoutId = null;
     let flashAutoShownThisSession = false;
+    let flashDyingWarningShown = false;
 
     function isFlashPreviewMode() {
         try {
@@ -727,6 +728,40 @@ document.addEventListener('DOMContentLoaded', () => {
             el.style.setProperty('--fire-opacity', opacity);
             el.style.setProperty('--fire-speed', speed);
         });
+
+        const isDying = (stage === 'dying');
+        const topBar = document.getElementById('flashOfferTopBar');
+        const countdownBox = document.getElementById('flashOfferCountdownBox');
+        const warnEl = countdownBox ? countdownBox.querySelector('.flash-countdown-warn') : null;
+        const topInfoSpan = topBar ? topBar.querySelector('.flash-topbar-info span') : null;
+
+        if (topBar) topBar.classList.toggle('flash-stage-dying', isDying);
+        if (countdownBox) countdownBox.classList.toggle('flash-stage-dying', isDying);
+
+        if (isDying) {
+            if (warnEl) {
+                warnEl.textContent = '⚠️ ÚLTIMO AVISO: sua promoção vai expirar agora e você não terá mais essa oportunidade!';
+            }
+            if (topInfoSpan) {
+                topInfoSpan.innerHTML = '<strong>ÚLTIMO AVISO:</strong> sua promoção vai expirar e você não terá mais essa oportunidade!';
+            }
+            if (!flashDyingWarningShown) {
+                flashDyingWarningShown = true;
+                triggerHaptic(35);
+                showToast('🔥 ÚLTIMO AVISO! Sua promoção de R$ 19,90 no Pix está prestes a expirar — depois que zerar você NÃO terá mais essa oportunidade!', 8500);
+                trackAppFunnelEvent('FlashOfferFinalWarning', {
+                    remaining_seconds: remainingSeconds,
+                    preview: isFlashPreviewMode()
+                });
+            }
+        } else if (ratio > 0.08) {
+            if (warnEl) {
+                warnEl.textContent = 'Saiu sem resgatar, volta para R$ 37,90/mês.';
+            }
+            if (topInfoSpan) {
+                topInfoSpan.innerHTML = '<strong>FIM DE ANO:</strong> 30 dias por R$ 19,90 no Pix (sem assinatura)';
+            }
+        }
     }
 
     function syncFlashOfferUI() {
@@ -894,6 +929,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (isFlashPreviewMode()) {
+            flashDyingWarningShown = false;
             const p = new URLSearchParams(window.location.search);
             const rawSec = parseInt(p.get('flash_sec') || '', 10);
             const startSec = (!isNaN(rawSec) && rawSec > 0)

@@ -3372,6 +3372,7 @@ html, body {
     position: fixed;
     top: 20px;
     left: 50%;
+    z-index: 100200;
     transform: translateX(-50%) translateY(0);
     background: rgba(17, 17, 22, 0.96);
     border: 1px solid rgba(245, 158, 11, 0.35);
@@ -8631,6 +8632,30 @@ html.auth-pre-check #authGateOverlay {
 @keyframes fireDyingFlicker {
     0% { opacity: 0.18; filter: brightness(0.8); }
     100% { opacity: 0.55; filter: brightness(1.15); }
+}
+
+.flash-stage-dying .flash-countdown-warn {
+    color: #fde047;
+    font-weight: 800;
+    text-shadow: 0 0 10px rgba(250, 204, 21, 0.3);
+}
+
+.flash-offer-topbar.flash-stage-dying {
+    border-top-color: rgba(248, 113, 113, 0.85);
+    border-bottom-color: rgba(56, 189, 248, 0.85);
+    box-shadow: 0 6px 22px rgba(220, 38, 38, 0.35), 0 0 14px rgba(56, 189, 248, 0.25);
+    animation: flashDyingBarPulse 1s ease-in-out infinite alternate;
+}
+
+.flash-offer-countdown-box.flash-stage-dying,
+.flash-countdown-box.flash-stage-dying {
+    border-color: rgba(250, 204, 21, 0.72);
+    box-shadow: 0 0 18px rgba(220, 38, 38, 0.25);
+}
+
+@keyframes flashDyingBarPulse {
+    0% { filter: brightness(0.95); }
+    100% { filter: brightness(1.12); }
 }
 
 #flashOfferModal {
