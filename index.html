@@ -119,7 +119,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <link rel="stylesheet" href="style.css?v=71.0">
+    <link rel="stylesheet" href="style.css?v=72.0">
 </head>
 <body>
     <!-- ====================================================================
@@ -337,13 +337,25 @@
 
         <!-- Barra Fixa de Contagem Regressiva — Oferta Relâmpago de Fim de Ano -->
         <div class="flash-offer-topbar hidden" id="flashOfferTopBar" role="region" aria-label="Oferta de Fim de Ano">
-            <div class="flash-topbar-info">
-                <i class="fa-solid fa-bolt"></i>
-                <span><strong>FIM DE ANO:</strong> 30 dias por R$ 19,90 no Pix (sem assinatura)</span>
+            <div class="flash-topbar-main">
+                <div class="flash-topbar-info">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span><strong>FIM DE ANO:</strong> 30 dias por R$ 19,90 no Pix (sem assinatura)</span>
+                </div>
+                <div class="flash-topbar-actions">
+                    <span class="flash-topbar-clock" id="flashTopbarClock">15:00</span>
+                    <button type="button" class="flash-topbar-btn" id="btnFlashTopbarOpen" data-hm-label="Barra Topo: Resgatar Oferta Fim de Ano">RESGATAR</button>
+                </div>
             </div>
-            <div class="flash-topbar-actions">
-                <span class="flash-topbar-clock" id="flashTopbarClock">15:00</span>
-                <button type="button" class="flash-topbar-btn" id="btnFlashTopbarOpen" data-hm-label="Barra Topo: Resgatar Oferta Fim de Ano">RESGATAR</button>
+            <div class="flash-fire-strip flash-fire-topbar" id="flashTopbarFire" data-fire-stage="blazing" aria-hidden="true">
+                <div class="flash-fire-track">
+                    <div class="flash-fire-fill">
+                        <div class="flash-fire-flames">
+                            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                        <span class="flash-fire-tip"></span>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -2082,7 +2094,7 @@
                                 <span class="pw-radio-circle"><i class="fa-solid fa-check"></i></span>
                                 <div class="pw-plan-meta">
                                     <strong>Mensal</strong>
-                                    <span>10 créditos/mês · Scans ilimitados · Cancele quando quiser</span>
+                                    <span>Scans ilimitados no Oráculo · 10 créditos/mês nas 5 ferramentas</span>
                                 </div>
                             </div>
                             <div class="pw-plan-price">
@@ -2097,7 +2109,7 @@
                                 <span class="pw-radio-circle"><i class="fa-solid fa-check"></i></span>
                                 <div class="pw-plan-meta">
                                     <strong>Trimestral</strong>
-                                    <span>20 créditos/mês · Scans ilimitados nas 5 ferramentas</span>
+                                    <span>Scans ilimitados no Oráculo · 20 créditos/mês nas 5 ferramentas</span>
                                 </div>
                             </div>
                             <div class="pw-plan-price">
@@ -2112,7 +2124,7 @@
                                 <span class="pw-radio-circle"><i class="fa-solid fa-check"></i></span>
                                 <div class="pw-plan-meta">
                                     <strong>Anual PRO · Completo</strong>
-                                    <span>40 créditos/mês + 2 Livros Digitais + Curso 10 Aulas</span>
+                                    <span>Scans ilimitados no Oráculo · 40 créditos/mês + 2 Livros + Curso</span>
                                 </div>
                             </div>
                             <div class="pw-plan-price">
@@ -2210,6 +2222,16 @@
                         <span>EXPIRA EM</span>
                     </div>
                     <strong class="flash-countdown-clock" id="flashModalClock">15:00</strong>
+                    <div class="flash-fire-strip flash-fire-modal" id="flashModalFire" data-fire-stage="blazing" aria-hidden="true">
+                        <div class="flash-fire-track">
+                            <div class="flash-fire-fill">
+                                <div class="flash-fire-flames">
+                                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                                </div>
+                                <span class="flash-fire-tip"></span>
+                            </div>
+                        </div>
+                    </div>
                     <p class="flash-countdown-warn">Saiu sem resgatar, volta para R$ 37,90/mês.</p>
                 </div>
 
@@ -2475,7 +2497,7 @@
         <span id="toastMsg">Script copiado!</span>
     </div>
 
-    <script src="app.js?v=80.0"></script>
+    <script src="app.js?v=81.0"></script>
     <!-- VeroTrack Tracker -->
     <script src="https://api.ordemocultaclub.com/vt.js" data-page="app" defer></script>
 </body>

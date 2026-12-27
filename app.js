@@ -704,6 +704,31 @@ document.addEventListener('DOMContentLoaded', () => {
         if (modal) modal.classList.add('hidden');
     }
 
+    function updateFlashFireVisuals(remainingSeconds) {
+        const total = Math.max(1, Number(FLASH_OFFER_CONFIG.durationSeconds) || 900);
+        const ratio = Math.max(0, Math.min(1, remainingSeconds / total));
+        let stage = 'blazing';
+        if (ratio <= 0) stage = 'out';
+        else if (ratio <= 0.08) stage = 'dying';
+        else if (ratio <= 0.30) stage = 'blue';
+        else if (ratio <= 0.55) stage = 'cooling';
+
+        const pct = (ratio * 100).toFixed(2) + '%';
+        const scale = (ratio <= 0 ? 0 : (0.22 + ratio * 0.78)).toFixed(3);
+        const opacity = (ratio <= 0 ? 0 : Math.min(1, 0.25 + ratio * 0.9)).toFixed(3);
+        const speed = (0.45 + (1 - ratio) * 0.95).toFixed(2) + 's';
+
+        ['flashTopbarFire', 'flashModalFire'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.setAttribute('data-fire-stage', stage);
+            el.style.setProperty('--fire-pct', pct);
+            el.style.setProperty('--fire-scale', scale);
+            el.style.setProperty('--fire-opacity', opacity);
+            el.style.setProperty('--fire-speed', speed);
+        });
+    }
+
     function syncFlashOfferUI() {
         const topBar = document.getElementById('flashOfferTopBar');
         const topClock = document.getElementById('flashTopbarClock');
@@ -716,6 +741,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (topClock) topClock.textContent = formatted;
         if (modalClock) modalClock.textContent = formatted;
+        updateFlashFireVisuals(rem);
 
         if (checkoutBtn) {
             if (isFlashOfferConfigured() && !isFlashPreviewMode()) {
@@ -735,11 +761,22 @@ document.addEventListener('DOMContentLoaded', () => {
         if (active) {
             if (!flashOfferIntervalId) {
                 flashOfferIntervalId = setInterval(() => {
+                    const demoAccelerated = isFlashPreviewMode() && new URLSearchParams(window.location.search).get('flash_demo') === '1';
+                    if (demoAccelerated) {
+                        const fo = getStoredFlashOfferState();
+                        if (fo && !fo.dismissed && fo.expires_at) {
+                            const nextExp = fo.expires_at - 29;
+                            try {
+                                localStorage.setItem('ordem_flash_offer', JSON.stringify(Object.assign({}, fo, { expires_at: nextExp })));
+                            } catch (e) {}
+                        }
+                    }
                     const left = getFlashRemainingSeconds();
                     const tClock = document.getElementById('flashTopbarClock');
                     const mClock = document.getElementById('flashModalClock');
                     if (tClock) tClock.textContent = formatMmSs(left);
                     if (mClock) mClock.textContent = formatMmSs(left);
+                    updateFlashFireVisuals(left);
                     if (left <= 0) {
                         stopFlashOfferTicker();
                         const tb = document.getElementById('flashOfferTopBar');
@@ -857,8 +894,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (isFlashPreviewMode()) {
+            const p = new URLSearchParams(window.location.search);
+            const rawSec = parseInt(p.get('flash_sec') || '', 10);
+            const startSec = (!isNaN(rawSec) && rawSec > 0)
+                ? Math.min(FLASH_OFFER_CONFIG.durationSeconds, rawSec)
+                : FLASH_OFFER_CONFIG.durationSeconds;
             saveFlashOfferState({
-                remaining_seconds: FLASH_OFFER_CONFIG.durationSeconds,
+                remaining_seconds: startSec,
                 dismissed: false,
                 preview: true
             });
