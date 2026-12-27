@@ -250,6 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setupCopyButtons();
         updatePhaseBanner('auto');
         updateSubmodeUI();
+        setupFlashOfferUI();
     }
 
     // =========================================================================
@@ -624,6 +625,250 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (eVt) {}
     }
 
+    // =========================================================================
+    // OFERTA RELÂMPAGO DE FIM DE ANO (15 MINUTOS · PAGAMENTO ÚNICO NO PIX)
+    // =========================================================================
+    const FLASH_OFFER_CONFIG = {
+        checkoutUrl: '', // Preencher com o link de R$ 19,90 (Pagamento Único) da Kiwify para ativar para todos os leads
+        price: '19.90',
+        planName: 'Passe de Fim de Ano - 30 Dias (Pagamento Unico)',
+        durationSeconds: 900
+    };
+    let flashOfferIntervalId = null;
+    let flashAutoOpenTimeoutId = null;
+    let flashAutoShownThisSession = false;
+
+    function isFlashPreviewMode() {
+        try {
+            return new URLSearchParams(window.location.search).get('preview_flash') === '1';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function isFlashOfferConfigured() {
+        return Boolean(FLASH_OFFER_CONFIG.checkoutUrl && /^https?:\/\//i.test(FLASH_OFFER_CONFIG.checkoutUrl));
+    }
+
+    function getStoredFlashOfferState() {
+        try {
+            const raw = localStorage.getItem('ordem_flash_offer');
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function saveFlashOfferState(fo) {
+        if (!fo || typeof fo !== 'object') return;
+        const nowSec = Math.floor(Date.now() / 1000);
+        const rem = (typeof fo.remaining_seconds === 'number')
+            ? Math.max(0, Math.floor(fo.remaining_seconds))
+            : (fo.expires_at ? Math.max(0, Math.floor(fo.expires_at - nowSec)) : 0);
+        const anchored = {
+            expires_at: nowSec + rem,
+            dismissed: !!fo.dismissed,
+            preview: !!fo.preview
+        };
+        try {
+            localStorage.setItem('ordem_flash_offer', JSON.stringify(anchored));
+        } catch (e) {}
+    }
+
+    function getFlashRemainingSeconds() {
+        const preview = isFlashPreviewMode();
+        if (!preview) {
+            if (!isFlashOfferConfigured()) return 0;
+            if (localStorage.getItem('ordem_is_demo') !== '1') return 0;
+        }
+        const fo = getStoredFlashOfferState();
+        if (!fo || fo.dismissed || !fo.expires_at) return 0;
+        if (!preview && fo.preview) return 0;
+        const nowSec = Math.floor(Date.now() / 1000);
+        return Math.max(0, Math.floor(fo.expires_at - nowSec));
+    }
+
+    function isFlashOfferActive() {
+        return getFlashRemainingSeconds() > 0;
+    }
+
+    function stopFlashOfferTicker() {
+        if (flashOfferIntervalId) {
+            clearInterval(flashOfferIntervalId);
+            flashOfferIntervalId = null;
+        }
+    }
+
+    function closeFlashOfferModal() {
+        const modal = document.getElementById('flashOfferModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    function syncFlashOfferUI() {
+        const topBar = document.getElementById('flashOfferTopBar');
+        const topClock = document.getElementById('flashTopbarClock');
+        const modalClock = document.getElementById('flashModalClock');
+        const checkoutBtn = document.getElementById('btnFlashOfferCheckout');
+
+        const rem = getFlashRemainingSeconds();
+        const active = rem > 0;
+        const formatted = formatMmSs(rem);
+
+        if (topClock) topClock.textContent = formatted;
+        if (modalClock) modalClock.textContent = formatted;
+
+        if (checkoutBtn) {
+            if (isFlashOfferConfigured() && !isFlashPreviewMode()) {
+                const cleanBase = FLASH_OFFER_CONFIG.checkoutUrl.split('?')[0];
+                checkoutBtn.setAttribute('data-base-href', cleanBase);
+                checkoutBtn.href = decorateKiwifyUrlWithEmail(cleanBase);
+            } else {
+                checkoutBtn.removeAttribute('data-base-href');
+                checkoutBtn.setAttribute('href', '#');
+            }
+        }
+
+        if (topBar) {
+            topBar.classList.toggle('hidden', !active);
+        }
+
+        if (active) {
+            if (!flashOfferIntervalId) {
+                flashOfferIntervalId = setInterval(() => {
+                    const left = getFlashRemainingSeconds();
+                    const tClock = document.getElementById('flashTopbarClock');
+                    const mClock = document.getElementById('flashModalClock');
+                    if (tClock) tClock.textContent = formatMmSs(left);
+                    if (mClock) mClock.textContent = formatMmSs(left);
+                    if (left <= 0) {
+                        stopFlashOfferTicker();
+                        const tb = document.getElementById('flashOfferTopBar');
+                        if (tb) tb.classList.add('hidden');
+                        const md = document.getElementById('flashOfferModal');
+                        const wasOpen = md && !md.classList.contains('hidden');
+                        if (md) md.classList.add('hidden');
+                        if (wasOpen) {
+                            showToast('O prazo da Oferta de Fim de Ano encerrou. Os planos padrão continuam disponíveis.', 5500);
+                        }
+                    }
+                }, 1000);
+            }
+        } else {
+            stopFlashOfferTicker();
+            closeFlashOfferModal();
+        }
+    }
+
+    function openFlashOfferModal(trigger = 'manual') {
+        if (flashAutoOpenTimeoutId) {
+            clearTimeout(flashAutoOpenTimeoutId);
+            flashAutoOpenTimeoutId = null;
+        }
+        if (!isFlashOfferActive()) return;
+        if (isFlashPreviewMode()) {
+            const appContainer = document.getElementById('app');
+            const gateOverlay = document.getElementById('authGateOverlay');
+            document.documentElement.classList.remove('auth-pre-check');
+            if (appContainer) appContainer.classList.remove('auth-locked');
+            if (gateOverlay) gateOverlay.classList.add('hidden');
+        }
+        const paywallModal = document.getElementById('paywallLockModal');
+        if (paywallModal) paywallModal.classList.add('hidden');
+        syncFlashOfferUI();
+        const modal = document.getElementById('flashOfferModal');
+        if (modal) modal.classList.remove('hidden');
+        flashAutoShownThisSession = true;
+        trackAppFunnelEvent('FlashOfferOpen', {
+            trigger,
+            remaining_seconds: getFlashRemainingSeconds(),
+            preview: isFlashPreviewMode()
+        });
+    }
+
+    function declineFlashOfferPermanently() {
+        if (flashAutoOpenTimeoutId) {
+            clearTimeout(flashAutoOpenTimeoutId);
+            flashAutoOpenTimeoutId = null;
+        }
+        try {
+            localStorage.setItem('ordem_flash_offer', JSON.stringify({
+                expires_at: 0,
+                dismissed: true,
+                preview: isFlashPreviewMode()
+            }));
+        } catch (e) {}
+        trackAppFunnelEvent('FlashOfferDecline', { preview: isFlashPreviewMode() });
+        if (!isFlashPreviewMode() && localStorage.getItem('ordem_auth_token')) {
+            callOrdemEndpoint('flash-offer-dismiss', {}).catch(() => {});
+        }
+        syncFlashOfferUI();
+        showToast('Oferta de Fim de Ano dispensada. Os planos padrão continuam disponíveis na aba Planos.', 5000);
+    }
+
+    function setupFlashOfferUI() {
+        const topBtn = document.getElementById('btnFlashTopbarOpen');
+        const closeBtn = document.getElementById('btnCloseFlashModal');
+        const overlay = document.getElementById('flashOfferOverlay');
+        const checkoutBtn = document.getElementById('btnFlashOfferCheckout');
+        const otherPlansBtn = document.getElementById('btnFlashSeeOtherPlans');
+        const declineBtn = document.getElementById('btnFlashDecline');
+
+        if (topBtn) {
+            topBtn.addEventListener('click', () => {
+                triggerHaptic(18);
+                openFlashOfferModal('topbar');
+            });
+        }
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                triggerHaptic(12);
+                closeFlashOfferModal();
+            });
+        }
+        if (overlay) {
+            overlay.addEventListener('click', () => closeFlashOfferModal());
+        }
+        if (otherPlansBtn) {
+            otherPlansBtn.addEventListener('click', () => {
+                triggerHaptic(15);
+                closeFlashOfferModal();
+                openGlobalPaywallModal({ isDemo: true, forceStandardPlans: true, tool: 'flash_to_all_plans' });
+            });
+        }
+        if (declineBtn) {
+            declineBtn.addEventListener('click', () => {
+                triggerHaptic(12);
+                declineFlashOfferPermanently();
+            });
+        }
+        if (checkoutBtn) {
+            checkoutBtn.addEventListener('click', (e) => {
+                if (isFlashPreviewMode() || !isFlashOfferConfigured()) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    showToast('Modo prévia: assim que você criar o link de R$ 19,90 na Kiwify e me mandar, ativamos este botão em 10 segundos!', 5500);
+                    return;
+                }
+                trackAppFunnelEvent('FlashOfferCheckoutClick', {
+                    remaining_seconds: getFlashRemainingSeconds(),
+                    price: FLASH_OFFER_CONFIG.price
+                });
+            }, true);
+        }
+
+        if (isFlashPreviewMode()) {
+            saveFlashOfferState({
+                remaining_seconds: FLASH_OFFER_CONFIG.durationSeconds,
+                dismissed: false,
+                preview: true
+            });
+            syncFlashOfferUI();
+            setTimeout(() => openFlashOfferModal('preview_load'), 400);
+        } else {
+            syncFlashOfferUI();
+        }
+    }
+
     function openGlobalPaywallModal(opts = {}) {
         initPaywallPlanSelectors();
         const paywallModal = document.getElementById('paywallLockModal');
@@ -632,6 +877,11 @@ document.addEventListener('DOMContentLoaded', () => {
         refreshAllKiwifyCheckoutLinks();
         const isDemo = (typeof opts.isDemo === 'boolean') ? opts.isDemo : (localStorage.getItem('ordem_is_demo') === '1');
         const cooldownSec = opts.cooldownSeconds || 0;
+
+        if (!opts.forceStandardPlans && isDemo && cooldownSec <= 0 && isFlashOfferActive()) {
+            openFlashOfferModal(opts.tool || 'paywall_intercept');
+            return;
+        }
 
         const iconEl = document.getElementById('lockHeaderIcon');
         const badgeEl = document.getElementById('lockBadgeText');
@@ -953,6 +1203,7 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.removeItem('ordem_fz_history');
             localStorage.removeItem('ordem_activity_history');
             localStorage.removeItem('ordem_demo_quotas');
+            localStorage.removeItem('ordem_flash_offer');
         }
 
         if (email) {
@@ -1001,8 +1252,16 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.setItem('ordem_creditos_avulsos', '0');
             syncGlobalCredits(totalCr);
             updateDemoQuotasState(member.demo_quotas);
+            if (member.flash_offer) {
+                saveFlashOfferState(member.flash_offer);
+            }
+            syncFlashOfferUI();
         } else {
             localStorage.removeItem('ordem_demo_quotas');
+            if (!isDemo && !isFlashPreviewMode()) {
+                localStorage.removeItem('ordem_flash_offer');
+            }
+            syncFlashOfferUI();
             const hasSplitFields = (typeof member.creditos_plano !== 'undefined' || typeof member.creditos_avulsos !== 'undefined');
             if (hasSplitFields) {
                 planCr = Math.max(0, parseInt(member.creditos_plano ?? 0, 10) || 0);
@@ -1955,7 +2214,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (res.ok && data.success && data.authenticated) {
                     unlockAppForMember(savedToken, data.member);
                 } else {
-                    ['ordem_auth_token', 'ordem_vip_email', 'ordem_vip_name', 'ordem_vip_phone', 'ordem_vip_rank', 'ordem_is_demo', 'ordem_demo_quotas', 'ordem_last_oracle_scan', 'ordem_activity_history'].forEach((k) => {
+                    ['ordem_auth_token', 'ordem_vip_email', 'ordem_vip_name', 'ordem_vip_phone', 'ordem_vip_rank', 'ordem_is_demo', 'ordem_demo_quotas', 'ordem_flash_offer', 'ordem_last_oracle_scan', 'ordem_activity_history'].forEach((k) => {
                         try { localStorage.removeItem(k); } catch (eLs) {}
                     });
                     if (initialView === 'demo') enterGuestPreviewMode();
@@ -4178,6 +4437,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 state.scanCount = (state.scanCount || 0) + 1;
                 if (isDemo) {
+                    if (result.flash_offer) {
+                        saveFlashOfferState(result.flash_offer);
+                        syncFlashOfferUI();
+                    }
+                    if (isFlashOfferActive() && !flashAutoShownThisSession) {
+                        if (flashAutoOpenTimeoutId) clearTimeout(flashAutoOpenTimeoutId);
+                        flashAutoOpenTimeoutId = setTimeout(() => {
+                            if (isFlashOfferActive() && !flashAutoShownThisSession) {
+                                flashAutoShownThisSession = true;
+                                openFlashOfferModal('post_scan_12s');
+                            }
+                        }, 12000);
+                    }
                     showToast('🔥 Leitura concluída! Opção 1 liberada — toque nas 2 respostas borradas abaixo para desbloquear!', 6500);
                 } else if (isRegenerate) {
                     showToast('✨ 3 novas respostas geradas (-1 token)!');

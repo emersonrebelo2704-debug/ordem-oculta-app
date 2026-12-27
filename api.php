@@ -186,6 +186,30 @@ function getDemoQuotas(array $member): array {
     ];
 }
 
+define('DEMO_FLASH_OFFER_SECONDS', 900); // 15 minutos para oferta relâmpago de fim de ano
+
+function getFlashOfferState(array $member): ?array {
+    if (!isDemoMember($member)) {
+        return null;
+    }
+    $startedAt = !empty($member['flash_offer_started_at']) ? (int)$member['flash_offer_started_at'] : 0;
+    $expiresAt = !empty($member['flash_offer_expires_at']) ? (int)$member['flash_offer_expires_at'] : 0;
+    if ($startedAt <= 0 || $expiresAt <= 0) {
+        return null;
+    }
+    $now = time();
+    $remaining = max(0, $expiresAt - $now);
+    $dismissed = !empty($member['flash_offer_dismissed']);
+    return [
+        'started_at' => $startedAt,
+        'expires_at' => $expiresAt,
+        'remaining_seconds' => $remaining,
+        'expired' => ($remaining <= 0),
+        'dismissed' => $dismissed,
+        'active' => ($remaining > 0 && !$dismissed)
+    ];
+}
+
 function checkDemoToolAccess(array $member, string $tool): void {
     if (!isDemoMember($member)) {
         return;
@@ -282,6 +306,12 @@ function recordDemoToolUse(string $email, string $tool): array {
             $dq['first_scan_at'] = time();
         } else {
             $dq['second_scan_at'] = time();
+        }
+        if (empty($members[$cleanEmail]['flash_offer_started_at'])) {
+            $flashNow = time();
+            $members[$cleanEmail]['flash_offer_started_at'] = $flashNow;
+            $members[$cleanEmail]['flash_offer_expires_at'] = $flashNow + DEMO_FLASH_OFFER_SECONDS;
+            $members[$cleanEmail]['flash_offer_dismissed'] = false;
         }
     } else {
         $key = $tool . '_used';
@@ -560,6 +590,7 @@ function sanitizeMemberPublic(array $member): array {
         'rank' => getMemberRank($member),
         'is_demo' => $isDemo,
         'demo_quotas' => $demoQuotas,
+        'flash_offer' => $isDemo ? getFlashOfferState($member) : null,
         'modules' => $member['modules'] ?? [],
         'creditos_plano' => $planCr,
         'creditos_avulsos' => $extraCr,
@@ -1328,6 +1359,25 @@ if ($action === 'auth-session') {
     exit;
 }
 
+if ($action === 'flash-offer-dismiss') {
+    $member = requireActiveMemberSession($body);
+    $cleanEmail = strtolower(trim((string)($member['email'] ?? '')));
+    $members = loadMembersDb();
+    if ($cleanEmail !== '' && isset($members[$cleanEmail])) {
+        $members[$cleanEmail]['flash_offer_dismissed'] = true;
+        $members[$cleanEmail]['updated_at'] = gmdate('c');
+        saveMembersDb($members);
+        $flashState = getFlashOfferState($members[$cleanEmail]);
+    } else {
+        $flashState = null;
+    }
+    echo json_encode([
+        'success' => true,
+        'flash_offer' => $flashState
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 if ($action === 'auth-login') {
     $email = strtolower(trim((string)($body['email'] ?? '')));
     $password = trim((string)($body['password'] ?? ''));
@@ -1893,7 +1943,10 @@ if ($action === 'scan') {
 
     if ($isDemo) {
         $q = recordDemoToolUse($member['email'], 'scan');
+        $freshMembers = loadMembersDb();
+        $cleanEmail = strtolower(trim((string)($member['email'] ?? '')));
         $result['demo_quotas'] = $q;
+        $result['flash_offer'] = getFlashOfferState($freshMembers[$cleanEmail] ?? $member);
         $result['credits'] = [
             'ok' => true,
             'creditos_plano' => $q['total_remaining'] ?? 0,
@@ -2729,7 +2782,21 @@ if ($action === 'kiwify-webhook') {
             && !$isExplicitSubCheckout
             && !$hasCode25 && !$hasCode15 && !$hasCode8 && !$isAvulsoKeyword
         );
-        $isAvulsoAmount = (!$isModuleProductOnly && in_array($amountCents, [990, 1490, 1990], true));
+        $isFlashPass30d = (
+            !$hasCode25 && !$hasCode15 && !$hasCode8 && !$isAvulsoKeyword && !$isModuleProductOnly
+            && (
+                strpos($combinedTitle, 'passe') !== false
+                || strpos($combinedTitle, '30 dias') !== false
+                || strpos($combinedTitle, 'fim de ano') !== false
+                || strpos($combinedTitle, 'virada') !== false
+                || strpos($combinedTitle, 'relampago') !== false
+                || strpos($combinedTitle, 'relâmpago') !== false
+                || strpos($combinedTitle, 'pagamento unico') !== false
+                || strpos($combinedTitle, 'pagamento único') !== false
+                || strpos($combinedTitle, 'acesso 30') !== false
+            )
+        );
+        $isAvulsoAmount = (!$isModuleProductOnly && !$isFlashPass30d && in_array($amountCents, [990, 1490, 1990], true));
 
         $keepDemoQuotas = null;
         if ($isModuleProductOnly) {
@@ -2753,6 +2820,12 @@ if ($action === 'kiwify-webhook') {
                 $expiresAt = $existingExpiresAt;
                 $memberStatus = $existing['status'] ?? 'ativa';
             }
+        } elseif ($isFlashPass30d) {
+            $purchaseCategory = 'passe_30_dias';
+            $planType = 'mensal';
+            $planCredits = 10;
+            $expiresAt = gmdate('c', time() + 30 * 86400);
+            $memberStatus = 'ativa';
         } elseif ($hasCode25 || $hasCode15 || $hasCode8 || $isAvulsoKeyword || $isAvulsoAmount) {
             $purchaseCategory = 'pacote_avulso';
             $addedAvulsos = 0;
@@ -2827,6 +2900,7 @@ if ($action === 'kiwify-webhook') {
             'creditos_avulsos' => $extraCredits,
             'credits_added' => $planCredits + $extraCredits,
             'status' => $memberStatus,
+            'one_time_pass' => ($isFlashPass30d || !empty($existing['one_time_pass'])),
             'password_hash' => $existingPasswordHash,
             'subscription_expires_at' => $expiresAt,
             'processed_orders' => array_values(array_unique($processedOrders)),
