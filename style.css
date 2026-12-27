@@ -3385,7 +3385,6 @@ html, body {
     align-items: center;
     gap: 8px;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(245, 158, 11, 0.2);
-    z-index: 100;
     backdrop-filter: blur(12px);
     transition: all 0.25s ease;
 }
