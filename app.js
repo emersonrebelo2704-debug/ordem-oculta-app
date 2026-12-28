@@ -629,7 +629,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // OFERTA RELÂMPAGO DE FIM DE ANO (15 MINUTOS · PAGAMENTO ÚNICO NO PIX)
     // =========================================================================
     const FLASH_OFFER_CONFIG = {
-        checkoutUrl: '', // Preencher com o link de R$ 19,90 (Pagamento Único) da Kiwify para ativar para todos os leads
+        checkoutUrl: 'https://pay.kiwify.com.br/hpRXKbX', // Oferta Passe 30 Dias - Fim de Ano (R$ 19,90 · 1 cobrança única, sem renovação)
         price: '19.90',
         planName: 'Passe de Fim de Ano - 30 Dias (Pagamento Unico)',
         durationSeconds: 900
@@ -5899,6 +5899,7 @@ document.addEventListener('DOMContentLoaded', () => {
         plan_anual: 'https://pay.kiwify.com.br/ZvKHa3Z',      // Oferta Plano Anual PRO (R$ 197,90)
         plan_trimestral: 'https://pay.kiwify.com.br/Q3mXfsV', // Oferta Plano Trimestral (R$ 97,90)
         plan_mensal: 'https://pay.kiwify.com.br/8X6hibI',     // Oferta Plano Mensal Base (R$ 37,90)
+        plan_flash_30d: 'https://pay.kiwify.com.br/hpRXKbX',  // Oferta Passe 30 Dias - Fim de Ano (R$ 19,90 · 1 cobrança única)
         credits_8: 'https://pay.kiwify.com.br/JszvJNU',       // Recarga de Emergência — 8 Créditos Táticos (R$ 9,90)
         credits_15: 'https://pay.kiwify.com.br/MBeUN4x',      // Recarga Tática — 15 Créditos Táticos (R$ 14,90)
         credits_25: 'https://pay.kiwify.com.br/f8sgCLT',      // Recarga Arsenal (+5 BÔNUS) — 25 Créditos Táticos (R$ 19,90)

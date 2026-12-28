@@ -112,7 +112,16 @@ function isPaidMemberActive(array $member): bool {
         return false;
     }
     $st = strtolower(trim((string)($member['status'] ?? '')));
-    return in_array($st, ['ativa', 'active', 'paid', 'approved'], true);
+    if (!in_array($st, ['ativa', 'active', 'paid', 'approved'], true)) {
+        return false;
+    }
+    if (!empty($member['one_time_pass']) && !empty($member['subscription_expires_at'])) {
+        $expTs = strtotime((string)$member['subscription_expires_at']);
+        if ($expTs !== false && time() > $expTs) {
+            return false;
+        }
+    }
+    return true;
 }
 
 function isMemberStatusActive(array $member): bool {
@@ -2785,7 +2794,9 @@ if ($action === 'kiwify-webhook') {
         $isFlashPass30d = (
             !$hasCode25 && !$hasCode15 && !$hasCode8 && !$isAvulsoKeyword && !$isModuleProductOnly
             && (
-                strpos($combinedTitle, 'passe') !== false
+                strpos($rawLower, 'hprxkbx') !== false
+                || strpos($rawLower, 'b425f6d6-d4db-41b4-a57f-bfe8921c267d') !== false
+                || strpos($combinedTitle, 'passe') !== false
                 || strpos($combinedTitle, '30 dias') !== false
                 || strpos($combinedTitle, 'fim de ano') !== false
                 || strpos($combinedTitle, 'virada') !== false
@@ -2900,7 +2911,7 @@ if ($action === 'kiwify-webhook') {
             'creditos_avulsos' => $extraCredits,
             'credits_added' => $planCredits + $extraCredits,
             'status' => $memberStatus,
-            'one_time_pass' => ($isFlashPass30d || !empty($existing['one_time_pass'])),
+            'one_time_pass' => $isFlashPass30d ? true : ($purchaseCategory === 'assinatura_principal' ? false : !empty($existing['one_time_pass'])),
             'password_hash' => $existingPasswordHash,
             'subscription_expires_at' => $expiresAt,
             'processed_orders' => array_values(array_unique($processedOrders)),
