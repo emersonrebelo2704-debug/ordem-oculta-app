@@ -2780,10 +2780,15 @@ if ($action === 'kiwify-webhook') {
             strpos($rawLower, 'zvkha3z') !== false
             || strpos($rawLower, 'q3mxfsv') !== false
             || strpos($rawLower, '8x6hibi') !== false
+            || strpos($rawLower, 'hprxkbx') !== false
+            || strpos($rawLower, 'b425f6d6-d4db-41b4-a57f-bfe8921c267d') !== false
             || strpos($combinedTitle, 'mensal') !== false
             || strpos($combinedTitle, 'trimestral') !== false
             || strpos($combinedTitle, 'anual') !== false
             || strpos($combinedTitle, 'assinatura') !== false
+            || strpos($combinedTitle, 'passe') !== false
+            || strpos($combinedTitle, '30 dias') !== false
+            || strpos($combinedTitle, 'fim de ano') !== false
             || in_array($amountCents, [3790, 9790, 19790], true)
         );
         $isModuleProductOnly = (
