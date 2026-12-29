@@ -2460,29 +2460,57 @@
     </div>
 
     <script>
-    // Propaga UTMs e fbclid da V2 direto para todos os links de Demonstração no App
+    // Propaga UTMs, fbclid, vt_sid e vt_fbp da V2 direto para todos os links de Demonstração no App
     (function() {
         try {
             var demoLinks = document.querySelectorAll('a.demo-app-link');
             var srcParams = window.location.search ? new URLSearchParams(window.location.search) : null;
+            function readCookie(name) {
+                var m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+                return m ? decodeURIComponent(m[1]) : '';
+            }
+            function syncVtHandoff(urlObj) {
+                var vtS = {};
+                try { vtS = JSON.parse(localStorage.getItem('vt_state') || '{}') || {}; } catch (eVt) {}
+                var sid = (window.VT && window.VT.sid) || vtS.sid || readCookie('vt_sid');
+                var fbp = readCookie('_fbp') || vtS.fbp || '';
+                if (sid && !urlObj.searchParams.get('vt_sid')) urlObj.searchParams.set('vt_sid', sid);
+                if (fbp && !urlObj.searchParams.get('vt_fbp')) urlObj.searchParams.set('vt_fbp', fbp);
+            }
             for (var i = 0; i < demoLinks.length; i++) {
                 (function(link) {
-                    if (srcParams) {
+                    try {
                         var dstUrl = new URL(link.href);
-                        srcParams.forEach(function(val, key) {
-                            if (val && key !== 'demo') dstUrl.searchParams.set(key, val);
-                        });
+                        if (srcParams) {
+                            srcParams.forEach(function(val, key) {
+                                if (val && key !== 'demo') dstUrl.searchParams.set(key, val);
+                            });
+                        }
+                        syncVtHandoff(dstUrl);
                         link.href = dstUrl.toString();
-                    }
+                    } catch (eUrl) {}
                     link.addEventListener('click', function() {
                         try {
+                            try {
+                                var clickUrl = new URL(link.href);
+                                syncVtHandoff(clickUrl);
+                                link.href = clickUrl.toString();
+                            } catch (eCu) {}
                             var ownerIgnore = (window.VT && window.VT.ignored) ||
                                 localStorage.getItem('vt_ignore_owner') === '1' ||
                                 document.cookie.split('; ').some(function(c) { return c === 'vt_ignore_owner=1'; });
                             if (ownerIgnore) return;
+                            var placement = link.getAttribute('data-placement') || 'unknown';
+                            if (window.VT && typeof window.VT.track === 'function') {
+                                window.VT.track('DemoClick', {
+                                    page: 'front',
+                                    placement: placement,
+                                    target: link.href
+                                }, { immediate: true });
+                            }
                             if (typeof window.fbq === 'function') {
                                 window.fbq('trackCustom', 'ClickOpenAppDemo', {
-                                    placement: link.getAttribute('data-placement') || 'unknown'
+                                    placement: placement
                                 });
                             }
                         } catch (err) {}
