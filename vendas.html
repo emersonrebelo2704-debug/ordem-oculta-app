@@ -2501,12 +2501,43 @@
                                 document.cookie.split('; ').some(function(c) { return c === 'vt_ignore_owner=1'; });
                             if (ownerIgnore) return;
                             var placement = link.getAttribute('data-placement') || 'unknown';
+                            var vtSClick = {};
+                            try { vtSClick = JSON.parse(localStorage.getItem('vt_state') || '{}') || {}; } catch (eVtC) {}
+                            var sidClick = (window.VT && window.VT.sid) || vtSClick.sid || readCookie('vt_sid');
                             if (window.VT && typeof window.VT.track === 'function') {
                                 window.VT.track('DemoClick', {
                                     page: 'front',
                                     placement: placement,
                                     target: link.href
-                                }, { immediate: true });
+                                }, { immediate: true, beacon: true });
+                            }
+                            if (sidClick) {
+                                var vcId = 'vc_demo_' + sidClick;
+                                var vcKey = 'vt_vc_demo_' + sidClick;
+                                var vcSent = !!(vtSClick.vcSent && vtSClick.vcSent.demo) || localStorage.getItem(vcKey) === '1';
+                                if (!vcSent) {
+                                    try {
+                                        vtSClick.vcSent = vtSClick.vcSent || {};
+                                        vtSClick.vcSent.demo = 1;
+                                        localStorage.setItem('vt_state', JSON.stringify(vtSClick));
+                                        localStorage.setItem(vcKey, '1');
+                                    } catch (eVcLs) {}
+                                    if (typeof window.fbq === 'function') {
+                                        window.fbq('track', 'ViewContent', {
+                                            content_name: 'Ordem Oculta App Demo',
+                                            content_category: 'demo',
+                                            placement: placement
+                                        }, { eventID: vcId });
+                                    }
+                                    if (window.VT && typeof window.VT.track === 'function') {
+                                        window.VT.track('ViewContent', {
+                                            page: 'demo',
+                                            content_name: 'Ordem Oculta App Demo',
+                                            placement: placement,
+                                            target: link.href
+                                        }, { id: vcId, immediate: true, beacon: true });
+                                    }
+                                }
                             }
                             if (typeof window.fbq === 'function') {
                                 window.fbq('trackCustom', 'ClickOpenAppDemo', {

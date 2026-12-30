@@ -322,6 +322,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (u.includes('8X6hibI')) {
             return { isMainPlan: true, name: 'Plano Mensal - Membro Guardiao', price: 37.90 };
         }
+        if (u.includes('hpRXKbX')) {
+            return { isMainPlan: true, name: 'Passe 30 Dias - Promocao de Fim de Ano', price: 19.90 };
+        }
         return { isMainPlan: false, name: fallbackTitle || 'Complemento Ordem Oculta', price: fallbackPrice || 0 };
     }
 
@@ -428,6 +431,141 @@ document.addEventListener('DOMContentLoaded', () => {
                 checkout_url: url
             }, { email: memberEmail, beacon: true });
         }
+    }
+
+    function isVtOwnerIgnored() {
+        const ownerEmails = ['emersonrebelo2704@gmail.com', 'assistente@pontoideal.online', 'suporte@ordemocultaclub.com'];
+        const savedVipEmail = (localStorage.getItem('ordem_vip_email') || '').trim().toLowerCase();
+        const hasIgnoreCookie = document.cookie.split('; ').some((c) => c === 'vt_ignore_owner=1');
+        return Boolean(
+            (window.VT && window.VT.ignored) ||
+            localStorage.getItem('vt_ignore_owner') === '1' ||
+            hasIgnoreCookie ||
+            ownerEmails.includes(savedVipEmail)
+        );
+    }
+
+    function getVtSessionContext() {
+        let vtS = {};
+        try { vtS = JSON.parse(localStorage.getItem('vt_state') || '{}') || {}; } catch (e) {}
+        const sid = (window.VT && window.VT.sid) || vtS.sid || '';
+        return { vtS, sid };
+    }
+
+    function sendVtDirectEvent(eventObj, useBeacon = false) {
+        const { vtS, sid } = getVtSessionContext();
+        const finalSid = sid || ('vt_' + Date.now().toString(36) + '0000');
+        const payload = JSON.stringify({
+            sid: finalSid,
+            fbp: vtS.fbp || null,
+            fbc: vtS.fbc || null,
+            fbclid: vtS.fbclid || null,
+            utm: vtS.utm || {},
+            landing_url: vtS.landing || window.location.href,
+            events: [eventObj]
+        });
+        let beaconSent = false;
+        if (useBeacon && navigator.sendBeacon) {
+            try {
+                beaconSent = navigator.sendBeacon(
+                    'https://api.ordemocultaclub.com/track',
+                    new Blob([payload], { type: 'text/plain;charset=UTF-8' })
+                );
+            } catch (eB) {}
+        }
+        if (!beaconSent) {
+            try {
+                fetch('https://api.ordemocultaclub.com/track', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+                    body: payload,
+                    keepalive: true,
+                    mode: 'cors',
+                    credentials: 'omit'
+                }).catch(() => {});
+            } catch (eF) {}
+        }
+    }
+
+    function trackDemoViewContent() {
+        try {
+            if (isVtOwnerIgnored()) return;
+            const urlParams = new URLSearchParams(window.location.search || '');
+            const isDemoEntry = urlParams.get('demo') === '1' || localStorage.getItem('ordem_is_demo') === '1';
+            if (!isDemoEntry) return;
+            const { vtS, sid } = getVtSessionContext();
+            if (!sid) return;
+            const vcEventId = 'vc_demo_' + sid;
+            const capiKey = 'vt_vc_demo_capi_' + sid;
+            if (localStorage.getItem(capiKey) === '1') return;
+            try {
+                localStorage.setItem(capiKey, '1');
+                vtS.vcSent = vtS.vcSent || {};
+                vtS.vcSent.demo = 1;
+                localStorage.setItem('vt_state', JSON.stringify(vtS));
+            } catch (eLs) {}
+            const props = {
+                page: 'demo',
+                content_name: 'Ordem Oculta App Demo',
+                content_category: 'demo'
+            };
+            if (window.VT && typeof window.VT.track === 'function') {
+                window.VT.track('ViewContent', props, { id: vcEventId, immediate: true });
+            } else {
+                sendVtDirectEvent({
+                    id: vcEventId,
+                    name: 'ViewContent',
+                    ts: Date.now(),
+                    url: window.location.href,
+                    props
+                }, false);
+            }
+        } catch (e) {}
+    }
+
+    function trackDemoLead(method, memberData = {}) {
+        try {
+            if (isVtOwnerIgnored()) return;
+            const { vtS, sid } = getVtSessionContext();
+            if (!sid) return;
+            const leadEventId = 'lead_demo_' + sid;
+            const dedupKey = 'vt_lead_demo_' + sid;
+            const alreadySent = localStorage.getItem(dedupKey) === '1' || !!(vtS.leadSent && vtS.leadSent.demo);
+            if (alreadySent) return;
+            try {
+                vtS.leadSent = vtS.leadSent || {};
+                vtS.leadSent.demo = 1;
+                localStorage.setItem('vt_state', JSON.stringify(vtS));
+                localStorage.setItem(dedupKey, '1');
+            } catch (eLs) {}
+            if (typeof window.fbq === 'function') {
+                try {
+                    window.fbq('track', 'Lead', {
+                        content_name: 'Ordem Oculta App Demo',
+                        method: method || 'demo'
+                    }, { eventID: leadEventId });
+                } catch (eFbq) {}
+            }
+            const props = {
+                page: 'demo',
+                content_name: 'Ordem Oculta App Demo',
+                method: method || 'demo',
+                email: memberData.email || undefined,
+                phone: memberData.phone || undefined,
+                name: memberData.name || undefined
+            };
+            if (window.VT && typeof window.VT.track === 'function') {
+                window.VT.track('Lead', props, { id: leadEventId, immediate: true, beacon: true });
+            } else {
+                sendVtDirectEvent({
+                    id: leadEventId,
+                    name: 'Lead',
+                    ts: Date.now(),
+                    url: window.location.href,
+                    props
+                }, true);
+            }
+        } catch (e) {}
     }
 
     // =========================================================================
@@ -1901,11 +2039,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (data.member && (data.member.is_demo || data.member.plan === 'demo')) {
                             const dqG = data.member.demo_quotas || null;
                             captureVeroTrackLead(demoQuotasUsedAny(dqG) ? 'tested_app' : 'captured', { auth_method: 'google' }, { email: data.member.email, name: data.member.name, demo_quotas: dqG });
-                            try {
-                                if (typeof window.fbq === 'function') {
-                                    window.fbq('track', 'Lead', { content_name: 'Ordem Oculta App Demo', method: 'google' });
-                                }
-                            } catch (fbErr) {}
+                            trackDemoLead('google', { email: data.member.email, name: data.member.name });
                         }
                         showToast('⚡ Acesso liberado via Google! Bem-vindo à Ordem.');
                     } else if (data.demo_expired) {
@@ -2131,11 +2265,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (data.member && (data.member.is_demo || data.member.plan === 'demo')) {
                             const dqM = data.member.demo_quotas || null;
                             captureVeroTrackLead(demoQuotasUsedAny(dqM) ? 'tested_app' : 'captured', { auth_method: 'quick_email' }, { email: data.member.email || email, name: data.member.name || '', phone: phone || data.member.phone || '', demo_quotas: dqM });
-                            try {
-                                if (typeof window.fbq === 'function') {
-                                    window.fbq('track', 'Lead', { content_name: 'Ordem Oculta App Demo', method: 'quick_email' });
-                                }
-                            } catch (fbErr) {}
+                            trackDemoLead('quick_email', { email: data.member.email || email, name: data.member.name || '', phone: phone || data.member.phone || '' });
                         }
                         showToast('⚡ Acesso liberado! Sua leitura gratuita no Oráculo está pronta.');
                     } else if (data.demo_expired) {
@@ -6772,5 +6902,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Inicializa
+    trackDemoViewContent();
     init();
 });

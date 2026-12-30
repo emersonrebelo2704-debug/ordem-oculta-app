@@ -94,6 +94,24 @@
       if (!alreadyPv) {
         fbq('track', 'PageView', {}, { eventID: window.__vtPvId });
       }
+      if (params.get('demo') === '1') {
+        window.__vtVcDemoId = 'vc_demo_' + S.sid;
+        S.vcSent = S.vcSent || {};
+        var vcDemoKey = 'vt_vc_demo_' + S.sid;
+        var alreadyVcDemo = false;
+        try { alreadyVcDemo = !!S.vcSent['demo'] || localStorage.getItem(vcDemoKey) === '1'; } catch (eVc) {}
+        if (!alreadyVcDemo) {
+          S.vcSent['demo'] = 1;
+          try {
+            localStorage.setItem('vt_state', JSON.stringify(S));
+            localStorage.setItem(vcDemoKey, '1');
+          } catch (eVc2) {}
+          fbq('track', 'ViewContent', {
+            content_name: 'Ordem Oculta App Demo',
+            content_category: 'demo'
+          }, { eventID: window.__vtVcDemoId });
+        }
+      }
     })();
     </script>
     <meta charset="UTF-8">
@@ -2521,7 +2539,7 @@
         <span id="toastMsg">Script copiado!</span>
     </div>
 
-    <script src="app.js?v=85.0"></script>
+    <script src="app.js?v=86.0"></script>
     <!-- VeroTrack Tracker -->
     <script src="https://api.ordemocultaclub.com/vt.js" data-page="app" defer></script>
 </body>
