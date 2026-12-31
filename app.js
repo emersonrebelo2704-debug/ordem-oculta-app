@@ -323,7 +323,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return { isMainPlan: true, name: 'Plano Mensal - Membro Guardiao', price: 37.90 };
         }
         if (u.includes('hpRXKbX')) {
-            return { isMainPlan: true, name: 'Passe 30 Dias - Promocao de Fim de Ano', price: 19.90 };
+            return { isMainPlan: true, name: 'Passe 30 Dias - Promocao Inicio de 2027', price: 19.90 };
         }
         return { isMainPlan: false, name: fallbackTitle || 'Complemento Ordem Oculta', price: fallbackPrice || 0 };
     }
@@ -764,12 +764,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // =========================================================================
-    // OFERTA RELÂMPAGO DE FIM DE ANO (15 MINUTOS · PAGAMENTO ÚNICO NO PIX)
+    // OFERTA RELÂMPAGO DE INÍCIO DE 2027 (15 MINUTOS · PAGAMENTO ÚNICO NO PIX)
     // =========================================================================
     const FLASH_OFFER_CONFIG = {
-        checkoutUrl: 'https://pay.kiwify.com.br/hpRXKbX', // Oferta Passe 30 Dias - Fim de Ano (R$ 19,90 · 1 cobrança única, sem renovação)
+        checkoutUrl: 'https://pay.kiwify.com.br/hpRXKbX', // Oferta Passe 30 Dias - Início de 2027 (R$ 19,90 · 1 cobrança única, sem renovação)
         price: '19.90',
-        planName: 'Passe de Fim de Ano - 30 Dias (Pagamento Unico)',
+        planName: 'Passe Inicio de 2027 - 30 Dias (Pagamento Unico)',
         durationSeconds: 900
     };
     let flashOfferIntervalId = null;
@@ -897,7 +897,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 warnEl.textContent = 'Saiu sem resgatar, volta para R$ 37,90/mês.';
             }
             if (topInfoSpan) {
-                topInfoSpan.innerHTML = '<strong>FIM DE ANO:</strong> 30 dias por R$ 19,90 no Pix (sem assinatura)';
+                topInfoSpan.innerHTML = '<strong>INÍCIO 2027:</strong> 30 dias por R$ 19,90 no Pix (sem assinatura)';
             }
         }
     }
@@ -965,7 +965,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             clearTimeout(elements.toastTimeout);
                         }
                         if (wasOpen) {
-                            showToast('O prazo da Oferta de Fim de Ano encerrou. Os planos padrão continuam disponíveis.', 5500);
+                            showToast('O prazo da Oferta de Início de 2027 encerrou. Os planos padrão continuam disponíveis.', 5500);
                         }
                     }
                 }, 1000);
