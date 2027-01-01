@@ -1207,7 +1207,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (descEl) {
             const label = cr === 1 ? '1 Crédito Tático' : `${cr} Créditos Táticos`;
-            descEl.innerHTML = `Seus <strong>${lim} scans diários</strong> do Oráculo renovam à meia-noite. Você tem <strong style="color:#fde68a;">${label}</strong> disponível${cr === 1 ? '' : 'is'} — quer usar 1 crédito para decodificar agora?`;
+            descEl.innerHTML = `Seus <strong>${lim} scans diários</strong> do Oráculo renovam à meia-noite. Você tem <strong style="color:#fde68a;">${label}</strong> ${cr === 1 ? 'disponível' : 'disponíveis'} — quer usar 1 crédito para decodificar agora?`;
         }
         pendingExtraCreditScanFn = onConfirm || null;
         extraCreditModalPreview = !!isPreview;
