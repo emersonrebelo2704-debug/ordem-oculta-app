@@ -138,16 +138,16 @@ function getMemberDailyScanLimit(array $member): int {
         return 999;
     }
     if (!empty($member['one_time_pass'])) {
-        return 5;
+        return 8;
     }
     $plan = strtolower(trim((string)($member['plan'] ?? 'mensal')));
     if ($plan === 'anual') {
-        return 30;
+        return 35;
     }
     if ($plan === 'trimestral') {
-        return 20;
+        return 25;
     }
-    return 10;
+    return 15;
 }
 
 function getMemberDailyScanState(array $member): array {
@@ -167,7 +167,7 @@ function recordPaidMemberDailyScan(string $email): array {
     $cleanEmail = strtolower(trim($email));
     $members = loadMembersDb();
     if (!isset($members[$cleanEmail])) {
-        return ['date' => getBrtDateKey(), 'limit' => 10, 'used' => 0, 'remaining' => 10];
+        return ['date' => getBrtDateKey(), 'limit' => 15, 'used' => 0, 'remaining' => 15];
     }
     $state = getMemberDailyScanState($members[$cleanEmail]);
     $members[$cleanEmail]['daily_scans'] = [
