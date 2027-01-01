@@ -741,7 +741,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tool: 'oracle_blurred_option',
             customBadge: 'RESPOSTAS PRONTAS PARA ESTA CONVERSA',
             customTitle: 'Desbloqueie as 2 Respostas Mais Fortes Agora.',
-            customDesc: 'A Quebra de Padrão e o Avanço Direto desta conversa já foram gerados pelo Mestre. Escolha seu plano abaixo para liberar na hora + Scans Ilimitados:'
+            customDesc: 'A Quebra de Padrão e o Avanço Direto desta conversa já foram gerados pelo Mestre. Escolha seu plano abaixo para liberar na hora + Scans diários:'
         });
     }
 
@@ -1147,7 +1147,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (descEl) {
                 descEl.innerHTML = opts.customDesc
                     ? escapeHtml(opts.customDesc)
-                    : 'Você já comprovou o poder do Mestre na prática. Escolha seu plano oficial abaixo para liberar <strong>Scans Ilimitados</strong> e acesso total às 5 ferramentas:';
+                    : 'Você já comprovou o poder do Mestre na prática. Escolha seu plano oficial abaixo para liberar <strong>Scans diários no Oráculo</strong> e acesso total às 5 ferramentas:';
             }
             if (cooldownBox) cooldownBox.classList.add('hidden');
             if (demoPlansBox) demoPlansBox.classList.remove('hidden');
@@ -1218,7 +1218,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (hubTagDesf) hubTagDesf.innerHTML = '<i class="fa-solid fa-lock"></i> EXCLUSIVO MEMBROS';
                 if (hubTagFz) hubTagFz.innerHTML = '<i class="fa-solid fa-lock"></i> EXCLUSIVO MEMBROS';
             } else {
-                if (hubTagOraculo) hubTagOraculo.innerHTML = '<i class="fa-solid fa-infinity"></i> ILIMITADO';
+                if (hubTagOraculo) syncDailyScansBadge();
                 if (hubTagCoach) hubTagCoach.innerHTML = '<i class="fa-solid fa-crown"></i> MENTOR DE BOLSO';
                 if (hubTagDesf) hubTagDesf.innerHTML = '<i class="fa-solid fa-bolt"></i> ANTI-GHOSTING';
                 if (hubTagFz) hubTagFz.innerHTML = '<i class="fa-solid fa-door-open"></i> ANTI-FRIENDZONE';
@@ -1312,7 +1312,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 if (oraculoStripIcon) oraculoStripIcon.className = 'fa-solid fa-lock';
                 if (oraculoStripTitle) oraculoStripTitle.textContent = 'Leitura Gratuita Concluída · 2 Respostas Bloqueadas';
-                if (oraculoStripSub) oraculoStripSub.textContent = 'Desbloqueie as 2 respostas mais fortes + Scans Ilimitados a partir de R$ 37,90/mês';
+                if (oraculoStripSub) oraculoStripSub.textContent = 'Desbloqueie as 2 respostas mais fortes + Scans diários a partir de R$ 37,90/mês';
                 if (oraculoStripBtn) {
                     oraculoStripBtn.textContent = 'Desbloquear Agora';
                     oraculoStripBtn.classList.remove('hidden');
@@ -1349,7 +1349,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 postScanUpgradeCard.classList.remove('hidden');
                 if (postScanBadgeEl) postScanBadgeEl.textContent = '2 RESPOSTAS MAIS FORTES BLOQUEADAS';
-                if (postScanTitleEl) postScanTitleEl.textContent = 'Quer destravar as 2 respostas borradas + Scans Ilimitados?';
+                if (postScanTitleEl) postScanTitleEl.textContent = 'Quer destravar as 2 respostas borradas + Scans diários?';
                 if (postScanSubEl) postScanSubEl.innerHTML = 'Libere agora a Quebra de Padrão, o Avanço Direto e todas as 5 ferramentas a partir de <strong>R$&nbsp;37,90/mês</strong>.';
             }
         }
@@ -1399,7 +1399,12 @@ document.addEventListener('DOMContentLoaded', () => {
         // Liga ou desliga o ticker de 1 segundo
         if (cooldownSec > 0 && !demoCooldownIntervalId) {
             demoCooldownIntervalId = setInterval(() => {
-                syncDemoQuotasUI();
+                if (member.daily_scans) {
+                syncDailyScansBadge(member.daily_scans);
+            } else {
+                syncDailyScansBadge();
+            }
+            syncDemoQuotasUI();
             }, 1000);
         } else if (cooldownSec <= 0 && demoCooldownIntervalId) {
             clearInterval(demoCooldownIntervalId);
@@ -1516,6 +1521,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 syncGlobalCredits(creditsAdded > 0 ? creditsAdded : 10);
                 totalCr = creditsAdded;
             }
+            if (member.daily_scans) {
+                syncDailyScansBadge(member.daily_scans);
+            } else {
+                syncDailyScansBadge();
+            }
             syncDemoQuotasUI();
         }
 
@@ -1556,7 +1566,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (profilePlanCreditsEl) profilePlanCreditsEl.textContent = planCr.toString();
         if (profileExtraCreditsEl) profileExtraCreditsEl.textContent = extraCr.toString();
         if (!isDemo && profileCreditsSubEl) {
-            profileCreditsSubEl.textContent = 'Oráculo Ilimitado + Créditos para Mestre & Rota de Fuga';
+            profileCreditsSubEl.textContent = 'Oráculo Diário + Créditos para Mestre & Rota de Fuga';
         }
         if (profileUpgradeLabelEl) {
             profileUpgradeLabelEl.textContent = isDemo
@@ -1569,7 +1579,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (stripBtn && !stripBtn.dataset.bound) {
             stripBtn.dataset.bound = '1';
             stripBtn.addEventListener('click', () => {
-                openGlobalPaywallModal({ isDemo: true, customTitle: 'Desbloqueie o Oráculo Ilimitado Agora!' });
+                openGlobalPaywallModal({ isDemo: true, customTitle: 'Desbloqueie o Oráculo Completo Agora!' });
             });
         }
 
@@ -2766,11 +2776,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (isDemo && result && result.demo_quotas) {
                         updateDemoQuotasState(result.demo_quotas);
                     } else if (!isDemo) {
-                        syncGlobalCredits(0);
+                        if (result && result.daily_scans) {
+                            syncDailyScansBadge(result.daily_scans);
+                        }
+                        const crTotal = (result && result.credits && typeof result.credits.total === 'number') ? result.credits.total : 0;
+                        syncGlobalCredits(crTotal);
                     }
                     openGlobalPaywallModal({
                         isDemo: isDemo,
                         tool: result ? result.tool_locked : apiType,
+                        customTitle: (result && result.daily_scan_limit_reached) ? 'Limite Diário de Scans Atingido' : undefined,
                         customDesc: result ? result.error : ''
                     });
                     return {
@@ -2850,6 +2865,30 @@ document.addEventListener('DOMContentLoaded', () => {
     // Helper Global para Sincronização de Créditos
     function getGlobalCredits() {
         return parseInt(localStorage.getItem('ordem_user_credits') || '10', 10);
+    }
+
+    function syncDailyScansBadge(dailyScans = null) {
+        try {
+            let ds = dailyScans;
+            if (ds && typeof ds === 'object') {
+                localStorage.setItem('ordem_daily_scans', JSON.stringify(ds));
+            } else {
+                const raw = localStorage.getItem('ordem_daily_scans');
+                ds = raw ? JSON.parse(raw) : null;
+            }
+            const tag = document.getElementById('hubTagOraculo');
+            if (!tag) return;
+            if (localStorage.getItem('ordem_is_demo') === '1') return;
+            if (ds && typeof ds.remaining === 'number' && typeof ds.limit === 'number') {
+                if (ds.limit >= 500) {
+                    tag.innerHTML = '<i class="fa-solid fa-crown"></i> VIP';
+                } else {
+                    tag.innerHTML = `<i class="fa-solid fa-bolt"></i> ${Math.max(0, ds.remaining)}/${ds.limit} HOJE`;
+                }
+            } else {
+                tag.innerHTML = '<i class="fa-solid fa-bolt"></i> SCANS/DIA';
+            }
+        } catch (e) {}
     }
 
     function syncGlobalCredits(newCount) {
@@ -4582,7 +4621,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         isDemo: true,
                         tool: 'scan',
                         customBadge: 'LEITURA GRATUITA CONCLUÍDA',
-                        customTitle: 'Desbloqueie as 2 Respostas Mais Fortes + Scans Ilimitados.',
+                        customTitle: 'Desbloqueie as 2 Respostas Mais Fortes + Scans Diários.',
                         customDesc: 'Você já concluiu sua leitura gratuita no Oráculo. Escolha seu plano abaixo (a partir de R$ 37,90/mês) para liberar na hora:'
                     });
                     return;
@@ -4683,9 +4722,23 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                     showToast('🔥 Leitura concluída! Opção 1 liberada — toque nas 2 respostas borradas abaixo para desbloquear!', 6500);
                 } else if (isRegenerate) {
+                    if (result.daily_scans) syncDailyScansBadge(result.daily_scans);
                     showToast('✨ 3 novas respostas geradas (-1 token)!');
+                } else if (result.used_extra_credit_for_scan) {
+                    if (result.daily_scans) syncDailyScansBadge(result.daily_scans);
+                    if (result.credits && typeof result.credits.total === 'number') syncGlobalCredits(result.credits.total);
+                    showToast('✨ Decodificação concluída! (-1 crédito extra após limite diário)');
                 } else {
-                    showToast('Decodificação do Mestre concluída!');
+                    if (result.daily_scans) {
+                        syncDailyScansBadge(result.daily_scans);
+                        if (result.daily_scans.limit < 500) {
+                            showToast(`Decodificação concluída! (${result.daily_scans.remaining}/${result.daily_scans.limit} scans restantes hoje)`);
+                        } else {
+                            showToast('Decodificação do Mestre concluída!');
+                        }
+                    } else {
+                        showToast('Decodificação do Mestre concluída!');
+                    }
                 }
             } else {
                 isAlertShown = true;

@@ -128,6 +128,57 @@ function isMemberStatusActive(array $member): bool {
     return isPaidMemberActive($member) || isDemoMember($member);
 }
 
+function getBrtDateKey(): string {
+    return gmdate('Y-m-d', time() - (3 * 3600));
+}
+
+function getMemberDailyScanLimit(array $member): int {
+    $email = strtolower(trim((string)($member['email'] ?? '')));
+    if (in_array($email, ['emersonrebelo2704@gmail.com', 'assistente@pontoideal.online', 'suporte@ordemocultaclub.com'], true)) {
+        return 999;
+    }
+    if (!empty($member['one_time_pass'])) {
+        return 5;
+    }
+    $plan = strtolower(trim((string)($member['plan'] ?? 'mensal')));
+    if ($plan === 'anual') {
+        return 30;
+    }
+    if ($plan === 'trimestral') {
+        return 20;
+    }
+    return 10;
+}
+
+function getMemberDailyScanState(array $member): array {
+    $ds = is_array($member['daily_scans'] ?? null) ? $member['daily_scans'] : [];
+    $today = getBrtDateKey();
+    $used = (($ds['date'] ?? '') === $today) ? max(0, (int)($ds['used'] ?? 0)) : 0;
+    $limit = getMemberDailyScanLimit($member);
+    return [
+        'date' => $today,
+        'limit' => $limit,
+        'used' => $used,
+        'remaining' => max(0, $limit - $used)
+    ];
+}
+
+function recordPaidMemberDailyScan(string $email): array {
+    $cleanEmail = strtolower(trim($email));
+    $members = loadMembersDb();
+    if (!isset($members[$cleanEmail])) {
+        return ['date' => getBrtDateKey(), 'limit' => 10, 'used' => 0, 'remaining' => 10];
+    }
+    $state = getMemberDailyScanState($members[$cleanEmail]);
+    $members[$cleanEmail]['daily_scans'] = [
+        'date' => $state['date'],
+        'used' => $state['used'] + 1
+    ];
+    $members[$cleanEmail]['updated_at'] = gmdate('c');
+    saveMembersDb($members);
+    return getMemberDailyScanState($members[$cleanEmail]);
+}
+
 function getMemberRank(array $member): string {
     if (isDemoMember($member)) {
         return 'Iniciado da Ordem';
@@ -242,7 +293,7 @@ function checkDemoToolAccess(array $member, string $tool): void {
                 'tool_locked' => 'scan',
                 'demo_quotas' => $q,
                 'credits' => ['creditos_plano' => $q['total_remaining'], 'creditos_avulsos' => 0, 'total' => $q['total_remaining']],
-                'error' => 'Você concluiu sua leitura gratuita no Oráculo. Escolha seu plano abaixo para desbloquear as 2 respostas mais fortes e Scans Ilimitados agora.'
+                'error' => 'Você concluiu sua leitura gratuita no Oráculo. Escolha seu plano abaixo para desbloquear as 2 respostas mais fortes e scans diários no Oráculo agora.'
             ], JSON_UNESCAPED_UNICODE);
             exit;
         }
@@ -256,7 +307,7 @@ function checkDemoToolAccess(array $member, string $tool): void {
                 'remaining_seconds' => $q['scan_cooldown_seconds'],
                 'unlock_at' => $q['next_scan_unlock_at'],
                 'demo_quotas' => $q,
-                'error' => "Seu 2º Scan Gratuito libera em {$mins} min para você escanear a resposta dela — ou desbloqueie o Oráculo ILIMITADO agora!"
+                'error' => "Seu 2º Scan Gratuito libera em {$mins} min para você escanear a resposta dela — ou desbloqueie o Oráculo completo agora!"
             ], JSON_UNESCAPED_UNICODE);
             exit;
         }
@@ -600,6 +651,7 @@ function sanitizeMemberPublic(array $member): array {
         'is_demo' => $isDemo,
         'demo_quotas' => $demoQuotas,
         'flash_offer' => $isDemo ? getFlashOfferState($member) : null,
+        'daily_scans' => $isDemo ? null : getMemberDailyScanState($member),
         'modules' => $member['modules'] ?? [],
         'creditos_plano' => $planCr,
         'creditos_avulsos' => $extraCr,
@@ -753,10 +805,14 @@ function callOpenRouter(string $systemPrompt, string $userText = '', ?string $im
             ]
             : $userText;
 
+        $systemMessage = (strpos($model, 'anthropic/') === 0)
+            ? ['role' => 'system', 'content' => [['type' => 'text', 'text' => $systemPrompt, 'cache_control' => ['type' => 'ephemeral']]]]
+            : ['role' => 'system', 'content' => $systemPrompt];
+
         $payload = [
             'model' => $model,
             'messages' => [
-                ['role' => 'system', 'content' => $systemPrompt],
+                $systemMessage,
                 ['role' => 'user', 'content' => $userContent]
             ],
             'temperature' => $temperature,
@@ -815,10 +871,14 @@ function callOpenRouterMultiImages(string $systemPrompt, array $contentBlocks, f
     $lastError = 'Falha desconhecida';
 
     foreach ($models as $model) {
+        $systemMessage = (strpos($model, 'anthropic/') === 0)
+            ? ['role' => 'system', 'content' => [['type' => 'text', 'text' => $systemPrompt, 'cache_control' => ['type' => 'ephemeral']]]]
+            : ['role' => 'system', 'content' => $systemPrompt];
+
         $payload = [
             'model' => $model,
             'messages' => [
-                ['role' => 'system', 'content' => $systemPrompt],
+                $systemMessage,
                 ['role' => 'user', 'content' => $contentBlocks]
             ],
             'temperature' => $temperature,
@@ -1789,10 +1849,38 @@ if ($action === 'scan') {
     $isDemo = isDemoMember($member);
     $isRegenerate = !empty($body['regenerate']) || !empty($body['is_regenerate']);
 
+    $usesExtraCreditForScan = false;
+    $dailyScanState = null;
+
     if ($isDemo) {
         checkDemoToolAccess($member, 'scan');
     } elseif ($isRegenerate) {
         ensureMemberHasCredits($member, 1);
+    } else {
+        $dailyScanState = getMemberDailyScanState($member);
+        if ($dailyScanState['remaining'] <= 0) {
+            $planCr = getMemberPlanCredits($member);
+            $extraCr = getMemberExtraCredits($member);
+            $totalCr = $planCr + $extraCr;
+            if ($totalCr < 1) {
+                http_response_code(402);
+                echo json_encode([
+                    'success' => false,
+                    'no_credits' => true,
+                    'daily_scan_limit_reached' => true,
+                    'is_demo' => false,
+                    'daily_scans' => $dailyScanState,
+                    'credits' => [
+                        'creditos_plano' => $planCr,
+                        'creditos_avulsos' => $extraCr,
+                        'total' => $totalCr
+                    ],
+                    'error' => "Você atingiu seus {$dailyScanState['limit']} scans diários do Oráculo (renova à meia-noite). Recarregue Créditos Táticos na aba Arsenal ou faça upgrade para continuar agora!"
+                ], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+            $usesExtraCreditForScan = true;
+        }
     }
 
     $image = $body['image'] ?? '';
@@ -1968,6 +2056,16 @@ if ($action === 'scan') {
             $result['credits'] = $creditRes;
         }
         $result['regenerated'] = true;
+        $result['daily_scans'] = getMemberDailyScanState($member);
+    } elseif ($usesExtraCreditForScan) {
+        $creditRes = consumeMemberCredit($member['email'], 1);
+        if (!empty($creditRes['ok'])) {
+            $result['credits'] = $creditRes;
+        }
+        $result['used_extra_credit_for_scan'] = true;
+        $result['daily_scans'] = $dailyScanState;
+    } else {
+        $result['daily_scans'] = recordPaidMemberDailyScan($member['email']);
     }
     echo json_encode($result, JSON_UNESCAPED_UNICODE);
     exit;
