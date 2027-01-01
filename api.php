@@ -1879,6 +1879,20 @@ if ($action === 'scan') {
                 ], JSON_UNESCAPED_UNICODE);
                 exit;
             }
+            if (empty($body['confirm_extra_credit'])) {
+                echo json_encode([
+                    'success' => false,
+                    'confirm_extra_credit_required' => true,
+                    'daily_scans' => $dailyScanState,
+                    'credits' => [
+                        'creditos_plano' => $planCr,
+                        'creditos_avulsos' => $extraCr,
+                        'total' => $totalCr
+                    ],
+                    'error' => "Seus {$dailyScanState['limit']} scans diários renovam à meia-noite. Deseja usar 1 Crédito Tático para concluir este scan agora?"
+                ], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
             $usesExtraCreditForScan = true;
         }
     }

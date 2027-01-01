@@ -1122,6 +1122,96 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }, 400);
         }
+        if (previewParams.get('preview_use_credit') === '1') {
+            const rawLim = parseInt(previewParams.get('limit') || '', 10);
+            const rawCr = parseInt(previewParams.get('credits') || '', 10);
+            const lim = (!isNaN(rawLim) && rawLim > 0) ? rawLim : 8;
+            const cr = (!isNaN(rawCr) && rawCr >= 0) ? rawCr : 8;
+            setTimeout(() => {
+                openExtraCreditScanModal(
+                    { used: lim, limit: lim, remaining: 0 },
+                    { total: cr },
+                    null,
+                    true
+                );
+            }, 400);
+        }
+    }
+
+    let pendingExtraCreditScanFn = null;
+    let extraCreditModalPreview = false;
+    let extraCreditModalBound = false;
+
+    function closeExtraCreditScanModal() {
+        const modal = document.getElementById('extraCreditScanModal');
+        if (modal) modal.classList.add('hidden');
+        pendingExtraCreditScanFn = null;
+        extraCreditModalPreview = false;
+    }
+
+    function bindExtraCreditScanModal() {
+        if (extraCreditModalBound) return;
+        extraCreditModalBound = true;
+        const btnConfirm = document.getElementById('btnConfirmExtraCreditScan');
+        const btnUpgrade = document.getElementById('btnExtraCreditUpgrade');
+        const btnCancel = document.getElementById('btnCancelExtraCreditScan');
+        const btnClose = document.getElementById('btnCloseExtraCreditModal');
+        const overlay = document.getElementById('extraCreditOverlay');
+
+        if (btnConfirm) {
+            btnConfirm.addEventListener('click', () => {
+                triggerHaptic(20);
+                const cb = pendingExtraCreditScanFn;
+                const isPrev = extraCreditModalPreview;
+                closeExtraCreditScanModal();
+                if (isPrev) {
+                    showToast('⚡ Pré-visualização: no uso real, isso desconta 1 crédito e conclui o scan na hora!', 4500);
+                } else if (typeof cb === 'function') {
+                    cb();
+                }
+            });
+        }
+        if (btnUpgrade) {
+            btnUpgrade.addEventListener('click', () => {
+                triggerHaptic(10);
+                const isPrev = extraCreditModalPreview;
+                closeExtraCreditScanModal();
+                const isGuest = !localStorage.getItem('ordem_auth_token');
+                const isDemo = localStorage.getItem('ordem_is_demo') === '1';
+                if (isPrev || isGuest || isDemo) {
+                    openGlobalPaywallModal({ isDemo: true, forceStandardPlans: true });
+                } else {
+                    const plansTab = document.querySelector('.nav-item[data-tab="tab-plans"]');
+                    if (plansTab) plansTab.click();
+                    else openGlobalPaywallModal({ isDemo: true, forceStandardPlans: true });
+                }
+            });
+        }
+        [btnCancel, btnClose, overlay].forEach((el) => {
+            if (el) el.addEventListener('click', () => closeExtraCreditScanModal());
+        });
+    }
+
+    function openExtraCreditScanModal(dailyScans, creditsObj, onConfirm, isPreview = false) {
+        bindExtraCreditScanModal();
+        const modal = document.getElementById('extraCreditScanModal');
+        if (!modal) return;
+        const badgeEl = document.getElementById('extraCreditBadge');
+        const descEl = document.getElementById('extraCreditDesc');
+        const lim = (dailyScans && typeof dailyScans.limit === 'number') ? dailyScans.limit : 8;
+        const used = (dailyScans && typeof dailyScans.used === 'number') ? dailyScans.used : lim;
+        const cr = (creditsObj && typeof creditsObj.total === 'number') ? creditsObj.total : 0;
+
+        if (badgeEl) {
+            badgeEl.innerHTML = `<i class="fa-solid fa-bolt"></i> LIMITE DIÁRIO ATINGIDO (${used}/${lim})`;
+        }
+        if (descEl) {
+            const label = cr === 1 ? '1 Crédito Tático' : `${cr} Créditos Táticos`;
+            descEl.innerHTML = `Seus <strong>${lim} scans diários</strong> do Oráculo renovam à meia-noite. Você tem <strong style="color:#fde68a;">${label}</strong> disponível${cr === 1 ? '' : 'is'} — quer usar 1 crédito para decodificar agora?`;
+        }
+        pendingExtraCreditScanFn = onConfirm || null;
+        extraCreditModalPreview = !!isPreview;
+        modal.classList.remove('hidden');
     }
 
     function openGlobalPaywallModal(opts = {}) {
@@ -2834,6 +2924,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 // Imagem preta ou ilegível (não desconta scan!)
                 if (result && (result.is_black_image || result.is_unreadable_image)) {
+                    return result;
+                }
+
+                // Limite diário atingido, mas o cliente ainda possui Créditos Táticos: pedir confirmação antes de descontar
+                if (result && result.confirm_extra_credit_required) {
+                    if (result.daily_scans) syncDailyScansBadge(result.daily_scans);
+                    if (result.credits && typeof result.credits.total === 'number') syncGlobalCredits(result.credits.total);
                     return result;
                 }
 
@@ -4630,6 +4727,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function runScanSequence(opts = null) {
         if (state.isScanning) return;
         const isRegenerate = !!(opts && opts.isRegenerate === true);
+        const confirmExtraCredit = !!(opts && opts.confirmExtraCredit === true);
 
         if (!hasOraculoInput()) {
             showToast('Envie o print ou cole a mensagem dela para gerar as respostas.');
@@ -4705,10 +4803,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 phase: state.selectedPhase,
                 submode: state.selectedSubmode,
                 regenerate: isRegenerate,
+                confirm_extra_credit: confirmExtraCredit,
                 previous_options: effectivePreviousOptions
             });
 
-            if (result && (result.scan_cooldown || result.no_credits || result.auth_required)) {
+            if (result && result.confirm_extra_credit_required) {
+                isPaywallOrCooldown = true;
+                openExtraCreditScanModal(
+                    result.daily_scans,
+                    result.credits,
+                    () => runScanSequence({ isRegenerate: false, confirmExtraCredit: true }),
+                    false
+                );
+            } else if (result && (result.scan_cooldown || result.no_credits || result.auth_required)) {
                 isPaywallOrCooldown = true;
             } else if (result && result.network_error) {
                 showToast(result.error || 'Falha de conexão. Verifique sua internet e tente novamente.');

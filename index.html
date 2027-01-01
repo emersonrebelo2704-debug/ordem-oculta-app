@@ -2365,6 +2365,41 @@
             </div>
         </div>
 
+        <!-- MODAL: CONFIRMAÇÃO PARA USAR 1 CRÉDITO TÁTICO APÓS LIMITE DIÁRIO DE SCANS -->
+        <div class="paywall-lock-modal hidden" id="extraCreditScanModal" role="dialog" aria-modal="true" aria-labelledby="extraCreditTitle">
+            <div class="paywall-lock-overlay" id="extraCreditOverlay"></div>
+            <div class="paywall-lock-card clear-warn-card">
+                <div class="lock-header" style="justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <span id="extraCreditBadge" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.05em;color:#fde68a;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.35);padding:4px 10px;border-radius:999px;">
+                        <i class="fa-solid fa-bolt"></i> LIMITE DIÁRIO ATINGIDO (8/8)
+                    </span>
+                    <button type="button" class="btn-close-lock" id="btnCloseExtraCreditModal" title="Fechar">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="clear-warn-icon">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <h3 class="clear-warn-title" id="extraCreditTitle">Usar 1 crédito para concluir este scan?</h3>
+                <p class="clear-warn-desc" id="extraCreditDesc">
+                    Seus <strong>8 scans diários</strong> do Oráculo renovam à meia-noite. Você tem <strong style="color:#fde68a;">8 Créditos Táticos</strong> disponíveis — quer usar 1 crédito para decodificar agora?
+                </p>
+                <div class="clear-warn-actions">
+                    <button type="button" class="btn-demo-upg-cta" id="btnConfirmExtraCreditScan">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>USAR 1 CRÉDITO E ESCANEAR AGORA</span>
+                    </button>
+                    <button type="button" class="btn-clear-warn-keep" id="btnExtraCreditUpgrade">
+                        <i class="fa-solid fa-crown"></i>
+                        <span>Ver planos com até 35 scans/dia</span>
+                    </button>
+                    <button type="button" class="btn-clear-warn-proceed" id="btnCancelExtraCreditScan">
+                        Aguardar renovação à meia-noite
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <!-- ============================================================
              DRAWER / MODAL DE PERFIL DO MEMBRO DA ORDEM
              ============================================================ -->
@@ -2539,7 +2574,7 @@
         <span id="toastMsg">Script copiado!</span>
     </div>
 
-    <script src="app.js?v=90.0"></script>
+    <script src="app.js?v=91.0"></script>
     <!-- VeroTrack Tracker -->
     <script src="https://api.ordemocultaclub.com/vt.js" data-page="app" defer></script>
 </body>
