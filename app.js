@@ -1106,6 +1106,22 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             syncFlashOfferUI();
         }
+
+        const previewParams = new URLSearchParams(window.location.search);
+        if (previewParams.get('preview_daily_limit') === '1') {
+            const rawLim = parseInt(previewParams.get('limit') || '', 10);
+            const previewLim = (!isNaN(rawLim) && rawLim > 0) ? rawLim : 8;
+            setTimeout(() => {
+                openGlobalPaywallModal({
+                    isDemo: false,
+                    tool: 'scan',
+                    dailyLimitReached: true,
+                    customBadge: 'LIMITE DIÁRIO ATINGIDO',
+                    customTitle: 'Seus ' + previewLim + ' scans de hoje acabaram.',
+                    customDesc: 'Você atingiu seus ' + previewLim + ' scans diários do Oráculo (renova automaticamente à meia-noite). Recarregue Créditos Táticos abaixo (cada crédito libera +1 scan na hora) ou faça upgrade para continuar agora!'
+                });
+            }, 400);
+        }
     }
 
     function openGlobalPaywallModal(opts = {}) {
@@ -1152,11 +1168,27 @@ document.addEventListener('DOMContentLoaded', () => {
             if (cooldownBox) cooldownBox.classList.add('hidden');
             if (demoPlansBox) demoPlansBox.classList.remove('hidden');
             if (subRechargeBox) subRechargeBox.classList.add('hidden');
+        } else if (opts.dailyLimitReached) {
+            if (iconEl) iconEl.className = 'fa-solid fa-bolt';
+            if (badgeEl) badgeEl.textContent = opts.customBadge || 'LIMITE DIÁRIO ATINGIDO';
+            if (titleEl) titleEl.textContent = opts.customTitle || 'Seus scans de hoje acabaram.';
+            if (descEl) {
+                descEl.innerHTML = opts.customDesc
+                    ? escapeHtml(opts.customDesc)
+                    : 'Seus scans renovam automaticamente à meia-noite. Recarregue <strong>Créditos Táticos</strong> abaixo ou faça upgrade para continuar agora:';
+            }
+            if (cooldownBox) cooldownBox.classList.add('hidden');
+            if (demoPlansBox) demoPlansBox.classList.add('hidden');
+            if (subRechargeBox) subRechargeBox.classList.remove('hidden');
         } else {
             if (iconEl) iconEl.className = 'fa-solid fa-lock';
-            if (badgeEl) badgeEl.textContent = 'SEUS CRÉDITOS ACABARAM';
-            if (titleEl) titleEl.textContent = 'Ela está esperando a sua resposta.';
-            if (descEl) descEl.innerHTML = 'Cada minuto de demora esfria a conversa. Recarregue seus <strong>Créditos Táticos</strong> (eles nunca expiram na virada do mês) e continue exatamente de onde parou:';
+            if (badgeEl) badgeEl.textContent = opts.customBadge || 'SEUS CRÉDITOS ACABARAM';
+            if (titleEl) titleEl.textContent = opts.customTitle || 'Ela está esperando a sua resposta.';
+            if (descEl) {
+                descEl.innerHTML = opts.customDesc
+                    ? escapeHtml(opts.customDesc)
+                    : 'Cada minuto de demora esfria a conversa. Recarregue seus <strong>Créditos Táticos</strong> (eles nunca expiram na virada do mês) e continue exatamente de onde parou:';
+            }
             if (cooldownBox) cooldownBox.classList.add('hidden');
             if (demoPlansBox) demoPlansBox.classList.add('hidden');
             if (subRechargeBox) subRechargeBox.classList.remove('hidden');
@@ -2785,7 +2817,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     openGlobalPaywallModal({
                         isDemo: isDemo,
                         tool: result ? result.tool_locked : apiType,
-                        customTitle: (result && result.daily_scan_limit_reached) ? 'Limite Diário de Scans Atingido' : undefined,
+                        dailyLimitReached: Boolean(result && result.daily_scan_limit_reached),
+                        customBadge: (result && result.daily_scan_limit_reached) ? 'LIMITE DIÁRIO ATINGIDO' : undefined,
+                        customTitle: (result && result.daily_scan_limit_reached)
+                            ? ('Seus ' + ((result.daily_scans && result.daily_scans.limit) || '') + ' scans de hoje acabaram.').replace(/\s+/g, ' ')
+                            : undefined,
                         customDesc: result ? result.error : ''
                     });
                     return {
