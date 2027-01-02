@@ -775,6 +775,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let flashOfferIntervalId = null;
     let flashAutoOpenTimeoutId = null;
     let flashAutoShownThisSession = false;
+    let pendingPostFlashCloseAction = null;
     let flashDyingWarningShown = false;
 
     function isFlashPreviewMode() {
@@ -838,9 +839,29 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function closeFlashOfferModal() {
+    function closeFlashOfferModal(opts = {}) {
         const modal = document.getElementById('flashOfferModal');
         if (modal) modal.classList.add('hidden');
+        const nextAction = pendingPostFlashCloseAction;
+        pendingPostFlashCloseAction = null;
+        if (!opts.skipPostCloseAction && typeof nextAction === 'function') {
+            nextAction();
+        }
+    }
+
+    function scheduleFlashOfferAfterCopy(triggerName) {
+        if (localStorage.getItem('ordem_is_demo') === '1' && isFlashOfferActive() && !flashAutoShownThisSession) {
+            if (flashAutoOpenTimeoutId) {
+                clearTimeout(flashAutoOpenTimeoutId);
+                flashAutoOpenTimeoutId = null;
+            }
+            flashAutoShownThisSession = true;
+            setTimeout(() => {
+                if (isFlashOfferActive()) {
+                    openFlashOfferModal(triggerName);
+                }
+            }, 1200);
+        }
     }
 
     function updateFlashFireVisuals(remainingSeconds) {
@@ -1064,7 +1085,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (otherPlansBtn) {
             otherPlansBtn.addEventListener('click', () => {
                 triggerHaptic(15);
-                closeFlashOfferModal();
+                closeFlashOfferModal({ skipPostCloseAction: true });
                 openGlobalPaywallModal({ isDemo: true, forceStandardPlans: true, tool: 'flash_to_all_plans' });
             });
         }
@@ -2776,7 +2797,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        function maybeOpenFlashOfferOnToolExit(wasInEligibleTool, triggerName) {
+        function maybeInterceptToolExitWithFlashOffer(wasInEligibleTool, triggerName, proceedToHubFn) {
             if (
                 wasInEligibleTool &&
                 localStorage.getItem('ordem_is_demo') === '1' &&
@@ -2788,12 +2809,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     flashAutoOpenTimeoutId = null;
                 }
                 flashAutoShownThisSession = true;
-                setTimeout(() => {
-                    if (isFlashOfferActive()) {
-                        openFlashOfferModal(triggerName);
-                    }
-                }, 120);
+                pendingPostFlashCloseAction = proceedToHubFn;
+                openFlashOfferModal(triggerName);
+                return true;
             }
+            return false;
         }
 
         // Botões de Voltar para a Home
@@ -2804,8 +2824,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     viewHub.classList.contains('hidden') &&
                     (!viewProfileEval || viewProfileEval.classList.contains('hidden'))
                 );
-                switchToolView(viewHub);
-                maybeOpenFlashOfferOnToolExit(wasInEligibleTool, 'leave_tool_back_hub');
+                if (!maybeInterceptToolExitWithFlashOffer(wasInEligibleTool, 'leave_tool_back_hub', () => switchToolView(viewHub))) {
+                    switchToolView(viewHub);
+                }
             });
         });
 
@@ -2829,8 +2850,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     viewHub.classList.contains('hidden') &&
                     (!viewProfileEval || viewProfileEval.classList.contains('hidden'))
                 );
-                switchToolView(viewHub);
-                maybeOpenFlashOfferOnToolExit(wasInEligibleTool, 'leave_tool_home_nav');
+                if (!maybeInterceptToolExitWithFlashOffer(wasInEligibleTool, 'leave_tool_home_nav', () => switchToolView(viewHub))) {
+                    switchToolView(viewHub);
+                }
             });
         }
     }
@@ -3146,6 +3168,7 @@ document.addEventListener('DOMContentLoaded', () => {
             copyBtn.addEventListener('click', () => {
                 navigator.clipboard.writeText((botData.script || '').replace(/"/g, ''));
                 showToast('Resposta do Coach copiada!');
+                scheduleFlashOfferAfterCopy('copy_coach');
             });
         }
 
@@ -3765,6 +3788,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (el) {
                     navigator.clipboard.writeText(el.textContent.replace(/^"|"$/g, ''));
                     showToast('Mensagem copiada!');
+                    scheduleFlashOfferAfterCopy('copy_desfibrilador');
                 }
             });
         });
@@ -3816,6 +3840,7 @@ document.addEventListener('DOMContentLoaded', () => {
             copyBtn.addEventListener('click', () => {
                 navigator.clipboard.writeText((botData.script || '').replace(/"/g, ''));
                 showToast('Resposta copiada! Mande para ela agora.');
+                scheduleFlashOfferAfterCopy('copy_friendzone');
             });
         }
 
