@@ -2981,6 +2981,19 @@ document.addEventListener('DOMContentLoaded', () => {
                         localStorage.setItem('ordem_creditos_avulsos', (result.credits.creditos_avulsos ?? 0).toString());
                         syncGlobalCredits(result.credits.total);
                     }
+                    if (isDemoUser && result.flash_offer && apiType !== 'scan' && apiType !== 'profile-evaluator') {
+                        saveFlashOfferState(result.flash_offer);
+                        syncFlashOfferUI();
+                        if (isFlashOfferActive() && !flashAutoShownThisSession) {
+                            if (flashAutoOpenTimeoutId) clearTimeout(flashAutoOpenTimeoutId);
+                            flashAutoOpenTimeoutId = setTimeout(() => {
+                                if (isFlashOfferActive() && !flashAutoShownThisSession) {
+                                    flashAutoShownThisSession = true;
+                                    openFlashOfferModal(`post_${toolKey}_12s`);
+                                }
+                            }, 12000);
+                        }
+                    }
                     return result;
                 }
             } catch (err) {

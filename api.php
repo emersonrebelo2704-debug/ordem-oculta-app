@@ -367,15 +367,16 @@ function recordDemoToolUse(string $email, string $tool): array {
         } else {
             $dq['second_scan_at'] = time();
         }
-        if (empty($members[$cleanEmail]['flash_offer_started_at'])) {
-            $flashNow = time();
-            $members[$cleanEmail]['flash_offer_started_at'] = $flashNow;
-            $members[$cleanEmail]['flash_offer_expires_at'] = $flashNow + DEMO_FLASH_OFFER_SECONDS;
-            $members[$cleanEmail]['flash_offer_dismissed'] = false;
-        }
     } else {
         $key = $tool . '_used';
         $dq[$key] = max(0, (int)($dq[$key] ?? 0)) + 1;
+    }
+
+    if (in_array($tool, ['scan', 'coach', 'desfibrilador', 'friendzone'], true) && empty($members[$cleanEmail]['flash_offer_started_at'])) {
+        $flashNow = time();
+        $members[$cleanEmail]['flash_offer_started_at'] = $flashNow;
+        $members[$cleanEmail]['flash_offer_expires_at'] = $flashNow + DEMO_FLASH_OFFER_SECONDS;
+        $members[$cleanEmail]['flash_offer_dismissed'] = false;
     }
 
     $members[$cleanEmail]['demo_quotas'] = $dq;
@@ -2156,7 +2157,10 @@ PROMPT;
     } else {
         if ($isDemo) {
             $q = recordDemoToolUse($member['email'], 'coach');
+            $freshMembers = loadMembersDb();
+            $cleanEmail = strtolower(trim((string)($member['email'] ?? '')));
             $result['demo_quotas'] = $q;
+            $result['flash_offer'] = getFlashOfferState($freshMembers[$cleanEmail] ?? $member);
             $result['credits'] = [
                 'ok' => true,
                 'creditos_plano' => $q['total_remaining'] ?? 0,
@@ -2369,7 +2373,10 @@ PROMPT;
 
     if ($isDemo) {
         $q = recordDemoToolUse($member['email'], 'desfibrilador');
+        $freshMembers = loadMembersDb();
+        $cleanEmail = strtolower(trim((string)($member['email'] ?? '')));
         $result['demo_quotas'] = $q;
+        $result['flash_offer'] = getFlashOfferState($freshMembers[$cleanEmail] ?? $member);
         $result['credits'] = [
             'ok' => true,
             'creditos_plano' => $q['total_remaining'] ?? 0,
@@ -2452,7 +2459,10 @@ PROMPT;
     } else {
         if ($isDemo) {
             $q = recordDemoToolUse($member['email'], 'friendzone');
+            $freshMembers = loadMembersDb();
+            $cleanEmail = strtolower(trim((string)($member['email'] ?? '')));
             $result['demo_quotas'] = $q;
+            $result['flash_offer'] = getFlashOfferState($freshMembers[$cleanEmail] ?? $member);
             $result['credits'] = [
                 'ok' => true,
                 'creditos_plano' => $q['total_remaining'] ?? 0,
