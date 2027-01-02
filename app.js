@@ -2776,10 +2776,36 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
+        function maybeOpenFlashOfferOnToolExit(wasInEligibleTool, triggerName) {
+            if (
+                wasInEligibleTool &&
+                localStorage.getItem('ordem_is_demo') === '1' &&
+                isFlashOfferActive() &&
+                !flashAutoShownThisSession
+            ) {
+                if (flashAutoOpenTimeoutId) {
+                    clearTimeout(flashAutoOpenTimeoutId);
+                    flashAutoOpenTimeoutId = null;
+                }
+                flashAutoShownThisSession = true;
+                setTimeout(() => {
+                    if (isFlashOfferActive()) {
+                        openFlashOfferModal(triggerName);
+                    }
+                }, 120);
+            }
+        }
+
         // Botões de Voltar para a Home
         document.querySelectorAll('[data-action="back-hub"]').forEach(btn => {
             btn.addEventListener('click', () => {
+                const wasInEligibleTool = Boolean(
+                    viewHub &&
+                    viewHub.classList.contains('hidden') &&
+                    (!viewProfileEval || viewProfileEval.classList.contains('hidden'))
+                );
                 switchToolView(viewHub);
+                maybeOpenFlashOfferOnToolExit(wasInEligibleTool, 'leave_tool_back_hub');
             });
         });
 
@@ -2798,7 +2824,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const homeNavBtn = document.querySelector('.nav-item[data-tab="tab-scanner"]');
         if (homeNavBtn) {
             homeNavBtn.addEventListener('click', () => {
+                const wasInEligibleTool = Boolean(
+                    viewHub &&
+                    viewHub.classList.contains('hidden') &&
+                    (!viewProfileEval || viewProfileEval.classList.contains('hidden'))
+                );
                 switchToolView(viewHub);
+                maybeOpenFlashOfferOnToolExit(wasInEligibleTool, 'leave_tool_home_nav');
             });
         }
     }
