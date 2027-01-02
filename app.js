@@ -864,6 +864,38 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function isCurrentlyInEligibleToolForFlashExit() {
+        const tabScanner = document.getElementById('tab-scanner');
+        const viewHub = document.getElementById('view-hub');
+        const viewProfileEval = document.getElementById('view-profile-eval');
+        return Boolean(
+            tabScanner &&
+            tabScanner.classList.contains('active') &&
+            viewHub &&
+            viewHub.classList.contains('hidden') &&
+            (!viewProfileEval || viewProfileEval.classList.contains('hidden'))
+        );
+    }
+
+    function maybeInterceptToolExitWithFlashOffer(triggerName, proceedFn) {
+        if (
+            isCurrentlyInEligibleToolForFlashExit() &&
+            localStorage.getItem('ordem_is_demo') === '1' &&
+            isFlashOfferActive() &&
+            !flashAutoShownThisSession
+        ) {
+            if (flashAutoOpenTimeoutId) {
+                clearTimeout(flashAutoOpenTimeoutId);
+                flashAutoOpenTimeoutId = null;
+            }
+            flashAutoShownThisSession = true;
+            pendingPostFlashCloseAction = proceedFn;
+            openFlashOfferModal(triggerName);
+            return true;
+        }
+        return false;
+    }
+
     function updateFlashFireVisuals(remainingSeconds) {
         const total = Math.max(1, Number(FLASH_OFFER_CONFIG.durationSeconds) || 900);
         const ratio = Math.max(0, Math.min(1, remainingSeconds / total));
@@ -2797,34 +2829,10 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        function maybeInterceptToolExitWithFlashOffer(wasInEligibleTool, triggerName, proceedToHubFn) {
-            if (
-                wasInEligibleTool &&
-                localStorage.getItem('ordem_is_demo') === '1' &&
-                isFlashOfferActive() &&
-                !flashAutoShownThisSession
-            ) {
-                if (flashAutoOpenTimeoutId) {
-                    clearTimeout(flashAutoOpenTimeoutId);
-                    flashAutoOpenTimeoutId = null;
-                }
-                flashAutoShownThisSession = true;
-                pendingPostFlashCloseAction = proceedToHubFn;
-                openFlashOfferModal(triggerName);
-                return true;
-            }
-            return false;
-        }
-
         // Botões de Voltar para a Home
         document.querySelectorAll('[data-action="back-hub"]').forEach(btn => {
             btn.addEventListener('click', () => {
-                const wasInEligibleTool = Boolean(
-                    viewHub &&
-                    viewHub.classList.contains('hidden') &&
-                    (!viewProfileEval || viewProfileEval.classList.contains('hidden'))
-                );
-                if (!maybeInterceptToolExitWithFlashOffer(wasInEligibleTool, 'leave_tool_back_hub', () => switchToolView(viewHub))) {
+                if (!maybeInterceptToolExitWithFlashOffer('leave_tool_back_hub', () => switchToolView(viewHub))) {
                     switchToolView(viewHub);
                 }
             });
@@ -2840,21 +2848,6 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             if (map[key]) switchToolView(map[key]);
         };
-
-        // Se clicar em Início no Bottom Nav, sempre retorna para o Hub principal
-        const homeNavBtn = document.querySelector('.nav-item[data-tab="tab-scanner"]');
-        if (homeNavBtn) {
-            homeNavBtn.addEventListener('click', () => {
-                const wasInEligibleTool = Boolean(
-                    viewHub &&
-                    viewHub.classList.contains('hidden') &&
-                    (!viewProfileEval || viewProfileEval.classList.contains('hidden'))
-                );
-                if (!maybeInterceptToolExitWithFlashOffer(wasInEligibleTool, 'leave_tool_home_nav', () => switchToolView(viewHub))) {
-                    switchToolView(viewHub);
-                }
-            });
-        }
     }
 
     // Helper Global para Escape de HTML
@@ -4077,43 +4070,54 @@ document.addEventListener('DOMContentLoaded', () => {
             item.addEventListener('click', () => {
                 triggerHaptic();
                 const targetTab = item.dataset.tab;
-                
-                elements.navItems.forEach(n => n.classList.remove('active'));
-                item.classList.add('active');
+                const proceedToTab = () => {
+                    elements.navItems.forEach(n => n.classList.remove('active'));
+                    item.classList.add('active');
 
-                // Garante que todas as abas principais alternem corretamente
-                const allTabPanes = document.querySelectorAll('.tab-pane');
-                allTabPanes.forEach(pane => {
-                    if (pane.id === targetTab) {
-                        pane.classList.add('active');
-                    } else {
-                        pane.classList.remove('active');
-                    }
-                });
-
-                // Se clicou na aba Início (tab-scanner), volta a exibir o Hub com os 4 cards
-                if (targetTab === 'tab-scanner') {
-                    const viewHub = document.getElementById('view-hub');
-                    const toolViews = [
-                        viewHub,
-                        document.getElementById('view-oraculo'),
-                        document.getElementById('view-coach'),
-                        document.getElementById('view-desfibrilador'),
-                        document.getElementById('view-friendzone'),
-                        document.getElementById('view-profile-eval')
-                    ];
-                    toolViews.forEach(v => { if (v) v.classList.add('hidden'); });
-                    if (viewHub) viewHub.classList.remove('hidden');
-                }
-
-                state.activeTab = targetTab;
-                if (targetTab === 'tab-protocolos') {
-                    trackAppFunnelEvent('OfferModalOpen', {
-                        source: 'planos_tab',
-                        is_demo: localStorage.getItem('ordem_is_demo') === '1'
+                    // Garante que todas as abas principais alternem corretamente
+                    const allTabPanes = document.querySelectorAll('.tab-pane');
+                    allTabPanes.forEach(pane => {
+                        if (pane.id === targetTab) {
+                            pane.classList.add('active');
+                        } else {
+                            pane.classList.remove('active');
+                        }
                     });
+
+                    // Se clicou na aba Início (tab-scanner), volta a exibir o Hub com os 4 cards
+                    if (targetTab === 'tab-scanner') {
+                        const viewHub = document.getElementById('view-hub');
+                        const toolViews = [
+                            viewHub,
+                            document.getElementById('view-oraculo'),
+                            document.getElementById('view-coach'),
+                            document.getElementById('view-desfibrilador'),
+                            document.getElementById('view-friendzone'),
+                            document.getElementById('view-profile-eval')
+                        ];
+                        toolViews.forEach(v => { if (v) v.classList.add('hidden'); });
+                        if (viewHub) viewHub.classList.remove('hidden');
+                    }
+
+                    state.activeTab = targetTab;
+                    if (targetTab === 'tab-protocolos') {
+                        trackAppFunnelEvent('OfferModalOpen', {
+                            source: 'planos_tab',
+                            is_demo: localStorage.getItem('ordem_is_demo') === '1'
+                        });
+                    }
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                };
+
+                const exitTriggerMap = {
+                    'tab-protocolos': 'leave_tool_planos_tab',
+                    'tab-arsenal': 'leave_tool_arsenal_tab',
+                    'tab-scanner': 'leave_tool_home_nav'
+                };
+                if (exitTriggerMap[targetTab] && maybeInterceptToolExitWithFlashOffer(exitTriggerMap[targetTab], proceedToTab)) {
+                    return;
                 }
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                proceedToTab();
             });
         });
     }
