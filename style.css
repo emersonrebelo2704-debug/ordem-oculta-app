@@ -2924,7 +2924,7 @@ html, body {
 .paywall-lock-modal {
     position: fixed;
     inset: 0;
-    z-index: 1000;
+    z-index: 10500;
     display: flex;
     align-items: center;
     justify-content: center;

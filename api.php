@@ -203,9 +203,9 @@ function getDemoQuotas(array $member): array {
     $peUsed = max(0, (int)($dq['profile_eval_used'] ?? 0));
 
     $scanLimit = 1;
-    $coachLimit = 0;
-    $desfLimit = 0;
-    $fzLimit = 0;
+    $coachLimit = 1;
+    $desfLimit = 1;
+    $fzLimit = 1;
     $peLimit = 1;
 
     $scanRem = max(0, $scanLimit - $scanUsed);
@@ -217,7 +217,7 @@ function getDemoQuotas(array $member): array {
     $now = time();
     $nextScanUnlockAt = null;
     $scanCooldownSeconds = 0;
-    if ($scanUsed === 1 && $firstScanAt !== null) {
+    if ($scanLimit > 1 && $scanUsed === 1 && $firstScanAt !== null) {
         $nextScanUnlockAt = $firstScanAt + DEMO_SCAN_COOLDOWN_SECONDS;
         $scanCooldownSeconds = max(0, $nextScanUnlockAt - $now);
     }
@@ -318,17 +318,17 @@ function checkDemoToolAccess(array $member, string $tool): void {
         'coach' => [
             'used' => $q['coach_used'],
             'limit' => $q['coach_limit'],
-            'msg' => 'O Mestre da Sedução é exclusivo para Membros Oficiais. Escolha seu plano abaixo (a partir de R$ 37,90/mês) para destravar agora.'
+            'msg' => 'Você concluiu seu teste gratuito no Mestre da Sedução. Escolha seu plano abaixo para continuar usando com acesso total.'
         ],
         'desfibrilador' => [
             'used' => $q['desfibrilador_used'],
             'limit' => $q['desfibrilador_limit'],
-            'msg' => 'O Desfibrilador Anti-Vácuo é exclusivo para Membros Oficiais. Escolha seu plano abaixo (a partir de R$ 37,90/mês) para reviver qualquer conversa.'
+            'msg' => 'Você concluiu seu teste gratuito no Desfibrilador Anti-Vácuo. Escolha seu plano abaixo para continuar usando com acesso total.'
         ],
         'friendzone' => [
             'used' => $q['friendzone_used'],
             'limit' => $q['friendzone_limit'],
-            'msg' => 'A Rota de Fuga (Anti-Friendzone) é exclusiva para Membros Oficiais. Escolha seu plano abaixo (a partir de R$ 37,90/mês) para virar o jogo agora.'
+            'msg' => 'Você concluiu seu teste gratuito na Rota de Fuga (Anti-Friendzone). Escolha seu plano abaixo para continuar usando com acesso total.'
         ],
         'profile_eval' => [
             'used' => $q['profile_eval_used'],

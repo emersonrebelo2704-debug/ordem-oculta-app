@@ -1234,7 +1234,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (isPrev || isGuest || isDemo) {
                     openGlobalPaywallModal({ isDemo: true, forceStandardPlans: true });
                 } else {
-                    const plansTab = document.querySelector('.nav-item[data-tab="tab-plans"]');
+                    const plansTab = document.querySelector('.nav-item[data-tab="tab-protocolos"]');
                     if (plansTab) plansTab.click();
                     else openGlobalPaywallModal({ isDemo: true, forceStandardPlans: true });
                 }
@@ -1389,9 +1389,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const isGuest = !localStorage.getItem('ordem_auth_token');
             if (isGuest) {
                 if (hubTagOraculo) hubTagOraculo.innerHTML = '<i class="fa-solid fa-bolt"></i> 1 LEITURA GRÁTIS';
-                if (hubTagCoach) hubTagCoach.innerHTML = '<i class="fa-solid fa-lock"></i> EXCLUSIVO MEMBROS';
-                if (hubTagDesf) hubTagDesf.innerHTML = '<i class="fa-solid fa-lock"></i> EXCLUSIVO MEMBROS';
-                if (hubTagFz) hubTagFz.innerHTML = '<i class="fa-solid fa-lock"></i> EXCLUSIVO MEMBROS';
+                if (hubTagCoach) hubTagCoach.innerHTML = '<i class="fa-solid fa-bolt"></i> 1 TESTE GRÁTIS';
+                if (hubTagDesf) hubTagDesf.innerHTML = '<i class="fa-solid fa-bolt"></i> 1 TESTE GRÁTIS';
+                if (hubTagFz) hubTagFz.innerHTML = '<i class="fa-solid fa-bolt"></i> 1 TESTE GRÁTIS';
             } else {
                 if (hubTagOraculo) syncDailyScansBadge();
                 if (hubTagCoach) hubTagCoach.innerHTML = '<i class="fa-solid fa-crown"></i> MENTOR DE BOLSO';
@@ -1442,13 +1442,22 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
         if (hubTagCoach) {
-            hubTagCoach.innerHTML = '<i class="fa-solid fa-lock"></i> EXCLUSIVO MEMBROS';
+            const coachRem = typeof dq.coach_remaining === 'number' ? dq.coach_remaining : ((dq.coach_used || 0) > 0 ? 0 : 1);
+            hubTagCoach.innerHTML = coachRem > 0
+                ? '<i class="fa-solid fa-bolt"></i> 1 TESTE GRÁTIS'
+                : '<i class="fa-solid fa-lock"></i> TESTE CONCLUÍDO';
         }
         if (hubTagDesf) {
-            hubTagDesf.innerHTML = '<i class="fa-solid fa-lock"></i> EXCLUSIVO MEMBROS';
+            const desfRem = typeof dq.desfibrilador_remaining === 'number' ? dq.desfibrilador_remaining : ((dq.desfibrilador_used || 0) > 0 ? 0 : 1);
+            hubTagDesf.innerHTML = desfRem > 0
+                ? '<i class="fa-solid fa-bolt"></i> 1 TESTE GRÁTIS'
+                : '<i class="fa-solid fa-lock"></i> TESTE CONCLUÍDO';
         }
         if (hubTagFz) {
-            hubTagFz.innerHTML = '<i class="fa-solid fa-lock"></i> EXCLUSIVO MEMBROS';
+            const fzRem = typeof dq.friendzone_remaining === 'number' ? dq.friendzone_remaining : ((dq.friendzone_used || 0) > 0 ? 0 : 1);
+            hubTagFz.innerHTML = fzRem > 0
+                ? '<i class="fa-solid fa-bolt"></i> 1 TESTE GRÁTIS'
+                : '<i class="fa-solid fa-lock"></i> TESTE CONCLUÍDO';
         }
         if (hubTagProfileEval) {
             const peRem = typeof dq.profile_eval_remaining === 'number' ? dq.profile_eval_remaining : 1;
@@ -1544,22 +1553,25 @@ document.addEventListener('DOMContentLoaded', () => {
             dqScanEl.textContent = dq.scan_used === 0 ? '1/1 disponível' : 'Concluído (1/1)';
         }
         if (dqCoachEl) {
-            dqCoachEl.className = 'quota-used';
-            dqCoachEl.textContent = '🔒 Membros';
+            const coachUsed = (dq.coach_used || 0) > 0;
+            dqCoachEl.className = coachUsed ? 'quota-used' : '';
+            dqCoachEl.textContent = coachUsed ? 'Concluído (1/1)' : '1/1 disponível';
         }
         if (dqDesfEl) {
-            dqDesfEl.className = 'quota-used';
-            dqDesfEl.textContent = '🔒 Membros';
+            const desfUsed = (dq.desfibrilador_used || 0) > 0;
+            dqDesfEl.className = desfUsed ? 'quota-used' : '';
+            dqDesfEl.textContent = desfUsed ? 'Concluído (1/1)' : '1/1 disponível';
         }
         if (dqFzEl) {
-            dqFzEl.className = 'quota-used';
-            dqFzEl.textContent = '🔒 Membros';
+            const fzUsed = (dq.friendzone_used || 0) > 0;
+            dqFzEl.className = fzUsed ? 'quota-used' : '';
+            dqFzEl.textContent = fzUsed ? 'Concluído (1/1)' : '1/1 disponível';
         }
 
         if (profileTotalEl) profileTotalEl.textContent = String(dq.total_remaining ?? 0);
         if (profileSubLbl) {
-            profileSubLbl.textContent = dq.scan_used === 0
-                ? '1 Leitura no Oráculo + Avaliação de Perfil'
+            profileSubLbl.textContent = (dq.total_remaining || 0) > 0
+                ? '1 teste grátis em cada ferramenta do app'
                 : 'Iniciação concluída · Suba para Membro Oficial';
         }
 
@@ -5252,7 +5264,7 @@ document.addEventListener('DOMContentLoaded', () => {
             title: "Como Criar um Perfil Magnético",
             subtitle: "A Engenharia Visual, Neurocópia & Semiótica de Alto Status no Instagram",
             author: "Conselho Estratégico · Ordem Oculta",
-            edition: "Edição Definitiva 2026 · 54 Páginas",
+            edition: "Edição Definitiva 2027 · 54 Páginas",
             readTime: "35 min de leitura",
             pdfFile: "Como-Criar-um-Perfil-Magnetico-Edicao-Oficial.pdf",
             sections: [
@@ -5272,7 +5284,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <div class="book-meta-strip">
                                 <span><i class="fa-solid fa-book-open" style="color: var(--accent-gold);"></i> <strong>54 Páginas</strong></span>
                                 <span><i class="fa-solid fa-clock" style="color: var(--accent-gold);"></i> <strong>35 min</strong> de leitura</span>
-                                <span><i class="fa-solid fa-certificate" style="color: var(--accent-green);"></i> <strong>Edição 2026</strong></span>
+                                <span><i class="fa-solid fa-certificate" style="color: var(--accent-green);"></i> <strong>Edição 2027</strong></span>
                             </div>
 
                             <button class="btn-start-reading-book" id="btnCoverStartRead">
@@ -5746,7 +5758,7 @@ document.addEventListener('DOMContentLoaded', () => {
             title: "A Mente Feminina Decodificada",
             subtitle: "O Manual Definitivo de Psicologia Evolutiva, Testes Inconscientes & Desejo Biológico",
             author: "Conselho Estratégico · Ordem Oculta",
-            edition: "Edição Definitiva 2026 · 58 Páginas",
+            edition: "Edição Definitiva 2027 · 58 Páginas",
             readTime: "40 min de leitura",
             pdfFile: "A-Mente-Feminina-Decodificada-Edicao-Oficial.pdf",
             sections: [
@@ -5768,7 +5780,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <div class="book-meta-strip">
                                 <span><i class="fa-solid fa-book-open" style="color: #a78bfa;"></i> <strong>58 Páginas</strong></span>
                                 <span><i class="fa-solid fa-clock" style="color: #a78bfa;"></i> <strong>40 min</strong> de leitura</span>
-                                <span><i class="fa-solid fa-certificate" style="color: var(--accent-green);"></i> <strong>Edição 2026</strong></span>
+                                <span><i class="fa-solid fa-certificate" style="color: var(--accent-green);"></i> <strong>Edição 2027</strong></span>
                             </div>
 
                             <button class="btn-start-reading-book" id="btnCoverStartRead" style="background: linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%); box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);">
